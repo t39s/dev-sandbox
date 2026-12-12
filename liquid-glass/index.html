@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Liquid Glass · демо</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:#101419;color:#f5f8ff;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,560px)}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.04;letter-spacing:-.05em;margin:0 0 8px}
+p{margin:0}
+.intro,#capability{color:#bac6d6}
+.stage{margin:24px 0 16px;min-height:244px;display:grid;place-items:center;position:relative;isolation:isolate;border-radius:26px;overflow:hidden;border:1px solid #53677d;background:
+repeating-linear-gradient(90deg,transparent 0 14px,#c3e6ff76 14px 15px),
+repeating-linear-gradient(0deg,transparent 0 14px,#bddbff54 14px 15px),
+radial-gradient(ellipse at 68% 28%,#3479b7,transparent 64%),
+linear-gradient(140deg,#102334 16%,#20475b 56%,#25335b 84%)}
+.glass{position:relative;isolation:isolate;min-width:174px;min-height:62px;padding:12px 24px;border:0;border-radius:32px;background:transparent;color:#fff;font:700 1.125rem system-ui;cursor:pointer;touch-action:manipulation;transition:scale 160ms ease-out}
+.glass::before,.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.glass::before{z-index:-1;background:#183245a6;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.glass::after{background:radial-gradient(ellipse at var(--light-x,48%) var(--light-y,0%),#d7f0ff52,transparent 63%);box-shadow:inset 0 1px 2px #effaffbf,inset 0 -2px 3px #79b4ef63,inset 0 0 0 1px #e4f6ff64,0 6px 16px #08172773}
+.glass[data-optics="lens"]::before{background:#1832459e;backdrop-filter:url(#glass-lens)}
+.glass span{position:relative;z-index:1;text-shadow:0 1px 3px #08121e}
+.glass:active{scale:.96}
+:focus-visible{outline:3px solid #bce6ff;outline-offset:4px}
+.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.controls label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+input{width:20px;height:20px;margin:0;accent-color:#92d2ff}
+#capability{font-size:.875rem;margin:6px 0 0}
+#presses{font-variant-numeric:tabular-nums;color:#c9dcf1}
+@media(prefers-reduced-motion:reduce){.glass{transition:none}.glass:active{scale:1}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass::before{background:#183245!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
+</head>
+<body>
+<!-- The filter is inline. JavaScript supplies a size-matched displacement map. -->
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <filter id="glass-lens" x="0" y="0" width="100%" height="100%"
+          primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage id="lens-map" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="36"
+                       xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<main>
+  <h1>Liquid Glass</h1>
+  <p class="intro">Сравните, как видна сетка под кнопкой с преломлением и без него.</p>
+  <div class="stage">
+    <button class="glass" type="button"><span>Играть</span></button>
+  </div>
+  <div class="controls">
+    <label><input id="optics" type="checkbox" checked disabled> Преломление фона</label>
+    <output id="presses" aria-live="polite">Нажатий · 0</output>
+  </div>
+  <p id="capability" role="status">Стекло с размытием</p>
+</main>
+<script>
+'use strict';
+const button = document.querySelector('.glass');
+const lensMap = document.querySelector('#lens-map');
+const optics = document.querySelector('#optics');
+const capability = document.querySelector('#capability');
+const transparency = matchMedia('(prefers-reduced-transparency: reduce)');
+const contrast = matchMedia('(prefers-contrast: more)');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const desktopStyleFilter = /(?:Chrome|Chromium|Edg)\//.test(navigator.userAgent)
+  && !/(?:CriOS|EdgiOS|FxiOS)\//.test(navigator.userAgent)
+  && CSS.supports('backdrop-filter', 'url("#glass-lens")');
+
+// A rounded-rectangle distance field gives the distance and direction at the rim.
+function roundedDistance(x, y, width, height, radius) {
+  const horizontal = Math.abs(x - width / 2) - (width / 2 - radius);
+  const vertical = Math.abs(y - height / 2) - (height / 2 - radius);
+  return Math.hypot(Math.max(horizontal, 0), Math.max(vertical, 0))
+    + Math.min(Math.max(horizontal, vertical), 0) - radius;
+}
+
+let lastSize = '';
+let mapReady = false;
+function updateMap() {
+  const width = Math.round(button.offsetWidth);
+  const height = Math.round(button.offsetHeight);
+  const size = width + '×' + height;
+  if (size === lastSize) return;
+  lastSize = size;
+  mapReady = false;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context || !width || !height) return;
+  const image = context.createImageData(width, height);
+  const radius = Math.min(32, width / 2, height / 2);
+  const rim = 13;
+  const distance = (x, y) => roundedDistance(x, y, width, height, radius);
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const px = x + .5;
+      const py = y + .5;
+      const depth = -distance(px, py);
+      let dx = 0;
+      let dy = 0;
+      if (depth > 0 && depth < rim) {
+        const strength = -15 * Math.sin(Math.PI * depth / rim);
+        dx = strength * (distance(px + .5, py) - distance(px - .5, py));
+        dy = strength * (distance(px, py + .5) - distance(px, py - .5));
+      }
+      const offset = (y * width + x) * 4;
+      image.data[offset] = Math.round(127.5 + 255 * dx / 36);
+      image.data[offset + 1] = Math.round(127.5 + 255 * dy / 36);
+      image.data[offset + 2] = 128;
+      image.data[offset + 3] = 255;
+    }
+  }
+
+  context.putImageData(image, 0, 0);
+  lensMap.setAttribute('width', width);
+  lensMap.setAttribute('height', height);
+  lensMap.setAttribute('href', canvas.toDataURL());
+  mapReady = true;
+}
+
+function render() {
+  const opaque = transparency.matches || contrast.matches;
+  if (desktopStyleFilter && !opaque) updateMap();
+  const available = desktopStyleFilter && !opaque && mapReady;
+  optics.disabled = !available;
+  button.dataset.optics = available && optics.checked ? 'lens' : 'blur';
+  capability.textContent = opaque ? 'Непрозрачный фон по системной настройке'
+    : !available ? 'В этом браузере доступно стекло с размытием'
+    : optics.checked ? 'SVG-преломление по краю' : 'Стекло с размытием';
+}
+
+optics.addEventListener('change', render);
+for (const query of [transparency, contrast]) query.addEventListener?.('change', render);
+if (desktopStyleFilter && 'ResizeObserver' in window) new ResizeObserver(render).observe(button);
+button.addEventListener('pointermove', event => {
+  if (reducedMotion.matches) return;
+  const bounds = button.getBoundingClientRect();
+  button.style.setProperty('--light-x', (event.clientX - bounds.left) + 'px');
+  button.style.setProperty('--light-y', (event.clientY - bounds.top) + 'px');
+});
+button.addEventListener('pointerleave', () => {
+  button.style.removeProperty('--light-x');
+  button.style.removeProperty('--light-y');
+});
+let presses = 0;
+button.addEventListener('click', () => {
+  document.querySelector('#presses').textContent = 'Нажатий · ' + ++presses;
+});
+render();
+</script>
+</body>
+</html>
