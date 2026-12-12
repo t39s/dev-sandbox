@@ -58,6 +58,37 @@ dialog button{margin-top:12px}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass-v2 #grid .tile { background: #214766; }
 }
+
+/* Sky theme for ?v=3. The board keeps a dark rim for legibility. */
+.sky-v3 body {
+  background: linear-gradient(165deg, var(--sky-top, #0b1530), var(--sky-bottom, #24325e));
+}
+.sky-v3 body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 14% 12%, #f6f7ff 1px, transparent 2px),
+    radial-gradient(circle at 26% 20%, #f6f7ffb0 1px, transparent 2px),
+    radial-gradient(circle at 80% 9%, #f6f7ffd0 1px, transparent 2px),
+    radial-gradient(circle at 66% 17%, #f6f7ffb0 1px, transparent 2px),
+    radial-gradient(circle at 89% 31%, #f6f7ffe0 1px, transparent 2px),
+    radial-gradient(circle at 9% 82%, #f6f7ffa0 1px, transparent 2px),
+    radial-gradient(circle at 75% 88%, #f6f7ffb0 1px, transparent 2px);
+  opacity: var(--stars, 1);
+}
+.sky-v3 main { position: relative; }
+.sky-v3 h1, .sky-v3 #notice { color: var(--sky-ink, #fff); }
+.sky-v3 #grid { box-shadow: inset 0 0 0 1px #d4eaff62, 0 8px 26px #0816354f; }
+.sky-v3 #grid .tile {
+  background: linear-gradient(145deg, #bedfff14, #07193451),
+    var(--lens-texture, linear-gradient(135deg, #6d8cb4, #1d4161)) center / 100% 100%;
+  text-shadow: 0 1px 3px #071528, 0 0 5px #071528;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .sky-v3 #grid .tile { background: #214766; }
+}
 </style>
 <main>
 <header><h1 aria-live="polite">Пятнадцать</h1><button id="help" aria-label="Правила игры">?</button></header>
@@ -94,6 +125,16 @@ function shuffle(old=[],record){
  return a;
 }
 const key='fifteen.b.v1';
+const skyEdition = new URLSearchParams(location.search).get('v') === '3';
+let openingDistance;
+function distanceToGoal(tiles) {
+  return tiles.reduce((total, number, cell) => {
+    if (!number) return total;
+    const target = number - 1;
+    return total + Math.abs(cell % 4 - target % 4)
+      + Math.abs(Math.floor(cell / 4) - Math.floor(target / 4));
+  }, 0);
+}
 const $=q=>document.querySelector(q);
 const grid=$('#grid'),restart=$('#new'),help=$('#help'),ask=$('#ask'),rules=$('#rules'),title=$('h1'),notice=$('#notice');
 let writable=true,board,animation;
@@ -102,13 +143,17 @@ function unavailable(){
  notice.textContent='Сохранение недоступно. После закрытия страницы прогресс может потеряться';
 }
 function save(){
- if(writable)try{localStorage.setItem(key,JSON.stringify({version:1,board}))}catch{unavailable()}
+ if(writable)try{localStorage.setItem(key,JSON.stringify(skyEdition ? {version:1,board,openingDistance} : {version:1,board}))}catch{unavailable()}
 }
 function load(){
  let raw;
  try{raw=localStorage.getItem(key)}catch{unavailable()}
  if(raw!=null){
-  try{const data=JSON.parse(raw);if(data.version===1&&valid(data.board))return data.board}catch{}
+  try{const data=JSON.parse(raw);if(data.version===1&&valid(data.board)){
+   if(skyEdition)openingDistance=Number.isInteger(data.openingDistance)&&data.openingDistance>0
+     ? data.openingDistance : Math.max(1,distanceToGoal(data.board));
+   return data.board;
+  }}catch{}
   notice.textContent='Не удалось восстановить партию. Начата новая игра';
  }
  return null;
@@ -129,7 +174,9 @@ function draw(){
 }
 function start(){
  animation?.finish();animation=null;
- board=shuffle(board||[]);save();draw();title.textContent='Пятнадцать';
+ board=shuffle(board||[]);
+ if(skyEdition)openingDistance=Math.max(1,distanceToGoal(board));
+ save();draw();title.textContent='Пятнадцать';
 }
 function move(i){
  if(same(board,goal)||ask.open||rules.open)return;
@@ -219,7 +266,9 @@ if(sdk){
 
 <script>
 (() => {
-  if (new URLSearchParams(location.search).get('v') !== '2') return;
+  const edition = new URLSearchParams(location.search).get('v');
+  if (edition !== '2' && edition !== '3') return;
+  if (skyEdition) document.documentElement.classList.add('sky-v3');
   document.documentElement.classList.add('glass-v2');
 
   const field = document.getElementById('grid');
@@ -237,10 +286,73 @@ if(sdk){
       + Math.min(Math.max(horizontal, vertical), 0) - radius;
   }
 
-  function paintScene(width, height, scale) {
+  const palette = [
+    [[11,21,48], [36,50,94]],
+    [[104,76,151], [255,173,133]],
+    [[83,171,237], [213,240,255]]
+  ];
+  const color = rgb => 'rgb(' + rgb.map(Math.round).join(',') + ')';
+  function skyColors(progress) {
+    const index = progress < .5 ? 0 : 1;
+    const amount = progress * 2 - index;
+    return palette[index].map((rgb, stop) => rgb.map((channel, i) =>
+      channel + (palette[index + 1][stop][i] - channel) * amount));
+  }
+  let shownProgress = 0;
+  let skyFrame;
+  function showSky(progress) {
+    shownProgress = progress;
+    const [top, bottom] = skyColors(progress);
+    const style = document.documentElement.style;
+    style.setProperty('--sky-top', color(top));
+    style.setProperty('--sky-bottom', color(bottom));
+    style.setProperty('--sky-ink', progress < .50 ? '#fff' : '#102643');
+    style.setProperty('--stars', Math.max(0, 1 - progress * 2.8));
+  }
+  function changeSky(progress, immediate) {
+    cancelAnimationFrame(skyFrame);
+    if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      showSky(progress);
+      return;
+    }
+    const from = shownProgress;
+    const start = performance.now();
+    function frame(now) {
+      const elapsed = Math.min(1, (now - start) / 550);
+      showSky(from + (progress - from) * (1 - (1 - elapsed) ** 2));
+      if (elapsed < 1) skyFrame = requestAnimationFrame(frame);
+    }
+    skyFrame = requestAnimationFrame(frame);
+  }
+  function paintSkyTexture(width, height, progress) {
+    const [top, bottom] = skyColors(progress);
+    const shade = rgb => color(rgb.map(value => value * .56));
+    const gradient = context.createLinearGradient(0, 0, width * .22, height);
+    gradient.addColorStop(0, shade(top));
+    gradient.addColorStop(1, shade(bottom));
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, width, height);
+
+    // Low clouds give the lenses contours to bend.
+    for (const [x, y, w, h] of [[.28,.25,.52,.085], [.74,.52,.38,.07], [.40,.78,.62,.10]]) {
+      context.save();
+      context.translate(width * x, height * y);
+      context.scale(width * w, height * h);
+      const cloud = context.createRadialGradient(0, 0, .05, 0, 0, 1);
+      cloud.addColorStop(0, progress < .4 ? '#b5caff60' : '#f7e9ef83');
+      cloud.addColorStop(1, '#d5deff00');
+      context.fillStyle = cloud;
+      context.fillRect(-1, -1, 2, 2);
+      context.restore();
+    }
+  }
+
+  function paintScene(width, height, scale, progress) {
     scene.width = Math.round(width * scale);
     scene.height = Math.round(height * scale);
     context.setTransform(scale, 0, 0, scale, 0, 0);
+    if (skyEdition) paintSkyTexture(width, height, progress);
+    else {
     const background = context.createLinearGradient(0, 0, width, height);
     background.addColorStop(0, '#10283e');
     background.addColorStop(.52, '#245371');
@@ -267,6 +379,7 @@ if(sdk){
       context.lineTo(width, y);
     }
     context.stroke();
+    }
     field.style.setProperty('--board-texture', 'url(' + scene.toDataURL() + ')');
     return context.getImageData(0, 0, scene.width, scene.height);
   }
@@ -307,6 +420,7 @@ if(sdk){
 
   let sceneSize = '';
   let backdrop;
+  let requestedProgress;
   const textures = new Map();
 
   function applyGlass() {
@@ -314,9 +428,15 @@ if(sdk){
     const height = field.clientHeight;
     if (!width || !height) return;
     const scale = Math.min(devicePixelRatio || 1, 2);
-    const size = [width, height, scale].join(':');
+    const progress = skyEdition
+      ? Math.max(0, Math.min(1, 1 - distanceToGoal(board) / openingDistance)) : 0;
+    if (skyEdition && requestedProgress !== progress) {
+      changeSky(progress, requestedProgress === undefined);
+      requestedProgress = progress;
+    }
+    const size = [width, height, scale, progress].join(':');
     if (sceneSize !== size) {
-      backdrop = paintScene(width, height, scale);
+      backdrop = paintScene(width, height, scale, progress);
       textures.clear();
       sceneSize = size;
     }
