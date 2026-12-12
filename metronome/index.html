@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Метроном</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5f0;--ink:#22231f;--muted:#65665f;--line:#dbdcd3;--accent:#fa5825;--key:#fffefa;--raised:0 2px 3px #3532210c,0 1px 1px #35322114,inset 0 0 0 1px #302c1515}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:500 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+main{width:min(100%,464px);margin:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 22px max(16px,env(safe-area-inset-bottom));gap:clamp(16px,3.2svh,32px);user-select:none;-webkit-user-select:none}
+button,select,input{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;transition:background .13s,transform .12s,box-shadow .12s;outline-offset:3px;-webkit-touch-callout:none}
+button:active{transform:scale(.965)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #166799;outline-offset:3px}
+svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header,.row,.buttons,.actions,.step,.dialogTop,.brand{display:flex;align-items:center;justify-content:space-between}
+header{margin-right:-8px}
+.brand{gap:10px}
+h1,h2{font-size:23px;margin:0;font-weight:700;letter-spacing:-.8px}
+.logo{width:30px;height:32px;stroke-width:2.25}
+.actions{gap:4px}
+.actions button,.close{border-radius:50%}
+.actions button:active,.close:active{background:#e5e5dd}
+#mute[aria-pressed=true]{color:#cc3e14}
+#mute[aria-pressed=false] .silent,#mute[aria-pressed=true] .waves,[hidden]{display:none!important}
+.instrument{display:flex;flex-direction:column;gap:clamp(10px,2svh,18px)}
+.dial{position:relative;width:calc(100% + 28px);margin:0 -14px;align-self:center;max-width:435px;aspect-ratio:360/234;cursor:grab;touch-action:none;border-radius:48% 48% 14% 14%}
+.dial:active{cursor:grabbing}
+.dial>svg{width:100%;height:100%;overflow:visible;stroke:none;pointer-events:none}
+#graduations{stroke-linecap:round}
+.labels{font:600 12px Arial,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+#number{font:700 86px Arial,sans-serif;letter-spacing:-5px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.unit{font:700 13px Arial,sans-serif;letter-spacing:2.9px;fill:var(--muted)}
+#needle{filter:drop-shadow(0 2px 2px #82340a40)}
+#beats{position:absolute;display:flex;gap:clamp(5px,1.9vw,9px);justify-content:center;width:100%;bottom:3.5%;pointer-events:none}
+#beats span{height:9px;width:9px;border-radius:50%;background:#d2d3cb;transition:background .08s,transform .09s}
+#beats .down{box-shadow:inset 0 0 0 2px var(--accent);background:transparent}
+#beats .on{background:var(--ink);transform:scale(1.32)}
+#beats .on.down{background:var(--accent)}
+.buttons{gap:13px}
+.key{border-radius:50px;background:var(--key);box-shadow:var(--raised);width:56px;height:56px}
+.key svg{stroke-width:2.25}
+#tap{height:56px;border-radius:32px;flex:auto;gap:9px;background:#e8e8e0;font-size:16px;letter-spacing:-.3px;font-weight:600;white-space:nowrap}
+#tap svg{width:22px;height:22px}
+#tap.hit{background:#ffcfb9;transform:scale(.97)}
+.options{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.row{min-height:clamp(54px,8.3svh,68px);gap:10px;font-size:16px;letter-spacing:-.25px}
+.row+.row{border-top:1px solid var(--line)}
+.step{margin-right:-6px}
+.step svg{width:18px;height:18px;stroke-width:2.4}
+.step output{font-size:19px;font-weight:650;text-align:center;width:30px;font-variant-numeric:tabular-nums}
+.toggle{width:49px;position:relative}
+.toggle:before,.toggle:after{content:"";position:absolute;transition:transform .18s,background .18s;border-radius:18px}
+.toggle:before{width:49px;height:29px;background:#c5c6be}
+.toggle:after{width:23px;height:23px;background:white;transform:translateX(-10px);box-shadow:0 1px 3px #0002}
+.toggle[aria-checked=true]:before{background:var(--accent)}
+.toggle[aria-checked=true]:after{transform:translateX(10px)}
+#play{height:clamp(58px,8.5svh,72px);width:100%;border-radius:99px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;letter-spacing:-.35px;gap:10px;box-shadow:inset 0 -2px 0 #9c2c1226,0 4px 9px #da502019}
+#play svg{stroke:none;fill:currentColor;width:23px;height:23px}
+#play.playing{background:var(--ink);box-shadow:none}
+#play.playing .start,#play:not(.playing) .stop{display:none}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:26px;padding:20px 22px 24px;width:min(92%,410px);box-shadow:0 10px 60px #0002}
+dialog::backdrop{background:#22231f5c}
+.dialogTop{margin:0 -9px 10px 0}
+dialog p,#error{font-size:14px;color:var(--muted);line-height:1.45;margin:14px 0 0}
+#error{color:#982f10;text-align:center;margin:0}
+select{max-width:60%;padding:8px 4px;background:transparent;border:none;text-align:right;font-size:16px}
+input[type=range]{width:100%;min-height:42px;accent-color:var(--accent);margin:0;touch-action:pan-y}
+#level{font-variant-numeric:tabular-nums;color:var(--muted)}
+.volume{border-bottom:1px solid var(--line);padding-bottom:5px}
+.volume .row{min-height:36px}
+@media(min-width:560px) and (min-height:720px){
+ body{background:#eaeae3;min-height:100vh;display:grid;place-items:center;padding:24px 0}
+ main{background:var(--paper);min-height:0;border-radius:36px;padding:28px 32px 32px;box-shadow:0 20px 55px #4e482714,0 2px 5px #4e48270a;gap:24px}
+}
+@media(max-height:700px){main{gap:15px}.instrument{gap:10px}.key{width:50px;height:50px}#tap{height:50px}.row{min-height:52px}.dial{max-width:355px}}
+@media(max-height:620px){main{gap:10px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}.dial{max-width:310px}.row{min-height:48px}.instrument{gap:7px}}
+@media(max-width:355px){main{padding-left:16px;padding-right:16px}.buttons{gap:8px}#tap{gap:6px;font-size:15px}h1{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#beats .on{transform:none}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</svg>
+<main>
+<header>
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 30 32" aria-hidden="true"><path d="M18 5l-.6-2h-6.8L4 28h20l-3.1-11.7M7 22h15"/><path stroke="var(--accent)" d="M14 22 26 4m-6 5 4 2.7" stroke-width="2.8"/></svg>
+  <h1>Метроном</h1>
+ </div>
+ <div class="actions">
+  <button id="mute" aria-label="Без звука" aria-pressed="false" title="Без звука">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.2 9.2 0 0 1 0 13"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg>
+  </button>
+  <button id="settings" aria-label="Настройки" title="Настройки" aria-haspopup="dialog">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+  </button>
+ </div>
+</header>
+<section class="instrument" aria-label="Темп">
+ <div class="dial" id="dial" role="slider" aria-label="Ударов в минуту" aria-valuemin="30" aria-valuemax="240" aria-valuenow="120" tabindex="0">
+  <svg viewBox="0 0 360 234" aria-hidden="true" text-anchor="middle">
+   <g id="graduations"></g><g id="labels" class="labels"></g>
+   <g id="needle"><circle cx="180" cy="21" r="10.5" fill="var(--paper)"/><circle cx="180" cy="21" r="8" fill="var(--accent)"/></g>
+   <text id="number" x="178" y="165">120</text>
+   <text class="unit" x="181" y="190">BPM</text>
+  </svg>
+  <div id="beats" aria-hidden="true"></div>
+ </div>
+ <div class="buttons">
+  <button class="key" id="slower" aria-label="Уменьшить темп"><svg aria-hidden="true"><use href="#minus"/></svg></button>
+  <button id="tap" title="Нажимайте в нужном ритме"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8a4.5 4.5 0 1 1 8 0M11 13V6a1.5 1.5 0 1 1 3 0v5l5 1.5a2.5 2.5 0 0 1 1.7 2.8L20 21H10l-5.3-6a1.6 1.6 0 0 1 2.2-2.3l4.1 3Z"/></svg>Задать ритм</button>
+  <button class="key" id="faster" aria-label="Увеличить темп"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+ </div>
+</section>
+<section class="options" aria-label="Такт">
+ <div class="row">Долей в такте
+  <div class="step"><button id="less" aria-label="Меньше долей"><svg aria-hidden="true"><use href="#minus"/></svg></button><output id="count" aria-label="Долей в такте">4</output><button id="more" aria-label="Больше долей"><svg aria-hidden="true"><use href="#plus"/></svg></button></div>
+ </div>
+ <div class="row"><span id="accentLabel">Акцент на первую долю</span><button id="accent" class="toggle" role="switch" aria-checked="true" aria-labelledby="accentLabel"></button></div>
+</section>
+<button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M5 4.7Q5 1.9 7.5 3.3L20 10.6Q22.2 12 20 13.4L7.5 20.7Q5 22.1 5 19.3Z"/><rect class="stop" x="4" y="4" width="16" height="16" rx="3"/></svg><span id="playText">Старт</span></button>
+<p id="error" role="alert" hidden></p>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle">
+ <div class="dialogTop"><h2 id="panelTitle">Настройки</h2><button class="close" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <div class="volume"><div class="row"><label for="volume">Громкость</label><output id="level" for="volume"></output></div><input type="range" min="0" max="100" id="volume"></div>
+ <label class="row">Звук<select id="tone"><option value="wood">Дерево</option><option value="click">Щелчок</option><option value="bell">Колокольчик</option></select></label>
+ <div id="wakeRow" class="row"><span id="wakeLabel">Не гасить экран</span><button id="wake" class="toggle" role="switch" aria-checked="false" aria-labelledby="wakeLabel"></button></div>
+ <p id="wakeNote" hidden>Не удалось удержать экран включённым.</p>
+ <p>Проведите по шкале или удерживайте «−» и «+», чтобы изменить темп. Нажмите «Задать ритм» несколько раз в нужном темпе.</p>
+ <p>При переходе на другую вкладку или блокировке экрана метроном останавливается.</p>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const key = 'dev-sandbox.metronome.v1';
+const min = 30, max = 240;
+const cfg = {bpm:120, count:4, accent:true, volume:75, muted:false, tone:'wood', wake:true};
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved) {
+    for(const [name,lo,hi] of [['bpm',min,max],['count',1,12],['volume',1,100]]) {
+      if(Number.isInteger(saved[name]) && saved[name]>=lo && saved[name]<=hi) cfg[name]=saved[name];
+    }
+    for(const name of ['accent','muted','wake']) if(typeof saved[name]==='boolean') cfg[name]=saved[name];
+    if(['wood','click','bell'].includes(saved.tone)) cfg.tone=saved.tone;
+  }
+} catch {}
+let saveTimer;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(flush,150);
+}
+function flush(){clearTimeout(saveTimer);saveTimer=null;try{localStorage.setItem(key,JSON.stringify(cfg))}catch{}}
+
+// Each graduation is a single beat per minute.
+const ticks=[];
+for(let i=min;i<=max;i++){
+  const angle=i-135, major=i%30===0, mid=i%5===0;
+  const tick=document.createElementNS('http://www.w3.org/2000/svg','path');
+  tick.setAttribute('d','M180 11v'+(major?25:mid?17:9));
+  tick.setAttribute('stroke-width',major?2.7:mid?1.8:1.15);
+  tick.setAttribute('transform','rotate('+angle+' 180 179)');
+  $('graduations').append(tick);
+  ticks.push(tick);
+  if(major){
+    const label=document.createElementNS(tick.namespaceURI,'text');
+    label.setAttribute('x',180+121*Math.sin(angle*Math.PI/180));
+    label.setAttribute('y',183-121*Math.cos(angle*Math.PI/180));
+    label.textContent=i;
+    $('labels').append(label);
+  }
+}
+function drawTempo(){
+  $('number').textContent=cfg.bpm;
+  $('dial').setAttribute('aria-valuenow',cfg.bpm);
+  $('needle').setAttribute('transform','rotate('+(cfg.bpm-135)+' 180 179)');
+  ticks.forEach((tick,k)=>tick.setAttribute('stroke',k+min<=cfg.bpm?'var(--accent)':k%5===0?'#373932':'#999c92'));
+}
+function drawMeter(){
+  $('count').value=cfg.count;
+  $('less').disabled=cfg.count===1;
+  $('more').disabled=cfg.count===12;
+  $('accent').setAttribute('aria-checked',cfg.accent);
+  $('beats').replaceChildren(...Array.from({length:cfg.count},()=>document.createElement('span')));
+  $('beats').firstChild.classList.toggle('down',cfg.accent);
+}
+function flash(index){
+  for(const [i,dot] of Array.from($('beats').children).entries()) dot.classList.toggle('on',i===index);
+}
+function drawVolume(){
+  const v=cfg.muted?0:cfg.volume;
+  $('mute').setAttribute('aria-pressed',cfg.muted);
+  $('volume').value=v;
+  $('level').value=v+' %';
+  if(master) master.gain.setTargetAtTime(v/100,ctx.currentTime,.004);
+}
+
+// Schedule a short lookahead on the audio clock. Animation only reads the queue.
+let ctx,master,timer,frame,running=false,session=0,last=null,pending=null;
+let visual=[],litUntil=0;
+const buffers=new Map(), sources=new Set();
+function sound(strong){
+  const name=cfg.tone+(strong?'1':'0');
+  if(buffers.has(name)) return buffers.get(name);
+  const [hz,decay,ratio,mix]={
+    wood:[720,.024,1.52,.38], click:[1320,.01,2.4,.28], bell:[980,.064,2.74,.22]
+  }[cfg.tone];
+  const rate=ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,Math.ceil(rate*decay*5),rate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++){
+    const t=i/rate, a=2*Math.PI*hz*(strong?1.48:1)*t;
+    const wave=Math.sin(a)+mix*Math.sin(a*ratio)*Math.exp(-t/(decay*.5));
+    const env=Math.min(1,t/.0008)*Math.exp(-t/decay)*Math.min(1,(samples.length-i)/80);
+    samples[i]=(strong ? .68 : .5)*wave*env;
+  }
+  buffers.set(name,buffer);
+  return buffer;
+}
+function enqueue(time,index){
+  const source=ctx.createBufferSource();
+  source.buffer=sound(index===0&&cfg.accent);
+  source.connect(master);
+  sources.add(source);
+  source.onended=()=>{sources.delete(source);source.disconnect()};
+  source.start(time);
+  pending={time,index,source};
+}
+function advance(now){
+  if(pending && pending.time<=now){
+    last=pending;
+    visual.push(last);
+    pending=null;
+  }
+}
+function schedule(){
+  if(!running)return;
+  const now=ctx.currentTime;
+  advance(now);
+  if(pending)return;
+  const interval=60/cfg.bpm;
+  let time=last?last.time+interval:now+.018;
+  let index=last?(last.index+1)%cfg.count:0;
+  // Skip elapsed beats after a stall without emitting a burst.
+  if(time<now-.03){
+    const skip=Math.ceil((now-time)/interval);
+    time+=skip*interval;
+    index=(index+skip)%cfg.count;
+  }
+  if(time<=now+.12)enqueue(time,index);
+}
+function animate(){
+  if(!running)return;
+  const now=ctx.currentTime-(ctx.outputLatency||0);
+  while(visual.length && visual[0].time<=now){
+    const event=visual.shift();
+    flash(event.index);
+    litUntil=event.time+Math.min(.18,24/cfg.bpm);
+  }
+  if(litUntil && now>=litUntil){flash(-1);litUntil=0}
+  frame=requestAnimationFrame(animate);
+}
+function revise(oldTempo,align=false){
+  if(!running)return;
+  const now=ctx.currentTime;
+  advance(now);
+  const firstTime=pending?.time;
+  if(pending){pending.source.stop();pending=null}
+  if(align){last=null;visual=[]}
+  else if(last && oldTempo!==cfg.bpm){
+    // Retain the fraction of the current beat already heard.
+    last={...last,time:now-(now-last.time)*oldTempo/cfg.bpm};
+  }
+  if(!last && !align && firstTime)enqueue(firstTime,0);
+  schedule();
+}
+let wakeLock, wakeTicket=0;
+async function updateWake(){
+  const ticket=++wakeTicket;
+  $('wakeNote').hidden=true;
+  const lock=wakeLock;
+  wakeLock=null;
+  if(lock)await lock.release().catch(()=>{});
+  if(ticket!==wakeTicket||!navigator.wakeLock||!cfg.wake||!running||document.hidden)return;
+  try{
+    const next=await navigator.wakeLock.request('screen');
+    if(ticket!==wakeTicket)await next.release();
+    else wakeLock=next;
+  }catch{if(ticket===wakeTicket)$('wakeNote').hidden=false}
+}
+function stop(message=''){
+  ++session;
+  running=false;
+  clearInterval(timer);
+  cancelAnimationFrame(frame);
+  for(const source of sources)source.stop();
+  sources.clear();
+  last=pending=null;
+  visual=[];litUntil=0;
+  flash(-1);
+  $('play').classList.remove('playing');
+  $('playText').textContent='Старт';
+  $('error').hidden=!message;
+  $('error').textContent=message;
+  updateWake();
+}
+async function start(){
+  const ticket=++session;
+  $('error').hidden=true;
+  $('playText').textContent='Стоп';
+  $('play').classList.add('playing');
+  try{
+    if(!ctx||ctx.state==='closed'){
+      ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+      master=ctx.createGain();
+      master.connect(ctx.destination);
+      buffers.clear();
+      ctx.onstatechange=()=>{if(running && ctx.state!=='running')stop()};
+    }
+    drawVolume();
+    await ctx.resume();
+    if(ticket!==session)return;
+    if(document.hidden||ctx.state!=='running'){stop();return}
+    running=true;
+    schedule();timer=setInterval(schedule,22);
+    animate();updateWake();
+  }catch{
+    if(ticket===session)stop('Не удалось запустить звук. Нажмите «Старт» ещё раз.');
+  }
+}
+$('play').onclick=()=>$('play').classList.contains('playing')?stop():start();
+function leave(){stop();if(saveTimer)flush()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+window.addEventListener('pagehide',leave);
+
+let taps=[],hitTimer;
+function setTempo(value,align=false){
+  if(!align)taps=[];
+  const old=cfg.bpm;
+  cfg.bpm=Math.max(min,Math.min(max,Math.round(value)));
+  if(old===cfg.bpm && !align)return;
+  revise(old,align);
+  drawTempo();save();
+}
+function tap(){
+  const now=performance.now(),gap=now-taps.at(-1);
+  if(gap<170)return;
+  if(gap>2200)taps=[];
+  taps.push(now);
+  if(taps.length>6)taps.shift();
+  if(taps.length>1)setTempo(60000*(taps.length-1)/(now-taps[0]),true);
+  $('tap').classList.add('hit');
+  clearTimeout(hitTimer);
+  hitTimer=setTimeout(()=>$('tap').classList.remove('hit'),115);
+}
+$('tap').onclick=tap;
+function repeat(button,delta){
+  let delay,hold;
+  function cancel(){clearTimeout(delay);clearInterval(hold)}
+  button.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    button.setPointerCapture(e.pointerId);
+    cancel();
+    setTempo(cfg.bpm+delta);
+    delay=setTimeout(()=>{hold=setInterval(()=>setTempo(cfg.bpm+delta),65)},320);
+  };
+  button.onlostpointercapture=button.onpointerup=button.onpointercancel=cancel;
+  button.oncontextmenu=e=>e.preventDefault();
+  button.onclick=e=>{if(e.detail===0)setTempo(cfg.bpm+delta)};
+  window.addEventListener('blur',cancel);
+}
+repeat($('slower'),-1);repeat($('faster'),1);
+const dial=$('dial');
+let drag;
+function turn(e){
+  const rect=dial.getBoundingClientRect(), k=360/rect.width;
+  const x=(e.clientX-rect.left)*k-180, y=(e.clientY-rect.top)*k-179;
+  if(e.type==='pointerdown'){
+    if(!e.isPrimary||e.button!==0)return;
+    dial.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x,y,bpm:cfg.bpm,arc:Math.hypot(x,y)>104};
+  }
+  if(!drag||drag.id!==e.pointerId)return;
+  if(drag.arc){
+    if(Math.hypot(x,y)>65 && y<75)setTempo(135+Math.atan2(x,-y)*180/Math.PI);
+  }else setTempo(drag.bpm+(x-drag.x+drag.y-y)*.55);
+}
+dial.onpointerdown=dial.onpointermove=turn;
+dial.onlostpointercapture=()=>{drag=null};
+dial.onkeydown=e=>{
+  const bpm=cfg.bpm;
+  const changes={ArrowLeft:bpm-1,ArrowRight:bpm+1,ArrowDown:bpm-1,ArrowUp:bpm+1,PageUp:bpm+10,PageDown:bpm-10,Home:min,End:max};
+  if(Object.hasOwn(changes,e.key)){e.preventDefault();setTempo(changes[e.key])}
+};
+document.addEventListener('keydown',e=>{
+  if($('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+  if(e.code==='Space' && !e.target.closest('button')){
+    e.preventDefault();if(!e.repeat)$('play').click();
+  }
+});
+function meter(delta){
+  if(delta)cfg.count+=delta;else cfg.accent=!cfg.accent;
+  revise(cfg.bpm);drawMeter();save();
+}
+$('less').onclick=()=>meter(-1);
+$('more').onclick=()=>meter(1);
+$('accent').onclick=()=>meter(0);
+$('mute').onclick=()=>{cfg.muted=!cfg.muted;drawVolume();save()};
+$('settings').onclick=()=>$('panel').showModal();
+$('close').onclick=()=>$('panel').close();
+$('panel').onclick=e=>{
+  if(e.target!==$('panel'))return;
+  const box=e.target.getBoundingClientRect();
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)e.target.close();
+};
+$('volume').oninput=e=>{
+  const volume=+e.target.value;
+  cfg.muted=volume===0;
+  if(volume)cfg.volume=volume;
+  drawVolume();save();
+};
+$('tone').value=cfg.tone;
+$('tone').onchange=e=>{cfg.tone=e.target.value;revise(cfg.bpm);save()};
+$('wakeRow').hidden=!navigator.wakeLock;
+$('wake').setAttribute('aria-checked',cfg.wake);
+$('wake').onclick=()=>{
+  cfg.wake=!cfg.wake;
+  $('wake').setAttribute('aria-checked',cfg.wake);
+  updateWake();save();
+};
+drawTempo();drawMeter();drawVolume();
+</script>
+</body>
+</html>
