@@ -21,8 +21,8 @@ canvas{pointer-events:none}
 .controls,.panel{padding:clamp(12px,3vw,20px)}
 .row,.toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 button,select{min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:7px 12px;font:inherit;cursor:pointer}
-button[aria-pressed=true],.play{background:var(--lime);color:#15200a;border-color:var(--lime);font-weight:650}
-.play{min-width:98px}
+button[aria-pressed=true],.play-button{background:var(--lime);color:#15200a;border-color:var(--lime);font-weight:650}
+.play-button{min-width:98px}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 output{font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 input[type=range]{width:100%;min-height:36px;margin:6px 0 0;accent-color:var(--lime)}
@@ -67,7 +67,7 @@ a{color:var(--lime)}
 </div>
 <div class="controls">
 <div class="row">
-<button id="play" class="play" type="button">Смотреть</button>
+<button id="play" class="play-button" type="button">Смотреть</button>
 <button id="mute" type="button" aria-pressed="false">Без звука</button>
 <select id="speed" aria-label="Скорость воспроизведения"><option value="1">1×</option><option value="0.5">0,5×</option><option value="0.25">0,25×</option></select>
 <output id="clock" for="seek">0,00 / 6,97 с</output>
