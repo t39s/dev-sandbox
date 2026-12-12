@@ -19,9 +19,11 @@ radial-gradient(ellipse at 68% 28%,#3479b7,transparent 64%),
 linear-gradient(140deg,#102334 16%,#20475b 56%,#25335b 84%)}
 .glass{position:relative;isolation:isolate;min-width:174px;min-height:62px;padding:12px 24px;border:0;border-radius:32px;background:transparent;color:#fff;font:700 1.125rem system-ui;cursor:pointer;touch-action:manipulation;transition:scale 160ms ease-out}
 .glass::before,.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.glass::before{z-index:-1;background:#183245a6;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.glass::after{background:radial-gradient(ellipse at var(--light-x,48%) var(--light-y,0%),#d7f0ff52,transparent 63%);box-shadow:inset 0 1px 2px #effaffbf,inset 0 -2px 3px #79b4ef63,inset 0 0 0 1px #e4f6ff64,0 6px 16px #08172773}
-.glass[data-optics="lens"]::before{background:#1832459e;backdrop-filter:url(#glass-lens)}
+.glass::before{z-index:-1;background:linear-gradient(180deg,#c7e9ff36,#a3d8fb08 44%,#142c4c28),#18324550;-webkit-backdrop-filter:blur(8px) saturate(155%);backdrop-filter:blur(8px) saturate(155%)}
+.glass::after{background:radial-gradient(ellipse at var(--light-x,48%) var(--light-y,0%),#d7f0ff52,transparent 63%);box-shadow:inset 0 2px 3px #effaffdf,inset 0 -3px 4px #79b4ef90,inset 0 0 0 1px #e4f6ff64,0 6px 16px #08172773}
+.glass[data-optics="lens"]::before{background:linear-gradient(180deg,#c7e9ff36,#a3d8fb08 44%,#142c4c28),#18324530;backdrop-filter:url(#glass-lens)}
+.glass[data-optics="off"]::before{background:#22354b;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass[data-optics="off"]::after{background:none;box-shadow:inset 0 0 0 1px #8098ad,0 6px 16px #08172773}
 .glass span{position:relative;z-index:1;text-shadow:0 1px 3px #08121e}
 .glass:active{scale:.96}
 :focus-visible{outline:3px solid #bce6ff;outline-offset:4px}
@@ -46,12 +48,12 @@ input{width:20px;height:20px;margin:0;accent-color:#92d2ff}
 </svg>
 <main>
   <h1>Liquid Glass</h1>
-  <p class="intro">Сравните, как видна сетка под кнопкой с преломлением и без него.</p>
+  <p class="intro">Включайте и выключайте стекло. Смотрите на линии сетки под кнопкой.</p>
   <div class="stage">
     <button class="glass" type="button"><span>Играть</span></button>
   </div>
   <div class="controls">
-    <label><input id="optics" type="checkbox" checked disabled> Преломление фона</label>
+    <label><input id="optics" type="checkbox" checked> Эффект стекла</label>
     <output id="presses" aria-live="polite">Нажатий · 0</output>
   </div>
   <p id="capability" role="status">Стекло с размытием</p>
@@ -65,6 +67,8 @@ const capability = document.querySelector('#capability');
 const transparency = matchMedia('(prefers-reduced-transparency: reduce)');
 const contrast = matchMedia('(prefers-contrast: more)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const supportsBlur = CSS.supports('backdrop-filter', 'blur(8px)')
+  || CSS.supports('-webkit-backdrop-filter', 'blur(8px)');
 const desktopStyleFilter = /(?:Chrome|Chromium|Edg)\//.test(navigator.userAgent)
   && !/(?:CriOS|EdgiOS|FxiOS)\//.test(navigator.userAgent)
   && CSS.supports('backdrop-filter', 'url("#glass-lens")');
@@ -127,11 +131,11 @@ function render() {
   const opaque = transparency.matches || contrast.matches;
   if (desktopStyleFilter && !opaque) updateMap();
   const available = desktopStyleFilter && !opaque && mapReady;
-  optics.disabled = !available;
-  button.dataset.optics = available && optics.checked ? 'lens' : 'blur';
-  capability.textContent = opaque ? 'Непрозрачный фон по системной настройке'
-    : !available ? 'В этом браузере доступно стекло с размытием'
-    : optics.checked ? 'SVG-преломление по краю' : 'Стекло с размытием';
+  button.dataset.optics = !optics.checked ? 'off' : available ? 'lens' : 'blur';
+  capability.textContent = !optics.checked ? 'Стекло выключено'
+    : opaque ? 'Блики и контур. Прозрачность ограничена системной настройкой'
+    : available ? 'Стекло с преломлением по краю'
+    : supportsBlur ? 'Стекло с размытием фона' : 'Стекло с бликами и прозрачностью';
 }
 
 optics.addEventListener('change', render);
