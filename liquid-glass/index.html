@@ -17,10 +17,15 @@ repeating-linear-gradient(90deg,transparent 0 14px,#c3e6ff76 14px 15px),
 repeating-linear-gradient(0deg,transparent 0 14px,#bddbff54 14px 15px),
 radial-gradient(ellipse at 68% 28%,#3479b7,transparent 64%),
 linear-gradient(140deg,#102334 16%,#20475b 56%,#25335b 84%)}
+.scene,.refracted-grid{position:absolute;pointer-events:none}
+.scene{inset:0;width:100%;height:100%}
+.refracted-grid{inset:0;width:100%;height:100%;border-radius:inherit;z-index:-1}
+.glass:not([data-optics="sampled"]) .refracted-grid{visibility:hidden}
+.glass[data-optics="sampled"]::before{z-index:0;background:#b8dfff13;backdrop-filter:none;-webkit-backdrop-filter:none}
 .glass{position:relative;isolation:isolate;min-width:174px;min-height:62px;padding:12px 24px;border:0;border-radius:32px;background:transparent;color:#fff;font:700 1.125rem system-ui;cursor:pointer;touch-action:manipulation;transition:scale 160ms ease-out}
 .glass::before,.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .glass::before{z-index:-1;background:linear-gradient(180deg,#c7e9ff36,#a3d8fb08 44%,#142c4c28),#18324550;-webkit-backdrop-filter:blur(8px) saturate(155%);backdrop-filter:blur(8px) saturate(155%)}
-.glass::after{background:radial-gradient(ellipse at var(--light-x,48%) var(--light-y,0%),#d7f0ff52,transparent 63%);box-shadow:inset 0 2px 3px #effaffdf,inset 0 -3px 4px #79b4ef90,inset 0 0 0 1px #e4f6ff64,0 6px 16px #08172773}
+.glass::after{background:radial-gradient(ellipse at var(--light-x,48%) var(--light-y,0%),#d7f0ff26,transparent 60%);box-shadow:inset 0 1px 2px #effaffc4,inset 0 -2px 3px #79b4ef65,inset 0 0 0 1px #e4f6ff64,0 6px 16px #08172773}
 .glass[data-optics="lens"]::before{background:linear-gradient(180deg,#c7e9ff36,#a3d8fb08 44%,#142c4c28),#18324530;backdrop-filter:url(#glass-lens)}
 .glass[data-optics="off"]::before{background:#22354b;-webkit-backdrop-filter:none;backdrop-filter:none}
 .glass[data-optics="off"]::after{background:none;box-shadow:inset 0 0 0 1px #8098ad,0 6px 16px #08172773}
@@ -50,7 +55,8 @@ input{width:20px;height:20px;margin:0;accent-color:#92d2ff}
   <h1>Liquid Glass</h1>
   <p class="intro">Включайте и выключайте стекло. Смотрите на линии сетки под кнопкой.</p>
   <div class="stage">
-    <button class="glass" type="button"><span>Играть</span></button>
+    <canvas class="scene" aria-hidden="true"></canvas>
+    <button class="glass" type="button"><canvas class="refracted-grid" aria-hidden="true"></canvas><span>Играть</span></button>
   </div>
   <div class="controls">
     <label><input id="optics" type="checkbox" checked> Эффект стекла</label>
@@ -61,6 +67,8 @@ input{width:20px;height:20px;margin:0;accent-color:#92d2ff}
 <script>
 'use strict';
 const button = document.querySelector('.glass');
+const scene = document.querySelector('.scene');
+const refractedGrid = document.querySelector('.refracted-grid');
 const lensMap = document.querySelector('#lens-map');
 const optics = document.querySelector('#optics');
 const capability = document.querySelector('#capability');
@@ -127,20 +135,118 @@ function updateMap() {
   mapReady = true;
 }
 
+// The same scene supplies the visible grid and the pixels seen through the lens.
+function drawScene() {
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const width = scene.clientWidth;
+  const height = scene.clientHeight;
+  const pixelWidth = Math.round(width * scale);
+  const pixelHeight = Math.round(height * scale);
+  if (!pixelWidth || !pixelHeight) return;
+  if (scene.width === pixelWidth && scene.height === pixelHeight && scene.dataset.drawn) return;
+  scene.width = pixelWidth;
+  scene.height = pixelHeight;
+  const ctx = scene.getContext('2d');
+  if (!ctx) return;
+  ctx.scale(scale, scale);
+  const base = ctx.createLinearGradient(0, 0, width, height);
+  base.addColorStop(0, '#102334');
+  base.addColorStop(.52, '#23536d');
+  base.addColorStop(1, '#25335b');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, width, height);
+  const glow = ctx.createRadialGradient(width * .68, height * .32, 0, width * .68, height * .32, width * .66);
+  glow.addColorStop(0, '#3689ce');
+  glow.addColorStop(1, '#3689ce00');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  // The larger grid stays legible at phone width.
+  ctx.lineWidth = 1;
+  for (let x = 14; x < width; x += 16) {
+    ctx.strokeStyle = x % 48 === 14 ? '#a0e8ffba' : '#b0ddff72';
+    ctx.beginPath();
+    ctx.moveTo(x + .5, 0);
+    ctx.lineTo(x + .5, height);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#b0ddff72';
+  for (let y = 16; y < height; y += 16) {
+    ctx.beginPath();
+    ctx.moveTo(0, y + .5);
+    ctx.lineTo(width, y + .5);
+    ctx.stroke();
+  }
+  scene.dataset.drawn = 'true';
+}
+
+let lastSample = '';
+function sampleLens() {
+  if (!scene.dataset.drawn) return false;
+  const scaleX = scene.width / scene.clientWidth;
+  const scaleY = scene.height / scene.clientHeight;
+  const width = button.offsetWidth;
+  const height = button.offsetHeight;
+  if (width <= 0 || height <= 0) return false;
+  const left = Math.round((button.offsetLeft - scene.offsetLeft) * scaleX);
+  const top = Math.round((button.offsetTop - scene.offsetTop) * scaleY);
+  const signature = [left, top, width, height, scene.width, scene.height].join(':');
+  if (lastSample === signature) return true;
+  const margin = 30;
+  const pixelWidth = Math.round(width * scaleX);
+  const pixelHeight = Math.round(height * scaleY);
+  refractedGrid.width = pixelWidth;
+  refractedGrid.height = pixelHeight;
+  const output = refractedGrid.getContext('2d');
+  if (!output) return false;
+  const input = scene.getContext('2d').getImageData(left - margin, top - margin, pixelWidth + margin * 2, pixelHeight + margin * 2);
+  const result = output.createImageData(pixelWidth, pixelHeight);
+  const radius = Math.min(32, width / 2, height / 2);
+  const distance = (x, y) => roundedDistance(x, y, width, height, radius);
+  for (let row = 0; row < pixelHeight; row++) {
+    for (let column = 0; column < pixelWidth; column++) {
+      const x = (column + .5) / scaleX;
+      const y = (row + .5) / scaleY;
+      const depth = -distance(x, y);
+      const rim = 17;
+      const amount = depth > 0 && depth < rim ? -13 * Math.sin(Math.PI * depth / rim) : 0;
+      const dx = amount * (distance(x + .5, y) - distance(x - .5, y));
+      const dy = amount * (distance(x, y + .5) - distance(x, y - .5));
+      const source = (Math.round(row + dy * scaleY + margin) * input.width
+        + Math.round(column + dx * scaleX + margin)) * 4;
+      const destination = (row * pixelWidth + column) * 4;
+      result.data[destination] = input.data[source];
+      result.data[destination + 1] = input.data[source + 1];
+      result.data[destination + 2] = input.data[source + 2];
+      result.data[destination + 3] = 255;
+    }
+  }
+  output.putImageData(result, 0, 0);
+  lastSample = signature;
+  return true;
+}
+
 function render() {
+  drawScene();
   const opaque = transparency.matches || contrast.matches;
   if (desktopStyleFilter && !opaque) updateMap();
   const available = desktopStyleFilter && !opaque && mapReady;
-  button.dataset.optics = !optics.checked ? 'off' : available ? 'lens' : 'blur';
+  const sampled = optics.checked && !opaque && !available && sampleLens();
+  button.dataset.optics = !optics.checked ? 'off' : available ? 'lens' : sampled ? 'sampled' : 'blur';
   capability.textContent = !optics.checked ? 'Стекло выключено'
     : opaque ? 'Блики и контур. Прозрачность ограничена системной настройкой'
-    : available ? 'Стекло с преломлением по краю'
+    : available || sampled ? 'Стекло с преломлением по краю'
     : supportsBlur ? 'Стекло с размытием фона' : 'Стекло с бликами и прозрачностью';
 }
 
 optics.addEventListener('change', render);
 for (const query of [transparency, contrast]) query.addEventListener?.('change', render);
-if (desktopStyleFilter && 'ResizeObserver' in window) new ResizeObserver(render).observe(button);
+if ('ResizeObserver' in window) {
+  const observer = new ResizeObserver(render);
+  observer.observe(button);
+  observer.observe(scene);
+}
+window.addEventListener('resize', render);
 button.addEventListener('pointermove', event => {
   if (reducedMotion.matches) return;
   const bounds = button.getBoundingClientRect();
