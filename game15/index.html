@@ -37,6 +37,27 @@ h2{font-size:1.3125rem;margin:0}
 dialog button{margin-top:12px}
 #yes{color:#a2251b;border-color:#a2251b}
 @media(max-height:420px){:root{--gap:12px}}
+
+/* This theme is enabled only by ?v=2. */
+.glass-v2 #grid {
+  position: relative;
+  background: #193752 var(--board-texture, none) no-repeat center / 100% 100%;
+}
+.glass-v2 #grid .tile {
+  color: #fff;
+  background: linear-gradient(160deg, #d6f1ff22, #85bfff0a 50%, #05172d26),
+    var(--lens-texture, linear-gradient(135deg, #37749e, #1d4161)) center / 100% 100%;
+  box-shadow: inset 0 1px 2px #e6f8ffb3, inset 0 -2px 3px #8dccff63,
+    inset 0 0 0 1px #bde8ff60, 0 2px 4px #06192d6b;
+  text-shadow: 0 1px 3px #051524;
+  font-weight: 700;
+}
+.glass-v2 #grid .tile:disabled { -webkit-text-fill-color: currentColor; }
+.glass-v2 #grid .tile:is(:active, .feedback) { filter: brightness(1.2); }
+.glass-v2 #grid .tile:focus-visible { outline-color: #fff; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-v2 #grid .tile { background: #214766; }
+}
 </style>
 <main>
 <header><h1 aria-live="polite">Пятнадцать</h1><button id="help" aria-label="Правила игры">?</button></header>
@@ -194,5 +215,124 @@ if(sdk){
  if(window.Telegram?.WebApp)connectTelegram();
  else sdk.addEventListener('load',connectTelegram,{once:true});
 }
+</script>
+
+<script>
+(() => {
+  if (new URLSearchParams(location.search).get('v') !== '2') return;
+  document.documentElement.classList.add('glass-v2');
+
+  const field = document.getElementById('grid');
+  const scene = document.createElement('canvas');
+  const context = scene.getContext('2d', { willReadFrequently: true });
+  const lens = document.createElement('canvas');
+  const lensContext = lens.getContext('2d');
+  if (!context || !lensContext) return;
+
+  // Measure distance from the rounded edge in device-independent pixels.
+  function edgeDistance(x, y, width, height, radius) {
+    const horizontal = Math.abs(x - width / 2) - (width / 2 - radius);
+    const vertical = Math.abs(y - height / 2) - (height / 2 - radius);
+    return Math.hypot(Math.max(horizontal, 0), Math.max(vertical, 0))
+      + Math.min(Math.max(horizontal, vertical), 0) - radius;
+  }
+
+  function paintScene(width, height, scale) {
+    scene.width = Math.round(width * scale);
+    scene.height = Math.round(height * scale);
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    const background = context.createLinearGradient(0, 0, width, height);
+    background.addColorStop(0, '#10283e');
+    background.addColorStop(.52, '#245371');
+    background.addColorStop(1, '#1b2c52');
+    context.fillStyle = background;
+    context.fillRect(0, 0, width, height);
+
+    const glow = context.createRadialGradient(width * .69, height * .21, 0,
+      width * .69, height * .21, width * .7);
+    glow.addColorStop(0, '#376794');
+    glow.addColorStop(1, '#37679400');
+    context.fillStyle = glow;
+    context.fillRect(0, 0, width, height);
+
+    context.strokeStyle = '#b2e2ff70';
+    context.lineWidth = 1;
+    context.beginPath();
+    for (let x = 10.5; x < width; x += 17) {
+      context.moveTo(x, 0);
+      context.lineTo(x, height);
+    }
+    for (let y = 10.5; y < height; y += 17) {
+      context.moveTo(0, y);
+      context.lineTo(width, y);
+    }
+    context.stroke();
+    field.style.setProperty('--board-texture', 'url(' + scene.toDataURL() + ')');
+    return context.getImageData(0, 0, scene.width, scene.height);
+  }
+
+  function makeLens(cell, backdrop, scale) {
+    const width = cell.offsetWidth;
+    const height = cell.offsetHeight;
+    const radius = Math.min(12, width / 2, height / 2);
+    const distance = (x, y) => edgeDistance(x, y, width, height, radius);
+    const rim = Math.min(13, width / 3, height / 3);
+    const left = cell.offsetLeft;
+    const top = cell.offsetTop;
+    lens.width = Math.round(width * scale);
+    lens.height = Math.round(height * scale);
+    const output = lensContext.createImageData(lens.width, lens.height);
+
+    for (let row = 0; row < lens.height; row++) {
+      for (let column = 0; column < lens.width; column++) {
+        const x = (column + .5) / scale;
+        const y = (row + .5) / scale;
+        const depth = -distance(x, y);
+        const strength = depth > 0 && depth < rim ? -9 * Math.sin(Math.PI * depth / rim) : 0;
+        const shiftX = strength * (distance(x + .5, y) - distance(x - .5, y));
+        const shiftY = strength * (distance(x, y + .5) - distance(x, y - .5));
+        const sourceX = Math.max(0, Math.min(backdrop.width - 1, Math.floor((left + x + shiftX) * scale)));
+        const sourceY = Math.max(0, Math.min(backdrop.height - 1, Math.floor((top + y + shiftY) * scale)));
+        const from = (sourceY * backdrop.width + sourceX) * 4;
+        const to = (row * lens.width + column) * 4;
+        output.data[to] = backdrop.data[from];
+        output.data[to + 1] = backdrop.data[from + 1];
+        output.data[to + 2] = backdrop.data[from + 2];
+        output.data[to + 3] = 255;
+      }
+    }
+    lensContext.putImageData(output, 0, 0);
+    return 'url(' + lens.toDataURL() + ')';
+  }
+
+  let sceneSize = '';
+  let backdrop;
+  const textures = new Map();
+
+  function applyGlass() {
+    const width = field.clientWidth;
+    const height = field.clientHeight;
+    if (!width || !height) return;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    const size = [width, height, scale].join(':');
+    if (sceneSize !== size) {
+      backdrop = paintScene(width, height, scale);
+      textures.clear();
+      sceneSize = size;
+    }
+    for (const tile of field.querySelectorAll('.tile')) {
+      const key = [tile.offsetLeft, tile.offsetTop, tile.offsetWidth, tile.offsetHeight].join(':');
+      if (!textures.has(key) && tile.offsetWidth && tile.offsetHeight) {
+        textures.set(key, makeLens(tile, backdrop, scale));
+      }
+      if (textures.has(key)) tile.style.setProperty('--lens-texture', textures.get(key));
+    }
+  }
+
+  new MutationObserver(applyGlass).observe(field, { childList: true });
+  if ('ResizeObserver' in window) new ResizeObserver(applyGlass).observe(field);
+  window.addEventListener('resize', applyGlass);
+  applyGlass();
+})();
 </script>
 </html>
