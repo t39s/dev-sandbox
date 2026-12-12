@@ -5,6 +5,12 @@
 <meta name="theme-color" content="#f6f8fc">
 <title>Пятнадцать</title>
 <script>
+const edition = new URLSearchParams(location.search).get('v');
+const moonEdition = edition === '4';
+if (moonEdition) {
+ document.documentElement.classList.add('moon-v4');
+ document.querySelector('meta[name="theme-color"]').content = '#0c0d13';
+}
 if (new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')) {
  const sdk=document.createElement('script');
  sdk.src='https://telegram.org/js/telegram-web-app.js?65';
@@ -89,16 +95,82 @@ dialog button{margin-top:12px}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .sky-v3 #grid .tile { background: #214766; }
 }
+
+#moon, #moon-credit { display: none; }
+.moon-v4 { color-scheme: dark; }
+.moon-v4 body {
+  color: #f5f5f7;
+  background: radial-gradient(ellipse at 50% 45%, #171820, #0c0d13 72%);
+}
+.moon-v4 main { width: min(100%, 480px); text-align: center; }
+.moon-v4 header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  margin-bottom: clamp(16px, 5dvh, 44px);
+}
+.moon-v4 h1 { grid-column: 2; }
+.moon-v4 .play-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(75vw, 430px);
+}
+.moon-v4 #moon {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(75vw, 430px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.moon-v4 #grid {
+  position: relative;
+  width: min(100%, max(200px, 56vw), 308px);
+  gap: clamp(6px, 2.2vw, 12px);
+  padding: 0;
+  background: transparent;
+}
+.moon-v4 button {
+  color: #fff;
+  border: 1px solid #f5f5ff51;
+  background: linear-gradient(145deg, #f8f8ff30, #22242b75 55%, #111218ad);
+  box-shadow: inset 0 1px 5px #f8f8ff3b, 0 2px 6px #0006;
+  text-shadow: 0 1px 4px #000;
+}
+.moon-v4 .tile {
+  font-size: clamp(1.2rem, 7vw, 1.9rem);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.moon-v4 .tile:disabled { -webkit-text-fill-color: currentColor; }
+.moon-v4 button:is(:active, .feedback) { background: #555967; }
+.moon-v4 button:focus-visible { outline-color: #e4e6ff; }
+.moon-v4 #new { width: min(100%, 230px); margin: clamp(18px, 5dvh, 42px) auto 0; }
+.moon-v4 #new svg { display: none; }
+.moon-v4 dialog { background: #20212b; }
+.moon-v4 #yes { color: #fff; border-color: #e5b3ac; }
+.moon-v4 #moon-credit { display: block; font-size: .8125rem; color: #d5d6e1; }
+.moon-v4 #moon-credit a { color: inherit; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .moon-v4 button { background: #292b36; }
+}
 </style>
 <main>
 <header><h1 aria-live="polite">Пятнадцать</h1><button id="help" aria-label="Правила игры">?</button></header>
+<div class="play-area">
+<canvas id="moon" width="850" height="850" aria-hidden="true"></canvas>
 <div id="grid" role="group" aria-label="Игровое поле 4 на 4"></div>
+</div>
 <button id="new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg>Новая игра</button>
 <p id="notice" role="status"></p>
 </main>
 <dialog id="rules" aria-labelledby="how"><h2 id="how">Правила игры</h2>
 <p>Соберите числа от 1 до 15 по строкам слева направо, начиная с верхнего левого угла. Пустая клетка должна остаться внизу справа.</p>
 <p>Нажмите на костяшку, которая касается пустой клетки общей стороной. Она займёт свободное место. По диагонали ходить нельзя.</p>
+<p id="moon-credit">Фото <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg">Luc Viatour</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Кадрировано, добавлена имитация фаз.</p>
 <button autofocus>Закрыть</button></dialog>
 <dialog id="ask" aria-labelledby="question" aria-describedby="warning"><h2 id="question">Начать новую игру?</h2>
 <p id="warning">Текущая расстановка будет потеряна.</p>
@@ -124,8 +196,9 @@ function shuffle(old=[],record){
  }while(--left>0||same(a,goal)||same(a,old));
  return a;
 }
-const key='fifteen.b.v1';
-const skyEdition = new URLSearchParams(location.search).get('v') === '3';
+const key=moonEdition ? 'fifteen.moon.v1' : 'fifteen.b.v1';
+const skyEdition = edition === '3';
+const tracksProgress = skyEdition || moonEdition;
 let openingDistance;
 function distanceToGoal(tiles) {
   return tiles.reduce((total, number, cell) => {
@@ -137,20 +210,82 @@ function distanceToGoal(tiles) {
 }
 const $=q=>document.querySelector(q);
 const grid=$('#grid'),restart=$('#new'),help=$('#help'),ask=$('#ask'),rules=$('#rules'),title=$('h1'),notice=$('#notice');
+const updateMoon = moonEdition ? createMoon($('#moon')) : null;
 let writable=true,board,animation;
+
+function createMoon(canvas) {
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  const photo = new Image();
+  const size = canvas.width;
+  const radius = size / 2;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let shown = 0;
+  let target = 0;
+  let frame;
+
+  function paint(progress) {
+    shown = progress;
+    if (!photo.naturalWidth) return;
+    context.globalAlpha = 1;
+    context.fillStyle = '#13141c';
+    context.fillRect(0, 0, size, size);
+    context.globalAlpha = .19;
+    context.drawImage(photo, 0, 0, size, size);
+    context.globalAlpha = 1;
+    if (progress === 0) return;
+    if (progress === 1) {
+      context.drawImage(photo, 0, 0, size, size);
+      return;
+    }
+
+    // The projected terminator sweeps from the right limb to the left.
+    const terminator = radius * Math.cos(Math.PI * progress);
+    context.save();
+    context.beginPath();
+    context.arc(radius, radius, radius, -Math.PI / 2, Math.PI / 2);
+    if (Math.abs(terminator) < .001) context.lineTo(radius, 0);
+    else context.ellipse(radius, radius, Math.abs(terminator), radius,
+      0, Math.PI / 2, -Math.PI / 2, terminator > 0);
+    context.closePath();
+    context.clip();
+    context.drawImage(photo, 0, 0, size, size);
+    context.restore();
+  }
+
+  photo.onload = () => paint(shown);
+  photo.src = 'moon.webp';
+  return (progress, immediate) => {
+    if (target === progress && !immediate) return;
+    target = progress;
+    cancelAnimationFrame(frame);
+    if (immediate || reducedMotion.matches || !photo.naturalWidth) {
+      paint(progress);
+      return;
+    }
+    const from = shown;
+    const startTime = performance.now();
+    function advance(now) {
+      const elapsed = Math.min(1, (now - startTime) / 470);
+      paint(from + (progress - from) * (1 - (1 - elapsed) ** 2));
+      if (elapsed < 1) frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(advance);
+  };
+}
 function unavailable(){
  writable=false;
  notice.textContent='Сохранение недоступно. После закрытия страницы прогресс может потеряться';
 }
 function save(){
- if(writable)try{localStorage.setItem(key,JSON.stringify(skyEdition ? {version:1,board,openingDistance} : {version:1,board}))}catch{unavailable()}
+ if(writable)try{localStorage.setItem(key,JSON.stringify(tracksProgress ? {version:1,board,openingDistance} : {version:1,board}))}catch{unavailable()}
 }
 function load(){
  let raw;
  try{raw=localStorage.getItem(key)}catch{unavailable()}
  if(raw!=null){
   try{const data=JSON.parse(raw);if(data.version===1&&valid(data.board)){
-   if(skyEdition)openingDistance=Number.isInteger(data.openingDistance)&&data.openingDistance>0
+   if(tracksProgress)openingDistance=Number.isInteger(data.openingDistance)&&data.openingDistance>0
      ? data.openingDistance : Math.max(1,distanceToGoal(data.board));
    return data.board;
   }}catch{}
@@ -158,7 +293,7 @@ function load(){
  }
  return null;
 }
-function draw(){
+function draw(immediate = false){
  const won=same(board,goal),hole=board.indexOf(0);
  grid.replaceChildren(...board.map((n,i)=>{
   const el=document.createElement(n?'button':'div');
@@ -171,11 +306,15 @@ function draw(){
   el.onclick=()=>move(i);
   return el;
  }));
+ if (updateMoon) {
+  const progress = won ? 1 : Math.max(0, 1 - distanceToGoal(board) / openingDistance);
+  updateMoon(progress, immediate);
+ }
 }
 function start(){
  animation?.finish();animation=null;
  board=shuffle(board||[]);
- if(skyEdition)openingDistance=Math.max(1,distanceToGoal(board));
+ if(tracksProgress)openingDistance=Math.max(1,distanceToGoal(board));
  save();draw();title.textContent='Пятнадцать';
 }
 function move(i){
@@ -219,7 +358,8 @@ for(const dlg of [rules,ask]){
  };
  dlg.onkeydown=e=>{
   if(e.key!=='Tab')return;
-  const buttons=dlg.querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];
+  const controls=Array.from(dlg.querySelectorAll('button,a[href]')).filter(el=>el.getClientRects().length);
+  const first=controls[0],last=controls[controls.length-1];
   if(document.activeElement===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus()}
  };
 }
@@ -227,7 +367,7 @@ help.onclick=()=>openWindow(rules,help);
 restart.onclick=()=>same(board,goal)?start():openWindow(ask,restart);
 $('#yes').onclick=()=>{ask.close();start()};
 board=load();
-if(board){draw();if(same(board,goal))title.textContent='Готово!'}else start();
+if(board){draw(true);if(same(board,goal))title.textContent='Готово!'}else start();
 function connectTelegram(){
  const app=window.Telegram?.WebApp;
  if(!app)return;
@@ -253,9 +393,9 @@ function connectTelegram(){
   back.onClick(()=>{if(ask.open)ask.close();else if(rules.open)rules.close()});
   syncBack=()=>{if(ask.open||rules.open)back.show();else back.hide()};
   syncBack();
-  app.setBackgroundColor('#f6f8fc');
+  app.setBackgroundColor(moonEdition ? '#0c0d13' : '#f6f8fc');
  }
- if(app.isVersionAtLeast('6.9'))app.setHeaderColor('#f6f8fc');
+ if(app.isVersionAtLeast('6.9'))app.setHeaderColor(moonEdition ? '#0c0d13' : '#f6f8fc');
 }
 const sdk=document.getElementById('tg-sdk');
 if(sdk){
@@ -266,7 +406,6 @@ if(sdk){
 
 <script>
 (() => {
-  const edition = new URLSearchParams(location.search).get('v');
   if (edition !== '2' && edition !== '3') return;
   if (skyEdition) document.documentElement.classList.add('sky-v3');
   document.documentElement.classList.add('glass-v2');
@@ -456,3 +595,4 @@ if(sdk){
 })();
 </script>
 </html>
+
