@@ -96,7 +96,7 @@ dialog button{margin-top:12px}
   .sky-v3 #grid .tile { background: #214766; }
 }
 
-#moon, #moon-credit { display: none; }
+#moon, #moon-credit, #moon-created { display: none; }
 .moon-v4 {
   color-scheme: dark;
   --moon-diameter: min(90vw, 430px);
@@ -158,7 +158,7 @@ dialog button{margin-top:12px}
 .moon-v4 #new svg { display: none; }
 .moon-v4 dialog { background: #20212b; }
 .moon-v4 #yes { color: #fff; border-color: #e5b3ac; }
-.moon-v4 #moon-credit { display: block; font-size: .8125rem; color: #d5d6e1; }
+.moon-v4 :is(#moon-credit, #moon-created) { display: block; font-size: .8125rem; color: #d5d6e1; }
 .moon-v4 #moon-credit a { color: inherit; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .moon-v4 button, .moon-v4 .tile, .moon-v4 .tile:disabled { background: #292b36; }
@@ -176,11 +176,13 @@ dialog button{margin-top:12px}
 <dialog id="rules" aria-labelledby="how"><h2 id="how">Правила игры</h2>
 <p>Расположите плитки с числами от 1 до 15 по порядку, слева направо и сверху вниз. Оставьте нижнюю правую клетку пустой.</p>
 <p>Нажмите на плитку, соседнюю с пустой клеткой по горизонтали или вертикали. Плитка займёт свободное место.</p>
-<p id="moon-credit">Фото <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg">Luc Viatour</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Кадрировано, добавлена имитация фаз.</p>
+<!-- moon.webp is a cropped and resized adaptation of the credited photo, animated in the game. -->
+<p id="moon-credit">Фото <a href="https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg">Luc Viatour</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+<p id="moon-created">Создано ChatGPT 6.2.<br>12 декабря 2026.</p>
 <button autofocus>Закрыть</button></dialog>
 <dialog id="ask" aria-labelledby="question" aria-describedby="warning"><h2 id="question">Начать новую игру?</h2>
 <p id="warning">Текущая расстановка будет потеряна.</p>
-<button autofocus>Отмена</button><button id="yes">Начать новую игру</button></dialog>
+<button autofocus>Нет</button><button id="yes">Да</button></dialog>
 <script>
 'use strict';
 const goal=Array.from({length:16},(_,i)=>(i+1)%16);
@@ -224,7 +226,18 @@ function createMoon(canvas) {
   if (!context) return null;
   const photo = new Image();
   const size = canvas.width;
-  const radius = size / 2;
+  const shadow = document.createElement('canvas');
+  shadow.width = shadow.height = size;
+  const shadowContext = shadow.getContext('2d');
+  const mask = document.createElement('canvas');
+  const maskSize = Math.ceil(size / 4);
+  mask.width = mask.height = maskSize;
+  const maskContext = mask.getContext('2d');
+  if (!shadowContext || !maskContext) return null;
+  const opacity = maskContext.createImageData(maskSize, maskSize);
+  const center = maskSize / 2;
+  const rowRadius = Array.from({length: maskSize}, (_, row) =>
+    Math.sqrt(center ** 2 - (row + .5 - center) ** 2));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let shown = 0;
   let target = 0;
@@ -233,36 +246,41 @@ function createMoon(canvas) {
   function paint(progress) {
     shown = progress;
     if (!photo.naturalWidth) return;
-    context.globalAlpha = 1;
-    context.fillStyle = '#13141c';
-    context.fillRect(0, 0, size, size);
-    context.globalAlpha = .19;
-    context.drawImage(photo, 0, 0, size, size);
-    context.globalAlpha = .5;
-    context.fillStyle = '#000';
-    context.fillRect(0, 0, size, size);
-    context.globalAlpha = 1;
-    if (progress === 0) return;
-    if (progress === 1) {
-      context.drawImage(photo, 0, 0, size, size);
+    if (progress === 0 || progress === 1) {
+      context.drawImage(progress === 0 ? shadow : photo, 0, 0, size, size);
       return;
     }
 
-    // The projected terminator sweeps from the right limb to the left.
-    const terminator = radius * Math.cos(Math.PI * progress);
-    context.save();
-    context.beginPath();
-    context.arc(radius, radius, radius, -Math.PI / 2, Math.PI / 2);
-    if (Math.abs(terminator) < .001) context.lineTo(radius, 0);
-    else context.ellipse(radius, radius, Math.abs(terminator), radius,
-      0, Math.PI / 2, -Math.PI / 2, terminator > 0);
-    context.closePath();
-    context.clip();
+    const angle = Math.PI * progress;
+    const terminator = Math.cos(angle);
+    const fade = Math.max(.5, maskSize * .054 * Math.sin(angle));
+    for (let row = 0; row < maskSize; row++) {
+      const start = center + rowRadius[row] * terminator - fade / 2;
+      for (let column = 0; column < maskSize; column++) {
+        const t = Math.max(0, Math.min(1, (column + .5 - start) / fade));
+        opacity.data[(row * maskSize + column) * 4 + 3] = 255 * t * t * (3 - 2 * t);
+      }
+    }
+    maskContext.putImageData(opacity, 0, 0);
+
     context.drawImage(photo, 0, 0, size, size);
-    context.restore();
+    context.globalCompositeOperation = 'destination-in';
+    context.drawImage(mask, 0, 0, size, size);
+    context.globalCompositeOperation = 'destination-over';
+    context.drawImage(shadow, 0, 0);
+    context.globalCompositeOperation = 'source-over';
   }
 
-  photo.onload = () => paint(shown);
+  photo.onload = () => {
+    shadowContext.fillStyle = '#13141c';
+    shadowContext.fillRect(0, 0, size, size);
+    shadowContext.globalAlpha = .19;
+    shadowContext.drawImage(photo, 0, 0, size, size);
+    shadowContext.globalAlpha = .5;
+    shadowContext.fillStyle = '#000';
+    shadowContext.fillRect(0, 0, size, size);
+    paint(shown);
+  };
   photo.src = 'moon.webp';
   return (progress, immediate) => {
     if (target === progress && !immediate) return;
