@@ -153,16 +153,18 @@ dialog button{margin-top:12px}
 }
 .moon-v4 .tile:disabled { -webkit-text-fill-color: currentColor; }
 .moon-v4 button:is(:active, .feedback) { background: #555967; }
-.moon-v4 button:focus-visible { outline-color: #e4e6ff; }
+.moon-v4 button:focus-visible { outline: 1px solid #9297a1; outline-offset: -3px; }
 .moon-v4 #new { width: min(100%, 230px); margin: clamp(18px, 5dvh, 42px) auto 0; }
 .moon-v4 #new svg { display: none; }
 .moon-v4 dialog { background: #20212b; }
 .moon-v4 #rules {
+  --rules-width: min(calc(100vw - 40px), 335px);
+  width: var(--rules-width);
   background-image: linear-gradient(#20212bd6, #20212bd6), url('moon.webp');
   background-blend-mode: normal, screen;
   background-repeat: no-repeat;
-  background-size: 100% 100%, min(86vw, 292px) auto;
-  background-position: center, calc(100% + 78px) calc(100% + 138px);
+  background-size: 100% 100%, calc(var(--rules-width) * 1.148) auto;
+  background-position: center, left calc(var(--rules-width) * .352) bottom calc(var(--rules-width) * -.724);
 }
 .moon-v4 #rules > button { width: calc(100% / 3); margin-inline: auto; }
 .moon-v4 #ask .dialog-actions {
