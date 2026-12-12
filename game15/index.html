@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8fc">
+<title>Пятнадцать</title>
+<style>
+*{box-sizing:border-box}
+:root{--x:calc(env(safe-area-inset-left) + env(safe-area-inset-right));--y:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));--gap:20px;--blue:#1454ac}
+body{margin:0;background:#f6f8fc;color:#16283f;font:1rem/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;display:flex;min-height:100vh;min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+main{margin:auto;width:min(100%,480px);width:clamp(202px,min(100%,100dvh - var(--y) - 128px - 2 * var(--gap)),480px)}
+header,button{display:flex;align-items:center}
+header{justify-content:space-between;margin-bottom:var(--gap);gap:4px}
+h1{font-size:min(1.875rem,8vw);letter-spacing:-1px;margin:0;line-height:1.15}
+button{color:var(--blue);background:white;font:600 1.0625rem/1.25 -apple-system,Arial,sans-serif;justify-content:center;gap:10px;border:1px solid #617893;border-radius:14px;cursor:pointer;touch-action:manipulation;min-height:48px;width:100%;padding:8px;appearance:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:active,.feedback{background:#dceaff}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:-5px}
+#help{width:44px;min-height:44px;flex:none;border-radius:50%;font-size:1.3125rem}
+#new{margin-top:var(--gap);min-height:52px}
+#grid{display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);aspect-ratio:1;gap:4px;padding:7px;border-radius:19px;background:#556980;container-type:inline-size}
+.tile{border:0;border-radius:12px;padding:0;min-height:0;min-width:0;color:#16283f;font-size:2.25rem;font-size:min(2.25rem,11.5cqw);font-weight:500;font-variant-numeric:tabular-nums;overflow:visible}
+.tile:disabled{opacity:1;cursor:default;-webkit-text-fill-color:#16283f;background:white}
+#notice:empty{display:none}
+dialog{color:inherit;max-width:335px;width:calc(100% - 40px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:20px;padding:20px}
+dialog::backdrop{background:#0b152a80}
+html:has(dialog[open]){overflow:hidden}
+h2{font-size:1.3125rem;margin:0}
+dialog button{margin-top:12px}
+#yes{color:#a2251b;border-color:#a2251b}
+@media(max-height:420px){:root{--gap:12px}}
+</style>
+<main>
+<header><h1 aria-live="polite">Пятнадцать</h1><button id="help" aria-label="Правила игры">?</button></header>
+<div id="grid" role="group" aria-label="Игровое поле 4 на 4"></div>
+<button id="new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg>Новая игра</button>
+<p id="notice" role="status"></p>
+</main>
+<dialog id="rules" aria-labelledby="how"><h2 id="how">Правила игры</h2>
+<p>Соберите числа от 1 до 15 по строкам слева направо, начиная с верхнего левого угла. Пустая клетка должна остаться внизу справа.</p>
+<p>Нажмите на костяшку, которая касается пустой клетки общей стороной. Она займёт свободное место. По диагонали ходить нельзя.</p>
+<button autofocus>Закрыть</button></dialog>
+<dialog id="ask" aria-labelledby="question" aria-describedby="warning"><h2 id="question">Начать новую игру?</h2>
+<p id="warning">Текущая расстановка будет потеряна.</p>
+<button autofocus>Отмена</button><button id="yes">Начать новую игру</button></dialog>
+<script>
+'use strict';
+const goal=Array.from({length:16},(_,i)=>(i+1)%16);
+const same=(a,b)=>a.every((v,i)=>v===b[i]);
+const near=(i,j)=>Math.abs(i%4-j%4)+Math.abs((i>>2)-(j>>2))===1;
+function valid(a){
+ if(!Array.isArray(a)||a.length!==16||!goal.every(n=>a.includes(n)))return false;
+ let parity=4-(a.indexOf(0)>>2);
+ for(let i=0;i<16;i++)for(let j=0;j<i;j++)if(a[i]&&a[j]>a[i])parity++;
+ return parity%2===1;
+}
+function shuffle(old=[],record){
+ const a=goal.slice();let prev=-1,hole=15,left=200+Math.floor(Math.random()*2);
+ do{
+  const choices=goal.filter(i=>i!==prev&&near(i,hole));
+  const i=choices[Math.floor(Math.random()*choices.length)];
+  if(record)record.push(hole);
+  a[hole]=a[i];a[i]=0;prev=hole;hole=i;
+ }while(--left>0||same(a,goal)||same(a,old));
+ return a;
+}
+const key='fifteen.b.v1';
+const $=q=>document.querySelector(q);
+const grid=$('#grid'),restart=$('#new'),help=$('#help'),ask=$('#ask'),rules=$('#rules'),title=$('h1'),notice=$('#notice');
+let writable=true,board,animation;
+function unavailable(){
+ writable=false;
+ notice.textContent='Сохранение недоступно. После закрытия страницы прогресс может потеряться';
+}
+function save(){
+ if(writable)try{localStorage.setItem(key,JSON.stringify({version:1,board}))}catch{unavailable()}
+}
+function load(){
+ let raw;
+ try{raw=localStorage.getItem(key)}catch{unavailable()}
+ if(raw!=null){
+  try{const data=JSON.parse(raw);if(data.version===1&&valid(data.board))return data.board}catch{}
+  notice.textContent='Не удалось восстановить партию. Начата новая игра';
+ }
+ return null;
+}
+function draw(){
+ const won=same(board,goal),hole=board.indexOf(0);
+ grid.replaceChildren(...board.map((n,i)=>{
+  const el=document.createElement(n?'button':'div');
+  const place='строка '+(1+(i>>2))+', столбец '+(1+i%4);
+  if(!n){el.setAttribute('role','img');el.setAttribute('aria-label','Пустая ячейка, '+place);return el}
+  el.className='tile';el.textContent=n;el.disabled=won;
+  const ok=!won&&near(i,hole);
+  el.setAttribute('aria-label',n+', '+place+(ok?', можно передвинуть':', ход недоступен'));
+  if(!ok){el.tabIndex=-1;el.setAttribute('aria-disabled','true')}
+  el.onclick=()=>move(i);
+  return el;
+ }));
+}
+function start(){
+ animation?.finish();animation=null;
+ board=shuffle(board||[]);save();draw();title.textContent='Пятнадцать';
+}
+function move(i){
+ if(same(board,goal)||ask.open||rules.open)return;
+ animation?.finish();
+ const hole=board.indexOf(0),source=grid.children[i];
+ if(!near(i,hole)){
+  source.classList.add('feedback');clearTimeout(source.timer);
+  source.timer=setTimeout(()=>source.classList.remove('feedback'),100);return;
+ }
+ const from=source.getBoundingClientRect();
+ board[hole]=board[i];board[i]=0;save();draw();
+ const tile=grid.children[hole],to=tile.getBoundingClientRect(),won=same(board,goal);
+ if(!won)tile.focus({preventScroll:true});
+ function end(){
+  if(won){title.textContent='Готово!';if(!rules.open)restart.focus({preventScroll:true})}
+ }
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!tile.animate){end();return}
+ const run=tile.animate([{transform:'translate('+(from.x-to.x)+'px,'+(from.y-to.y)+'px)'},{transform:'none'}],{duration:150,easing:'ease-out'});
+ animation=run;
+ run.onfinish=()=>{if(animation===run){animation=null;end()}};
+}
+grid.addEventListener('pointerdown',()=>animation?.finish(),true);
+let press;
+grid.addEventListener('pointerdown',e=>{press=e.target});
+grid.addEventListener('pointercancel',()=>press=null);
+grid.addEventListener('click',e=>{
+ if(e.detail&&(!press||press!==e.target||document.elementFromPoint(e.clientX,e.clientY)!==press))e.stopPropagation();
+ press=null;
+},true);
+function openWindow(dialog,trigger){
+ animation?.finish();trigger.focus({preventScroll:true});dialog.showModal();
+}
+for(const dlg of [rules,ask]){
+ dlg.querySelector('button').onclick=()=>dlg.close();
+ dlg.onclick=e=>{
+  const r=dlg.getBoundingClientRect();
+  if(e.target===dlg&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom))dlg.close();
+ };
+ dlg.onkeydown=e=>{
+  if(e.key!=='Tab')return;
+  const buttons=dlg.querySelectorAll('button'),first=buttons[0],last=buttons[buttons.length-1];
+  if(document.activeElement===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus()}
+ };
+}
+help.onclick=()=>openWindow(rules,help);
+restart.onclick=()=>same(board,goal)?start():openWindow(ask,restart);
+$('#yes').onclick=()=>{ask.close();start()};
+board=load();
+if(board){draw();if(same(board,goal))title.textContent='Готово!'}else start();
+</script>
+</html>
