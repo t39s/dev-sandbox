@@ -33,7 +33,7 @@ h1,h2{font-size:23px;margin:0;font-weight:700;letter-spacing:-.8px}
 .dial>svg{width:100%;height:100%;overflow:visible;stroke:none;pointer-events:none}
 #graduations{stroke-linecap:round}
 .labels{font:600 12px Arial,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
-#number{font:700 86px Arial,sans-serif;letter-spacing:-5px;fill:var(--ink);font-variant-numeric:tabular-nums}
+#number{font:700 86px Arial,sans-serif;letter-spacing:-1px;fill:var(--ink);font-variant-numeric:tabular-nums}
 .unit{font:700 13px Arial,sans-serif;letter-spacing:2.9px;fill:var(--muted)}
 #needle{filter:drop-shadow(0 2px 2px #82340a40)}
 #beats{position:absolute;display:flex;gap:clamp(5px,1.9vw,9px);justify-content:center;width:100%;bottom:3.5%;pointer-events:none}
@@ -108,7 +108,7 @@ input[type=range]{width:100%;min-height:42px;accent-color:var(--accent);margin:0
   <svg viewBox="0 0 360 234" aria-hidden="true" text-anchor="middle">
    <g id="graduations"></g><g id="labels" class="labels"></g>
    <g id="needle"><circle cx="180" cy="21" r="10.5" fill="var(--paper)"/><circle cx="180" cy="21" r="8" fill="var(--accent)"/></g>
-   <text id="number" x="178" y="165">120</text>
+   <text id="number" x="179.5" y="165">120</text>
    <text class="unit" x="181" y="190">BPM</text>
   </svg>
   <div id="beats" aria-hidden="true"></div>
