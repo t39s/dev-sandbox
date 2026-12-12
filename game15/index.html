@@ -4,11 +4,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f8fc">
 <title>Пятнадцать</title>
+<script>
+if (new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')) {
+ const sdk=document.createElement('script');
+ sdk.src='https://telegram.org/js/telegram-web-app.js?65';
+ sdk.referrerPolicy='no-referrer';
+ sdk.id='tg-sdk';
+ document.head.append(sdk);
+}
+</script>
 <style>
 *{box-sizing:border-box}
-:root{--x:calc(env(safe-area-inset-left) + env(safe-area-inset-right));--y:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));--gap:20px;--blue:#1454ac}
-body{margin:0;background:#f6f8fc;color:#16283f;font:1rem/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;display:flex;min-height:100vh;min-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
-main{margin:auto;width:min(100%,480px);width:clamp(202px,min(100%,100dvh - var(--y) - 128px - 2 * var(--gap)),480px)}
+:root{--x:calc(var(--inset-left,env(safe-area-inset-left)) + var(--inset-right,env(safe-area-inset-right)));--y:calc(var(--inset-top,env(safe-area-inset-top)) + var(--inset-bottom,env(safe-area-inset-bottom)));--gap:20px;--blue:#1454ac}
+body{margin:0;background:#f6f8fc;color:#16283f;font:1rem/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif;display:flex;min-height:100vh;min-height:var(--height,100dvh);padding:calc(16px + var(--inset-top,env(safe-area-inset-top))) calc(16px + var(--inset-right,env(safe-area-inset-right))) calc(16px + var(--inset-bottom,env(safe-area-inset-bottom))) calc(16px + var(--inset-left,env(safe-area-inset-left)))}
+main{margin:auto;width:min(100%,480px);width:clamp(202px,min(100%,var(--height,100dvh) - var(--y) - 128px - 2 * var(--gap)),480px)}
 header,button{display:flex;align-items:center}
 header{justify-content:space-between;margin-bottom:var(--gap);gap:4px}
 h1{font-size:min(1.875rem,8vw);letter-spacing:-1px;margin:0;line-height:1.15}
@@ -21,7 +30,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:-5px}
 .tile{border:0;border-radius:12px;padding:0;min-height:0;min-width:0;color:#16283f;font-size:2.25rem;font-size:min(2.25rem,11.5cqw);font-weight:500;font-variant-numeric:tabular-nums;overflow:visible}
 .tile:disabled{opacity:1;cursor:default;-webkit-text-fill-color:#16283f;background:white}
 #notice:empty{display:none}
-dialog{color:inherit;max-width:335px;width:calc(100% - 40px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:20px;padding:20px}
+dialog{color:inherit;max-width:335px;width:calc(100% - 40px);max-height:min(90dvh, var(--height,100dvh) - var(--y) - 16px);overflow:auto;overscroll-behavior:contain;border:0;border-radius:20px;padding:20px}
 dialog::backdrop{background:#0b152a80}
 html:has(dialog[open]){overflow:hidden}
 h2{font-size:1.3125rem;margin:0}
@@ -129,10 +138,12 @@ grid.addEventListener('click',e=>{
  if(e.detail&&(!press||press!==e.target||document.elementFromPoint(e.clientX,e.clientY)!==press))e.stopPropagation();
  press=null;
 },true);
+let syncBack=()=>{};
 function openWindow(dialog,trigger){
- animation?.finish();trigger.focus({preventScroll:true});dialog.showModal();
+ animation?.finish();trigger.focus({preventScroll:true});dialog.showModal();syncBack();
 }
 for(const dlg of [rules,ask]){
+ dlg.addEventListener('close',()=>syncBack());
  dlg.querySelector('button').onclick=()=>dlg.close();
  dlg.onclick=e=>{
   const r=dlg.getBoundingClientRect();
@@ -149,5 +160,39 @@ restart.onclick=()=>same(board,goal)?start():openWindow(ask,restart);
 $('#yes').onclick=()=>{ask.close();start()};
 board=load();
 if(board){draw();if(same(board,goal))title.textContent='Готово!'}else start();
+function connectTelegram(){
+ const app=window.Telegram?.WebApp;
+ if(!app)return;
+ const root=document.documentElement.style;
+ function resize(){
+  const h=app.viewportStableHeight;
+  if(h>0)root.setProperty('--height',h+'px');
+  for(const edge of ['top','right','bottom','left']){
+   const px=(app.safeAreaInset?.[edge]||0)+(app.contentSafeAreaInset?.[edge]||0);
+   root.setProperty('--inset-'+edge,'max(env(safe-area-inset-'+edge+',0px),'+px+'px)');
+  }
+ }
+ app.onEvent('viewportChanged',e=>{if(e?.isStateStable!==false)resize()});
+ if(app.isVersionAtLeast('8.0')){
+  app.onEvent('safeAreaChanged',resize);
+  app.onEvent('contentSafeAreaChanged',resize);
+ }
+ resize();
+ app.ready();
+ app.expand();
+ if(app.isVersionAtLeast('6.1')){
+  const back=app.BackButton;
+  back.onClick(()=>{if(ask.open)ask.close();else if(rules.open)rules.close()});
+  syncBack=()=>{if(ask.open||rules.open)back.show();else back.hide()};
+  syncBack();
+  app.setBackgroundColor('#f6f8fc');
+ }
+ if(app.isVersionAtLeast('6.9'))app.setHeaderColor('#f6f8fc');
+}
+const sdk=document.getElementById('tg-sdk');
+if(sdk){
+ if(window.Telegram?.WebApp)connectTelegram();
+ else sdk.addEventListener('load',connectTelegram,{once:true});
+}
 </script>
 </html>
