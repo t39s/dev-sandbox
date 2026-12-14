@@ -4,7 +4,7 @@
 <h1>Article Saver</h1><p>0.1.0-rc.1 · Локальное сохранение статьи</p>
 <ol><li>Перетащите ссылку ниже в закладки браузера. В Safari можно создать закладку вручную и заменить её адрес кодом из поля.</li><li>Откройте статью и вручную раскройте нестандартные спойлеры.</li><li>Запустите закладку. Укажите CSS-селектор статьи, проверьте начало текста и выберите формат.</li></ol>
 <a id="bookmark">Сохранить статью</a><p><label for="code">Код закладки</label></p><textarea id="code" readonly rows="5"></textarea><p><button id="copy">Копировать код</button></p><p id="status" role="status"></p>
-<p>HTML сохраняет структуру; Markdown содержит HTML для сложных элементов. Проверяйте полноту: скрытые или динамически не загруженные данные, внешние сноски, iframe и Shadow DOM могут отсутствовать. Содержимое не отправляется на сервер. Не передавайте файлы с приватными данными без проверки.</p>
+<p>HTML сохраняет структуру; Markdown сохраняется как блок безопасного HTML (не чистый Markdown). Проверяйте полноту: скрытые или динамически не загруженные данные, внешние сноски, iframe и Shadow DOM могут отсутствовать. Содержимое не отправляется на сервер. Не передавайте файлы с приватными данными без проверки.</p>
 <script>
 function capture(){
  const selector=prompt('CSS-селектор статьи (article, main или другой)',document.querySelector('article')?'article':'main');
@@ -18,7 +18,8 @@ function capture(){
   if(node.nodeType!==1)return;
   const tag=node.localName.toLowerCase();
   if(discard.has(tag)||node.namespaceURI!=='http://www.w3.org/1999/xhtml')return;
-  if(node.hidden && !node.closest('details'))return;
+  if(node.hidden || node.getAttribute('aria-hidden')==='true')return;
+  const style=getComputedStyle(node);if(style.display==='none'||style.visibility==='hidden')return;
   if(tag==='img'){if(node.alt)parent.append(out.createTextNode('[Image: '+node.alt+']'));return}
   const el=allowed.has(tag)?out.createElement(tag):parent;
   if(el!==parent){
@@ -48,6 +49,6 @@ function capture(){
  const blob=new Blob([data],{type:md?'text/markdown;charset=utf-8':'text/html;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='article-'+stamp.replace(/[:.]/g,'-')+(md?'.md':'.html');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
-const code='javascript:('+capture.toString()+')()';document.getElementById('bookmark').href=code;document.getElementById('code').value=code;
+const code='javascript:'+encodeURIComponent('('+capture.toString()+')()');document.getElementById('bookmark').href=code;document.getElementById('code').value=code;
 document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);document.getElementById('status').textContent='Код скопирован'}catch(e){document.getElementById('code').select();document.getElementById('status').textContent='Скопируйте выделенный код вручную'}};
 </script></html>
