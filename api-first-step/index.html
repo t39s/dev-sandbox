@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RvYjihUnBGuww0glU4sunrj9HcuoKVfYjVSqSRkPW2s='; style-src 'sha256-Cmoexrw7PSqDg12NaAIKgvt4vx2A6L2WpCuFso9O7B8='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Первый запрос к API</title>
+<link rel="icon" href="data:,">
+<style>
+:root { font-family: system-ui, -apple-system, sans-serif; color: #172f2d; background: #edf2eb; line-height: 1.55; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 32px, 760px); margin: clamp(24px, 6vw, 64px) auto; }
+header { padding: 5px 0 24px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.15rem, 7vw, 3.8rem); line-height: 1.04; letter-spacing: -.055em; margin: .25em 0; }
+h2 { font-size: 1.3rem; line-height: 1.2; margin-bottom: .65rem; }
+p + p { margin-top: .5rem; }
+header p { max-width: 46ch; }
+.mode { color: #285d52; font-weight: 720; }
+section { padding: clamp(16px, 4vw, 25px); margin-bottom: 12px; border: 1px solid #c9d8cd; border-radius: 17px; background: #fbfcf8; }
+.route { font-size: .9rem; color: #2d514b; overflow-wrap: anywhere; }
+.route strong { border-radius: 4px; background: #dcece3; margin-right: .4em; padding: 2px 6px; }
+pre { margin: .85rem 0 0; padding: 13px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; background: #162f2b; color: #eef7eb; font-size: .82rem; line-height: 1.55; tab-size: 2; }
+code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; }
+dl { margin: .85rem 0 0; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .45rem; }
+dd:last-child { margin-bottom: 0; }
+button { width: 100%; margin-top: .85rem; min-height: 48px; border: 0; border-radius: 10px; background: #235d4c; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+button:hover { background: #174536; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #ad5421; outline-offset: 3px; }
+.result { font-size: 1.1rem; font-weight: 740; margin-top: .95rem; }
+small { font-size: .9rem; }
+details { margin-top: .8rem; }
+summary { cursor: pointer; min-height: 44px; padding-block: 9px; font-weight: 670; }
+footer { margin-top: 18px; color: #3c5550; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="mode">Учебная имитация</div>
+  <h1>Первый запрос к API</h1>
+  <p>Посмотрите, как вопрос <strong>«2+2?»</strong> становится запросом и где искать ответ модели.</p>
+</header>
+<section aria-labelledby="request-title">
+  <h2 id="request-title">Запрос</h2>
+  <p class="route"><strong><code>POST</code></strong><code>https://api.openai.com/v1/responses</code></p>
+  <pre aria-label="Тело запроса"><code>{
+  "model": "gpt-6.1-sol",
+  "input": "2+2? Ответь только числом.",
+  "store": false
+}</code></pre>
+  <dl>
+    <dt><code>POST</code> и адрес</dt><dd>Метод и адрес, по которым программа просит OpenAI создать ответ.</dd>
+    <dt><code>model</code></dt><dd>Идентификатор модели. Здесь показан пример.</dd>
+    <dt><code>input</code></dt><dd>Текст, который программа передала бы модели.</dd>
+    <dt><code>store</code></dt><dd>Значение <code>false</code> отключает сохранение ответа для последующего получения через API.</dd>
+  </dl>
+</section>
+<section aria-labelledby="response-title">
+  <h2 id="response-title">Ответ</h2>
+  <p>При реальном запросе API возвращает статус и данные ответа. Здесь результат подготовлен заранее.</p>
+  <button type="button" id="simulate">Показать ответ (имитация)</button>
+  <div aria-live="polite" id="announcement"></div>
+  <div id="response" hidden>
+    <p class="result">2 + 2 → <output>4</output></p>
+    <p><small><code>HTTP 200</code> означает, что запрос обработан. <code>completed</code> означает, что модель завершила ответ.</small></p>
+    <details>
+      <summary>Посмотреть фрагмент JSON</summary>
+      <pre><code>{
+  "status": "completed",
+  "output": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "4"
+        }
+      ]
+    }
+  ]
+}</code></pre>
+      <p><small>Показаны только поля, нужные для чтения результата. Текст ответа находится в <code>content</code> внутри сообщения.</small></p>
+    </details>
+  </div>
+</section>
+<footer><small>Имитация работает в браузере. Страница не обращается к API, не требует ключа и не расходует квоту.</small></footer>
+</main>
+<script>
+const response = document.getElementById("response");
+const announcement = document.getElementById("announcement");
+document.getElementById("simulate").addEventListener("click", () => {
+  response.hidden = false;
+  announcement.textContent = "Показан пример ответа.";
+});
+</script>
+</body>
+</html>
