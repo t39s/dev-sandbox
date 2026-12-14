@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Article Saver 0.1.0-rc.1</title>
+<style>body{font:17px system-ui;max-width:680px;margin:32px auto;padding:0 16px;line-height:1.55}a,button{display:inline-block;padding:12px;border:1px solid;border-radius:8px}textarea{width:100%;box-sizing:border-box}pre{white-space:pre-wrap}</style>
+<h1>Article Saver</h1><p>0.1.0-rc.1 · Локальное сохранение статьи</p>
+<ol><li>Перетащите ссылку ниже в закладки браузера. В Safari можно создать закладку вручную и заменить её адрес кодом из поля.</li><li>Откройте статью и вручную раскройте нестандартные спойлеры.</li><li>Запустите закладку. Укажите CSS-селектор статьи, проверьте начало текста и выберите формат.</li></ol>
+<a id="bookmark">Сохранить статью</a><p><label for="code">Код закладки</label></p><textarea id="code" readonly rows="5"></textarea><p><button id="copy">Копировать код</button></p><p id="status" role="status"></p>
+<p>HTML сохраняет структуру; Markdown содержит HTML для сложных элементов. Проверяйте полноту: скрытые или динамически не загруженные данные, внешние сноски, iframe и Shadow DOM могут отсутствовать. Содержимое не отправляется на сервер. Не передавайте файлы с приватными данными без проверки.</p>
+<script>
+function capture(){
+ const selector=prompt('CSS-селектор статьи (article, main или другой)',document.querySelector('article')?'article':'main');
+ if(!selector)return;
+ let root;try{const matches=document.querySelectorAll(selector);if(matches.length!==1){alert('Нужен селектор ровно одного элемента. Найдено: '+matches.length);return;}root=matches[0]}catch(e){alert('Некорректный селектор');return}
+ const out=document.implementation.createHTMLDocument('Article');
+ const allowed=new Set('article main section div span p h1 h2 h3 h4 h5 h6 ul ol li dl dt dd table caption thead tbody tfoot tr th td blockquote pre code em strong b i u s del ins sup sub a details summary figure figcaption br hr time mark small'.split(' '));
+ const discard=new Set('script style iframe frame object embed svg math canvas video audio source input textarea select button form template noscript nav aside footer'.split(' '));
+ function safe(node,parent){
+  if(node.nodeType===3){parent.append(out.createTextNode(node.data));return}
+  if(node.nodeType!==1)return;
+  const tag=node.localName.toLowerCase();
+  if(discard.has(tag)||node.namespaceURI!=='http://www.w3.org/1999/xhtml')return;
+  if(node.hidden && !node.closest('details'))return;
+  if(tag==='img'){if(node.alt)parent.append(out.createTextNode('[Image: '+node.alt+']'));return}
+  const el=allowed.has(tag)?out.createElement(tag):parent;
+  if(el!==parent){
+   if(node.id)el.id=node.id;
+   if(tag==='details')el.open=true;
+   if(tag==='a'){const href=node.getAttribute('href');if(href)try{const url=new URL(href,document.baseURI);if(href.startsWith('#'))el.setAttribute('href',href);else if(['http:','https:','mailto:'].includes(url.protocol))el.setAttribute('href',url.href)}catch(e){}}
+   for(const a of ['colspan','rowspan','start','value'])if(node.hasAttribute(a)&&/^-?\d+$/.test(node.getAttribute(a)))el.setAttribute(a,node.getAttribute(a));
+   parent.append(el)
+  }
+  for(const child of node.childNodes)safe(child,el)
+ }
+ const article=out.createElement('article');safe(root,article);
+ const title=document.title||'Article';
+ const source=location.href;
+ const stamp=new Date().toISOString();
+ if(!article.textContent.trim()){alert('Нет текста');return}
+ if(!confirm('Сохранить выбранный текст? Проверьте начало:\n'+article.textContent.trim().slice(0,350)+'\n\nПолнота не гарантируется.'))return;
+ const format=prompt('Формат: html или md','html');if(!format)return;
+ if(!['html','md'].includes(format.toLowerCase())){alert('Неизвестный формат');return}
+ const meta=out.createElement('p');meta.textContent='Source: '+source+' | Captured: '+stamp;
+ out.title=title;out.head.append(Object.assign(out.createElement('meta'),{charset:'utf-8'}));
+ const csp=out.createElement('meta');csp.httpEquiv='Content-Security-Policy';csp.content="default-src 'none'; base-uri 'none'; form-action 'none'";out.head.append(csp);
+ out.body.append(meta,article);
+ const md=format.toLowerCase()==='md';
+ // HTML blocks are valid in CommonMark and preserve nesting without lossy conversion.
+ const data=md?meta.outerHTML+'\n\n'+article.outerHTML+'\n':'<!doctype html>\n'+out.documentElement.outerHTML;
+ const blob=new Blob([data],{type:md?'text/markdown;charset=utf-8':'text/html;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='article-'+stamp.replace(/[:.]/g,'-')+(md?'.md':'.html');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+const code='javascript:('+capture.toString()+')()';document.getElementById('bookmark').href=code;document.getElementById('code').value=code;
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);document.getElementById('status').textContent='Код скопирован'}catch(e){document.getElementById('code').select();document.getElementById('status').textContent='Скопируйте выделенный код вручную'}};
+</script></html>
