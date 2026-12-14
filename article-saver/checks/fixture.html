@@ -1,1 +1,44 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Article Saver fixture</title><article><h1>Sample — Пример</h1><p>First paragraph <a href="./fixture.html#note">reference</a>.</p><details><summary>Disclosure</summary><p>Hidden native text</p><details><summary>Nested</summary><p>Nested text</p></details></details><ol><li>One<ul><li>Nested item</li></ul></li></ol><table><caption>Table</caption><tr><th>Label</th><td>Value</td></tr></table><p id="note">Footnote</p><a href="javascript:void(0)">Unsafe link</a><span onclick="void(0)">No handler in export</span><p>Last paragraph</p></article><aside>Outside article</aside></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Article Saver fixture</title>
+<style>.collapsed { display: none; }</style>
+</head>
+<body>
+<article>
+  <h1>Sample — Пример</h1>
+  <p>First paragraph <a id="ref" role="doc-noteref" href="./fixture.html#%D1%81%D0%BD%D0%BE%D1%81%D0%BA%D0%B0">reference</a>.</p>
+  <p><a id="external" href="../related?one=1&amp;two=2#term">Related text</a>
+    <a id="outside-link" href="#outside">Outside link</a></p>
+  <details>
+    <summary>Disclosure</summary>
+    <p>Hidden native text</p>
+    <details><summary>Nested</summary><p>Nested text</p></details>
+    <p hidden>Explicit hidden inside disclosure</p>
+  </details>
+  <button type="button" aria-controls="custom" aria-expanded="false">Custom disclosure</button>
+  <div id="custom" class="collapsed">Manually revealed text</div>
+  <ol start="4" reversed type="A"><li>One<ul><li>Nested item</li></ul></li></ol>
+  <table><caption>Table</caption><tr><th>Label</th><td colspan="2">Value</td></tr></table>
+  <pre>line one
+
+line three</pre>
+  <footer>
+    <aside id="сноска" role="doc-footnote">Footnote <a id="back" role="doc-backlink" href="#ref">Back</a></aside>
+    <a name="legacy-note">Legacy note</a> <a id="legacy-ref" href="#legacy-note">Legacy reference</a>
+  </footer>
+  <p hidden>Explicit hidden</p>
+  <section hidden><p id="restricted">Hidden ancestor</p></section>
+  <p aria-hidden="true">Aria hidden</p>
+  <p>Last paragraph</p>
+</article>
+<aside id="outside">Outside article</aside>
+<script>
+  document.querySelector('[aria-controls="custom"]').addEventListener('click', event => {
+    document.getElementById('custom').classList.toggle('collapsed');
+    event.currentTarget.setAttribute('aria-expanded', String(!document.getElementById('custom').classList.contains('collapsed')));
+  });
+</script>
+</body>
+</html>
