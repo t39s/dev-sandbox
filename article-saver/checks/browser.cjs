@@ -74,13 +74,15 @@ async function main() {
       assert.deepEqual(seen, ['prompt', 'confirm', 'prompt']);
       const data = await fs.readFile(await download.path(), 'utf8');
       assert.ok(download.suggestedFilename().endsWith('.' + format));
+      assert.ok(data.includes('Пример'), format + ' download contains the original UTF-8 text');
       if (format === 'html') {
         assert.match(data, /http-equiv="Content-Security-Policy"/i);
       } else {
         assert.equal(data.trimEnd().split('\n').length, 3, 'Two complete Markdown HTML blocks');
         assert.ok(data.includes('line one&#10;&#10;line three'));
       }
-      exported = data;
+      // The Markdown viewer supplies its own HTML document and character encoding.
+      exported = format === 'md' ? '<!doctype html><meta charset="utf-8">' + data : data;
       await page.goto(site + '/export.html');
       const body = await page.locator('body').textContent();
       for (const phrase of ['Пример', 'First paragraph', 'Hidden native text', 'Nested text', 'Nested item',
