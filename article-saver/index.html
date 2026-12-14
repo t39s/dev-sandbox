@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article Saver 0.1.0-rc.2</title>
+<style>
+  body { font: 17px/1.55 system-ui; max-width: 680px; margin: 32px auto; padding: 0 16px; }
+  a, button { display: inline-block; font: inherit; padding: 12px; border: 1px solid; border-radius: 8px; }
+  textarea { display: block; width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<h1>Article Saver</h1>
+<p>0.1.0-rc.2 · Локальное сохранение статьи</p>
+<ol>
+  <li>В Safari на iPhone добавьте эту страницу в закладки, скопируйте код ниже и замените им адрес закладки. На компьютере можно перетащить ссылку «Сохранить статью» на панель закладок.</li>
+  <li>Откройте статью и вручную раскройте нестандартные блоки, которые нужно сохранить.</li>
+  <li>Запустите закладку, выберите область по CSS-селектору, проверьте начало текста и выберите формат. Сохранённый файл ищите в загрузках браузера.</li>
+</ol>
+<a id="bookmark">Сохранить статью</a>
+<p><label for="code">Код закладки</label></p>
+<textarea id="code" readonly rows="5"></textarea>
+<p><button id="copy" type="button">Копировать код</button></p>
+<p id="status" role="status"></p>
+<p><a href="checks/fixture.html">Открыть статью для проверки</a></p>
+<p>HTML сохраняет структуру. Для открытия Markdown нужен просмотрщик с поддержкой встроенного HTML. Сохранение работает с доступным текстом текущей страницы и не отправляет его на сервер. Проверьте полноту выгрузки и наличие личных данных перед передачей файла.</p>
+<script>
+function capture() {
+  const defaultSelector = document.querySelectorAll('article').length === 1 ? 'article' : 'main';
+  const selector = prompt('CSS-селектор статьи (article, main или другой)', defaultSelector);
+  if (!selector?.trim()) return;
+
+  let matches;
+  try {
+    matches = document.querySelectorAll(selector);
+  } catch {
+    alert('Некорректный селектор');
+    return;
+  }
+  if (matches.length !== 1) {
+    alert('Нужен селектор ровно одного элемента. Найдено: ' + matches.length);
+    return;
+  }
+
+  const out = document.implementation.createHTMLDocument(document.title || 'Article');
+  const source = new URL(location.href);
+  source.username = '';
+  source.password = '';
+  const page = new URL(source);
+  page.hash = '';
+  const allowed = new Set(('article main header footer aside section div span p h1 h2 h3 h4 h5 h6 ' +
+    'ul ol li dl dt dd table caption thead tbody tfoot tr th td blockquote pre code em strong b i u s ' +
+    'del ins sup sub a details summary figure figcaption br hr time mark small abbr cite q bdi bdo').split(' '));
+  const discarded = new Set(('script style iframe frame object embed svg math canvas video audio source ' +
+    'input textarea select button form template noscript nav dialog').split(' '));
+  const footnoteRoles = new Set(['doc-noteref', 'doc-footnote', 'doc-endnote', 'doc-endnotes', 'doc-backlink']);
+  const ids = new Set();
+  const links = [];
+
+  function copy(node, parent) {
+    if (node.nodeType === 3) {
+      parent.append(out.createTextNode(node.data));
+      return;
+    }
+    if (node.nodeType !== 1 || node.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+    const tag = node.localName;
+    if (discarded.has(tag) || node.hidden || node.getAttribute('aria-hidden') === 'true') return;
+    const style = getComputedStyle(node);
+    if (style.display === 'none' || style.visibility !== 'visible' || style.contentVisibility === 'hidden') return;
+    if (tag === 'img') {
+      if (node.alt) parent.append(out.createTextNode('[Изображение: ' + node.alt + ']'));
+      return;
+    }
+
+    const id = node.id || (tag === 'a' ? node.getAttribute('name') : '');
+    const block = !style.display.startsWith('inline') && style.display !== 'contents';
+    const element = out.createElement(allowed.has(tag) ? tag : block ? 'div' : 'span');
+    if (id && !ids.has(id)) {
+      element.id = id;
+      ids.add(id);
+    }
+    if (tag === 'details') element.open = true;
+    if (tag === 'a' && node.hasAttribute('href')) links.push([element, node.getAttribute('href')]);
+    for (const attr of ['lang', 'dir']) {
+      if (node.hasAttribute(attr)) element.setAttribute(attr, node.getAttribute(attr));
+    }
+    const role = node.getAttribute('role');
+    if (footnoteRoles.has(role)) element.setAttribute('role', role);
+    const numbers = tag === 'ol' ? ['start'] : tag === 'li' ? ['value']
+      : tag === 'td' || tag === 'th' ? ['colspan', 'rowspan'] : [];
+    for (const attr of numbers) {
+      const value = node.getAttribute(attr)?.trim();
+      if (value && /^-?\d+$/.test(value)) element.setAttribute(attr, value);
+    }
+    if (tag === 'ol') {
+      if (node.hasAttribute('reversed')) element.reversed = true;
+      if (/^[1aAiI]$/.test(node.type)) element.type = node.type;
+    }
+    parent.append(element);
+    for (const child of node.childNodes) copy(child, element);
+  }
+
+  const root = matches[0];
+  const article = out.createElement('article');
+  for (let ancestor = root.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    if (ancestor.hidden || ancestor.getAttribute('aria-hidden') === 'true' ||
+        getComputedStyle(ancestor).display === 'none' || getComputedStyle(ancestor).contentVisibility === 'hidden' ||
+        (ancestor.localName === 'details' && !ancestor.open && !ancestor.querySelector(':scope > summary')?.contains(root))) {
+      alert('Выбранная область скрыта. Сначала раскройте её на странице.');
+      return;
+    }
+  }
+  try {
+    copy(root, article);
+  } catch {
+    alert('Не удалось обработать выбранную область. Попробуйте выбрать более узкий раздел.');
+    return;
+  }
+
+  for (const [anchor, href] of links) {
+    if (!href.trim()) continue;
+    let url;
+    try {
+      url = new URL(href, document.baseURI);
+    } catch {
+      continue;
+    }
+    if (url.username || url.password) continue;
+    const fragment = url.hash;
+    url.hash = '';
+    if (fragment && url.href === page.href) {
+      let target = fragment.slice(1);
+      try {
+        target = decodeURIComponent(target);
+      } catch {
+        // A literal percent sign can be part of an HTML ID.
+      }
+      if (ids.has(target)) {
+        anchor.setAttribute('href', fragment);
+        continue;
+      }
+    }
+    if (['http:', 'https:', 'mailto:'].includes(url.protocol)) {
+      url.hash = fragment;
+      anchor.href = url.href;
+      anchor.rel = 'noreferrer noopener';
+    }
+  }
+
+  const sample = article.textContent.trim();
+  if (!sample) {
+    alert('В выбранной области нет текста');
+    return;
+  }
+  if (!confirm('Сохранить выбранный текст? Проверьте начало:\n' + sample.slice(0, 350) +
+    '\n\nПроверьте полноту после сохранения.')) return;
+  const format = prompt('Формат: html или md', 'html')?.trim().toLowerCase();
+  if (!format) return;
+  if (format !== 'html' && format !== 'md') {
+    alert('Неизвестный формат');
+    return;
+  }
+
+  const stamp = new Date().toISOString();
+  const meta = out.createElement('p');
+  meta.textContent = 'Source: ' + source.href + ' | Captured: ' + stamp;
+  const charset = out.createElement('meta');
+  charset.setAttribute('charset', 'utf-8');
+  const csp = out.createElement('meta');
+  csp.httpEquiv = 'Content-Security-Policy';
+  csp.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+  out.head.prepend(charset, csp);
+  const lang = document.documentElement.lang;
+  if (lang) out.documentElement.lang = lang;
+  const direction = document.documentElement.dir;
+  if (direction) out.documentElement.dir = direction;
+  out.body.append(meta, article);
+
+  // CommonMark ends these HTML blocks at a blank line. References preserve the
+  // source newlines on rendering, including in preformatted text.
+  const md = format === 'md';
+  const data = md ? [meta, article].map(element => element.outerHTML.replace(/\r/g, '&#13;')
+    .replace(/\n/g, '&#10;')).join('\n\n') + '\n' : '<!doctype html>\n' + out.documentElement.outerHTML;
+  const blob = new Blob([data], {type: md ? 'text/markdown;charset=utf-8' : 'text/html;charset=utf-8'});
+  const objectUrl = URL.createObjectURL(blob);
+  const download = document.createElement('a');
+  download.href = objectUrl;
+  download.download = 'article-' + stamp.replace(/[:.]/g, '-') + '.' + format;
+  document.body.append(download);
+  download.click();
+  download.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+}
+
+const bookmark = document.getElementById('bookmark');
+const field = document.getElementById('code');
+const status = document.getElementById('status');
+const code = 'javascript:' + encodeURIComponent('(' + capture.toString() + ')()');
+bookmark.href = code;
+field.value = code;
+bookmark.addEventListener('click', event => event.preventDefault());
+document.getElementById('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(code);
+    status.textContent = 'Код скопирован';
+  } catch {
+    field.focus();
+    field.select();
+    status.textContent = 'Скопируйте выделенный код вручную';
+  }
+});
+</script>
+</body>
+</html>
