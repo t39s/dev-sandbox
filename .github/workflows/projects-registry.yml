@@ -1,0 +1,37 @@
+name: Projects registry CI
+
+on:
+  pull_request:
+    paths:
+      - 'projects/**'
+      - '.github/scripts/check_projects.py'
+      - '.github/workflows/projects-registry.yml'
+  push:
+    branches:
+      - main
+      - 'experiment/projects-autonomous-*'
+    paths:
+      - 'projects/**'
+      - '.github/scripts/check_projects.py'
+      - '.github/workflows/projects-registry.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    name: Registry regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install pinned browser test dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/registry-venv"
+          "$RUNNER_TEMP/registry-venv/bin/python" -m pip install --disable-pip-version-check playwright==1.57.0
+      - name: Check registry in installed Chrome
+        run: |
+          "$RUNNER_TEMP/registry-venv/bin/python" .github/scripts/check_projects.py
