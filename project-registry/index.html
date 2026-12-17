@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#efeee7">
+  <meta name="description" content="Каталог проектов GitHub. Игры, спорт, инструменты, учебные материалы и эксперименты.">
+  <title>Реестр проектов · t39s</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #efeee7;
+      --tile: #fbfaf4;
+      --ink: #262922;
+      --muted: #56584f;
+      --line: #c4c4b8;
+      --green: #006755;
+      --mint: #a4dcca;
+      --orange: #ff6b20;
+      --radius: 12px;
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 9% 0, #f8f7ed, transparent 62%); }
+    button, input { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button, a { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .wrap { max-width: 1032px; margin: auto; padding: 0 max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+    .top { min-height: 63px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+    .brand, .profile { display: inline-flex; gap: 9px; align-items: center; min-height: 44px; font-size: .82rem; font-weight: 720; }
+    .brand { letter-spacing: .03em; }
+    .signal { width: 10px; height: 10px; display: block; border-radius: 50%; background: var(--orange); box-shadow: inset 0 1px 2px #9026003d; }
+    .profile { color: var(--muted); }
+    h1, h2, h3, p { margin: 0; }
+    .hero { display: grid; align-items: end; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: clamp(29px, 6vw, 66px) 0 clamp(24px, 5vw, 45px); }
+    h1 { font-size: clamp(2.4rem, 7.3vw, 5.2rem); letter-spacing: -.045em; font-weight: 740; line-height: .96; }
+    .lead { max-width: 29rem; margin-top: 16px; color: var(--muted); line-height: 1.4; }
+    .plate { min-width: 144px; padding: 14px 18px; border: 1px solid #d5d4c7; border-radius: var(--radius); background: #e7e6db; box-shadow: inset 0 2px 6px #292c2015; }
+    .plate strong { display: block; font-size: 2.45rem; line-height: 1; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+    .plate span { display: block; font-size: .78rem; color: var(--muted); margin-top: 5px; }
+    .controls { display: grid; gap: 13px; padding: 14px; background: #e6e5db; border: 1px solid #cecdc2; border-radius: 16px; box-shadow: inset 0 2px 6px #292c2012; }
+    .search { display: flex; align-items: center; gap: 8px; position: relative; }
+    .search::before { content: ''; position: absolute; width: 12px; height: 12px; border: 1.7px solid var(--green); border-radius: 50%; left: 16px; top: 16px; pointer-events: none; }
+    .search::after { content: ''; position: absolute; width: 7px; height: 1.7px; transform: rotate(45deg); background: var(--green); left: 25px; top: 28px; pointer-events: none; }
+    .search input { min-width: 0; width: 100%; min-height: 48px; padding: 9px 13px 9px 39px; appearance: none; border: 1px solid #cecdc2; border-radius: 9px; background: var(--tile); }
+    .search input::placeholder { color: var(--muted); opacity: 1; }
+    .filters { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filters button { min-height: 44px; padding: 7px 12px; background: var(--tile); border: 1px solid #c9c8ba; border-radius: 8px; box-shadow: 0 1px 1px #26292224; font-size: .84rem; font-weight: 665; cursor: pointer; }
+    .filters button[aria-pressed=true] { background: var(--ink); color: var(--tile); border-color: var(--ink); }
+    .results { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 23px 0 11px; }
+    .results h2 { font-size: 1.25rem; letter-spacing: -.035em; }
+    .results p { font-size: .78rem; color: var(--muted); text-align: right; }
+    .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+    .catalog > li { display: flex; min-width: 0; }
+    .project { display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 14px 15px 11px; background: var(--tile); border: 1px solid #cfcec3; border-radius: var(--radius); box-shadow: 0 2px 3px #26292212, inset 0 1px #fff9; }
+    .project h3 { margin-top: 7px; font-size: 1.2rem; line-height: 1.17; font-weight: 730; letter-spacing: -.025em; overflow-wrap: anywhere; }
+    .project .summary { color: var(--muted); font-size: .9rem; line-height: 1.42; margin: 7px 0 13px; }
+    .meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; color: var(--muted); font-size: .7rem; }
+    .meta strong { color: var(--green); font-weight: 750; }
+    .meta span::before { content: '·'; margin-right: 7px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+    .actions a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; padding: 4px 10px; border: 1px solid #d1d1c5; border-radius: 8px; font-size: .77rem; font-weight: 660; overflow-wrap: anywhere; }
+    .actions a.primary { background: var(--mint); border-color: #9dcfbe; }
+    .actions a .arrow { flex: none; opacity: .8; }
+    .actions a:active, .filters button:active { filter: brightness(.94); }
+    .empty { padding: 25px 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+    footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: .76rem; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 650; }
+    @media (hover: hover) {
+      .actions a:hover, .filters button:not([aria-pressed=true]):hover { background: #e8eee1; }
+      .profile:hover, footer a:hover { text-decoration: underline; }
+    }
+    @media (max-width: 480px) {
+      .hero { align-items: start; grid-template-columns: 1fr; gap: 12px; }
+      .plate { display: flex; align-items: baseline; gap: 7px; width: fit-content; min-width: 0; padding: 6px 11px; }
+      .plate strong { font-size: 1.2rem; letter-spacing: -.05em; }
+      .plate span { margin-top: 0; }
+      .lead { margin-top: 11px; }
+      .controls { padding: 9px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="top">
+    <header class="top">
+      <span class="brand"><i class="signal" aria-hidden="true"></i> t39s · GitHub</span>
+      <a class="profile" href="https://github.com/t39s">Профиль GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div>
+          <h1 id="title">Реестр<br>проектов</h1>
+          <p class="lead">Игры, спортивные приложения, инструменты и учебные проекты из открытых репозиториев GitHub.</p>
+        </div>
+        <div class="plate"><strong>32</strong> <span>проекта · 3 репозитория</span></div>
+      </section>
+      <section aria-labelledby="catalog-title">
+        <div class="controls" id="controls" hidden>
+          <label class="search">
+            <input id="search" type="search" placeholder="Поиск по названию и описанию" aria-label="Поиск по названию и описанию" autocomplete="off">
+          </label>
+          <div class="filters" role="group" aria-label="Категории">
+            <button type="button" data-filter="all" aria-pressed="true">Все</button>
+            <button type="button" data-filter="games" aria-pressed="false">Игры</button>
+            <button type="button" data-filter="sport" aria-pressed="false">Спорт</button>
+            <button type="button" data-filter="tools" aria-pressed="false">Инструменты</button>
+            <button type="button" data-filter="learning" aria-pressed="false">Обучение</button>
+            <button type="button" data-filter="lab" aria-pressed="false">Эксперименты</button>
+          </div>
+        </div>
+        <div class="results">
+          <h2 id="catalog-title">Каталог</h2>
+          <p id="result-count" role="status" hidden></p>
+        </div>
+        <ul class="catalog" id="catalog">
+          <li data-category="games">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Игры</strong><span>game15</span></p>
+                <h3>Пятнадцать</h3>
+                <p class="summary">Головоломка с фазами Луны, решатель и тренажёр навыков.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/game15/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/game15">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="sport">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Спорт</strong><span>sidesteps</span></p>
+                <h3>sidesteps</h3>
+                <p class="summary">Замеры времени приставных шагов, история тренировок и личный прогресс.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/sidesteps/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/sidesteps">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="sport">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Спорт</strong><span>dev-sandbox</span></p>
+                <h3>ttScore</h3>
+                <p class="summary">Табло для настольного тенниса с отдельным прототипом командного режима.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/tts5/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/tts5">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/tts_v5v11/">Командный режим <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>2×2 · Устный счёт</h3>
+                <p class="summary">Тренажёр устного счёта с уровнями и загрузкой наборов заданий.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/2x2_templates_lang/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/2x2_templates_lang">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="sport">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Спорт</strong><span>dev-sandbox</span></p>
+                <h3>Разбор розыгрыша № 10</h3>
+                <p class="summary">Страница разбора одного розыгрыша China Smash 2026.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/china-smash-rally-10/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/china-smash-rally-10">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="sport">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Спорт</strong><span>dev-sandbox</span></p>
+                <h3>ttScore Companion</h3>
+                <p class="summary">Текстовая демонстрация приложения-компаньона для ttScore.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/companion/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/companion">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="tools">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Инструменты</strong><span>dev-sandbox</span></p>
+                <h3>Метроном</h3>
+                <p class="summary">Метроном с регулировкой темпа и звуковым тактом.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/metronome/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/metronome">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="tools">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Инструменты</strong><span>dev-sandbox</span></p>
+                <h3>Случайный таймер</h3>
+                <p class="summary">Звуковой сигнал после случайной паузы из заданного диапазона.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/random_timer/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/random_timer">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="tools">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Инструменты</strong><span>dev-sandbox</span></p>
+                <h3>Random Playlist YouTube</h3>
+                <p class="summary">Случайный выбор видео из плейлиста YouTube.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/random_playlist_youtube/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/random_playlist_youtube">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/random_playlist_youtube/random_playlist_youtube_0.4.1.html">Версия 0.4.1 <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="tools">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Инструменты</strong><span>dev-sandbox</span></p>
+                <h3>Article Saver</h3>
+                <p class="summary">Закладка Safari для сохранения доступного текста статьи в HTML или Markdown.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/article-saver/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/article-saver">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="games">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Игры</strong><span>dev-sandbox</span></p>
+                <h3>Крестики-нолики</h3>
+                <p class="summary">Классическая игра на поле 3×3.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/ttt/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/ttt">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="games">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Игры</strong><span>dev-sandbox</span></p>
+                <h3>Крестики-нолики 4×4</h3>
+                <p class="summary">Вариант крестиков-ноликов на увеличенном поле.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/ttt4x4/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/ttt4x4">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="games">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Игры</strong><span>dev-sandbox</span></p>
+                <h3>3D Крестики-нолики</h3>
+                <p class="summary">Объёмный вариант крестиков-ноликов.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/ttt3d/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/ttt3d">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="games">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Игры</strong><span>dev-sandbox</span></p>
+                <h3>5 из 35</h3>
+                <p class="summary">Две реализации: лототрон и генератор случайных чисел.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/loto-5-iz-35.html">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/blob/main/loto-5-iz-35.html">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/random-5-of-35.html">Генератор <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/blob/main/random-5-of-35.html">Код генератора <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>Возможности и ограничения ИИ</h3>
+                <p class="summary">Русская адаптация курса Anthropic с уроками, тестом и переводами расшифровок.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/ai_capab_lim_ru/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/ai_capab_lim_ru">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/ai_capab_lim/">Расшифровки <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>HCD Explorer</h3>
+                <p class="summary">Интерактивное оглавление HCD с несколькими представлениями, включая русскую версию.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC_v2_ru.html">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/blob/main/HCD_Explorer_TOC_v2_ru.html">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC_v2.html">Английская версия <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC.html">Первый макет <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>Первый запрос к API</h3>
+                <p class="summary">Учебная страница о первом запросе к API.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/api-first-step/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/api-first-step">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>Велосипед «Будни»</h3>
+                <p class="summary">Учебный пример управления конфигурацией в GitHub с ветками, изменениями и проверками совместимости.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://github.com/t39s/dev-sandbox/tree/main/bicycle_configuration_example_1.0.0">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>Английский для взрослых</h3>
+                <p class="summary">Заметки об изучении английского, структуре языка, существительных и глаголах.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://github.com/t39s/dev-sandbox/tree/main/english">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>First Principles Framework</h3>
+                <p class="summary">Справочный материал по FPF в репозитории песочницы.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/FPF_readme.md">Материал <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="learning">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <h3>ИИ-репетитор и активное обучение</h3>
+                <p class="summary">Параллельное чтение исследования о сравнении ИИ-репетитора с занятиями в аудитории.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/d23e/nature-edu_en-ru.md">Материал <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="sport">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Спорт</strong><span>dev-sandbox</span></p>
+                <h3>Тренировочный процесс в Китае</h3>
+                <p class="summary">Мобильная версия статьи Сергея Астахова с оглавлением и карточками упражнений.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/c07a/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/c07a">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="sport">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Спорт</strong><span>dev-sandbox</span></p>
+                <h3>Техника и тактика настольного тенниса в КНР</h3>
+                <p class="summary">Веб-публикация материала об обучении технике и тактике настольного тенниса.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/s88t/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/s88t">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>Liquid Glass</h3>
+                <p class="summary">Демонстрация эффекта полупрозрачного стекла в веб-интерфейсе.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/liquid-glass/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/liquid-glass">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>SideSteps · История копии</h3>
+                <p class="summary">Веб-отчёт об итерациях воссоздания приложения sidesteps.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-copy/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-copy">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>SideSteps · Шаблон 0.3</h3>
+                <p class="summary">Экспериментальный интерфейс замера времени приставных шагов.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/side-steps/template-v0.3/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/side-steps/template-v0.3">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>Таймер интервалов</h3>
+                <p class="summary">Прототип отдельного таймера в серии SideSteps Replay.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/interval-timer/attempt-01/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/interval-timer/attempt-01">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>Счётчик повторов</h3>
+                <p class="summary">Прототип отдельного счётчика в серии SideSteps Replay.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/repetition-counter/attempt-01/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/repetition-counter/attempt-01">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>Список файлов · test_003</h3>
+                <p class="summary">Эксперимент со списком страниц и выбором фона.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/test_003/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/test_003">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>Interval Lab</h3>
+                <p class="summary">Предшественник sidesteps. Основная страница служит для переноса истории.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/interval-lab/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/interval-lab">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/interval-lab-2/">Версия 2.0 RC <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/interval-lab-migration-preview/">Проверка переноса <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="lab">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
+                <h3>Пятнадцать · Ранняя версия</h3>
+                <p class="summary">Первый вариант лунной головоломки в песочнице.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/game15/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/game15">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+          <li data-category="tools">
+            <article class="project">
+              <div class="project-content">
+                <p class="meta"><strong>Инструменты</strong><span>dev-sandbox</span></p>
+                <h3>Реестр проектов</h3>
+                <p class="summary">Указатель проектов GitHub с поиском и фильтрами.</p>
+              </div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/project-registry/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/project-registry">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+            </article>
+          </li>
+        </ul>
+        <p class="empty" id="empty" hidden>По вашему запросу ничего не найдено.</p>
+      </section>
+    </main>
+    <footer>
+      <span>Срез на <time datetime="2026-12-17">17 декабря 2026</time></span>
+      <a href="#top">Наверх ↑</a>
+    </footer>
+  </div>
+  <script>
+    (() => {
+      const search = document.querySelector('#search');
+      const filters = [...document.querySelectorAll('[data-filter]')];
+      const count = document.querySelector('#result-count');
+      const empty = document.querySelector('#empty');
+      const normalize = value => value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/×/g, 'x');
+      const cards = [...document.querySelectorAll('#catalog > li')].map(element => ({
+        element,
+        category: element.dataset.category,
+        text: normalize(element.querySelector('.project-content').textContent)
+      }));
+      let category = 'all';
+
+      function update() {
+        const words = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+        let visible = 0;
+        for (const card of cards) {
+          const matches = (category === 'all' || card.category === category) &&
+            words.every(word => card.text.includes(word));
+          card.element.hidden = !matches;
+          if (matches) visible += 1;
+        }
+        count.textContent = `${visible} из ${cards.length}`;
+        empty.hidden = visible !== 0;
+      }
+
+      document.querySelector('.filters').addEventListener('click', event => {
+        const button = event.target.closest('[data-filter]');
+        if (!button) return;
+        category = button.dataset.filter;
+        for (const filter of filters) filter.setAttribute('aria-pressed', String(filter === button));
+        update();
+      });
+      search.addEventListener('input', update);
+      search.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && search.value) {
+          search.value = '';
+          update();
+        }
+      });
+      count.hidden = false;
+      document.querySelector('#controls').hidden = false;
+      update();
+    })();
+  </script>
+</body>
+</html>
