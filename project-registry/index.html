@@ -56,6 +56,15 @@
     .results h2 { font-size: 1.25rem; letter-spacing: -.035em; }
     .results p { font-size: .78rem; color: var(--muted); text-align: right; }
     .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+    .project-group + .project-group { margin-top: 21px; }
+    .project-group > h3 { margin: 0 0 8px; color: var(--green); font-size: .92rem; font-weight: 720; }
+    .featured-catalog { grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr)); }
+    .usage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 8px; margin-top: 8px; font-size: .82rem; }
+    .usage span { color: var(--muted); }
+    .usage strong { color: var(--green); font-weight: 700; }
+    .project-details { margin-top: 5px; }
+    .project-details summary { width: fit-content; min-height: 44px; padding: 11px 1px; color: var(--green); font-size: .8rem; cursor: pointer; }
+    .release-version { color: var(--ink); font-weight: 660; font-variant-numeric: tabular-nums; }
     .catalog > li { display: flex; min-width: 0; }
     .project { display: flex; flex-direction: column; width: 100%; min-width: 0; padding: 14px 15px 11px; background: var(--tile); border: 1px solid #cfcec3; border-radius: var(--radius); box-shadow: 0 2px 3px #26292212, inset 0 1px #fff9; }
     .project h3 { margin-top: 7px; font-size: 1.2rem; line-height: 1.17; font-weight: 730; letter-spacing: -.025em; overflow-wrap: anywhere; }
@@ -95,9 +104,9 @@
       <section class="hero" aria-labelledby="title">
         <div>
           <h1 id="title">Реестр<br>проектов</h1>
-          <p class="lead">Игры, спортивные приложения, инструменты и учебные проекты из открытых репозиториев GitHub.</p>
+          <p class="lead">Оглавление Песочницы и самостоятельных проектов GitHub.</p>
         </div>
-        <div class="plate"><strong>32</strong> <span>проекта · 3 репозитория</span></div>
+        <div class="plate"><strong>30</strong> <span>проектов · 6 репозиториев</span></div>
       </section>
       <section aria-labelledby="catalog-title">
         <div class="controls" id="controls" hidden>
@@ -117,47 +126,71 @@
           <h2 id="catalog-title">Каталог</h2>
           <p id="result-count" role="status" hidden></p>
         </div>
-        <ul class="catalog" id="catalog">
-          <li data-category="games">
-            <article class="project">
+        <div id="catalog">
+          <section class="project-group" aria-labelledby="main-projects-title">
+            <h3 id="main-projects-title">Основные проекты</h3>
+            <ul class="catalog featured-catalog">
+          <li data-category="sport">
+            <article class="project featured">
               <div class="project-content">
-                <p class="meta"><strong>Игры</strong><span>game15</span></p>
-                <h3>Пятнадцать</h3>
-                <p class="summary">Головоломка с фазами Луны, решатель и тренажёр навыков.</p>
+                <p class="meta"><strong>Спорт</strong><span>ttscore</span></p>
+                <h3>ttScore</h3>
+                <p class="usage"><span>Использование</span> <strong>Редко</strong></p>
+                <p class="summary">Комплект для настольного тенниса: счётчик, командные встречи и Live.</p>
               </div>
-              <div class="actions"><a class="primary" href="https://t39s.github.io/game15/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/game15">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/ttscore/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/ttscore">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+              <details class="project-details">
+                <summary>Другие версии и материалы</summary>
+                <div class="actions"><a href="https://github.com/t39s/dev-ttscore">Архитектура и прототипы <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/tts5/">Сборка 0.5.0 <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/tts_v5v11/">Ранний командный модуль <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/companion/">Демо Companion <span class="arrow" aria-hidden="true">↗</span></a></div>
+              </details>
             </article>
           </li>
           <li data-category="sport">
-            <article class="project">
+            <article class="project featured">
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>sidesteps</span></p>
                 <h3>sidesteps</h3>
+                <p class="usage"><span>Использование</span> <strong>Регулярно</strong></p>
                 <p class="summary">Замеры времени приставных шагов, история тренировок и личный прогресс.</p>
               </div>
               <div class="actions"><a class="primary" href="https://t39s.github.io/sidesteps/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/sidesteps">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-          <li data-category="sport">
-            <article class="project">
+          <li data-category="games">
+            <article class="project featured">
               <div class="project-content">
-                <p class="meta"><strong>Спорт</strong><span>dev-sandbox</span></p>
-                <h3>ttScore</h3>
-                <p class="summary">Табло для настольного тенниса с отдельным прототипом командного режима.</p>
+                <p class="meta"><strong>Игры</strong><span>game15</span></p>
+                <h3>Game15 · Пятнадцать</h3>
+                <p class="usage"><span>Использование</span> <strong>Редко</strong></p>
+                <p class="summary">Головоломка с фазами Луны, решатель и тренажёр навыков.</p>
               </div>
-              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/tts5/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/tts5">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/tts_v5v11/">Командный режим <span class="arrow" aria-hidden="true">↗</span></a></div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/game15/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/game15">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+              <details class="project-details">
+                <summary>Другие версии и материалы</summary>
+                <div class="actions"><a href="https://t39s.github.io/game15/trainer.html">Тренажёр <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/game15/">Ранняя версия <span class="arrow" aria-hidden="true">↗</span></a></div>
+              </details>
             </article>
           </li>
           <li data-category="learning">
-            <article class="project">
+            <article class="project featured">
               <div class="project-content">
-                <p class="meta"><strong>Обучение</strong><span>dev-sandbox</span></p>
+                <p class="meta"><strong>Обучение</strong><span>2x2</span></p>
                 <h3>2×2 · Устный счёт</h3>
+                <p class="usage"><span>Использование</span> <strong>Не используется</strong></p>
                 <p class="summary">Тренажёр устного счёта с уровнями и загрузкой наборов заданий.</p>
               </div>
-              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/2x2_templates_lang/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/2x2_templates_lang">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+              <div class="actions"><a class="primary" href="https://t39s.github.io/2x2/index.htm">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/2x2">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
+              <details class="project-details">
+                <summary>Другие версии и материалы</summary>
+                <div class="actions"><a href="https://t39s.github.io/dev-sandbox/2x2_templates_lang/">Кандидат в Песочнице <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/2x2_templates_lang">Код кандидата <span class="arrow" aria-hidden="true">↗</span></a></div>
+              </details>
             </article>
           </li>
+            </ul>
+          </section>
+          <section class="project-group" aria-labelledby="sandbox-projects-title">
+            <h3 id="sandbox-projects-title">Проекты Песочницы</h3>
+            <ul class="catalog">
           <li data-category="sport">
             <article class="project">
               <div class="project-content">
@@ -166,16 +199,6 @@
                 <p class="summary">Страница разбора одного розыгрыша China Smash 2026.</p>
               </div>
               <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/china-smash-rally-10/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/china-smash-rally-10">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
-            </article>
-          </li>
-          <li data-category="sport">
-            <article class="project">
-              <div class="project-content">
-                <p class="meta"><strong>Спорт</strong><span>dev-sandbox</span></p>
-                <h3>ttScore Companion</h3>
-                <p class="summary">Текстовая демонстрация приложения-компаньона для ttScore.</p>
-              </div>
-              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/companion/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/companion">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
           <li data-category="tools">
@@ -418,16 +441,6 @@
               <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/interval-lab/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/interval-lab">Код <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/interval-lab-2/">Версия 2.0 RC <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://t39s.github.io/dev-sandbox/interval-lab-migration-preview/">Проверка переноса <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-          <li data-category="lab">
-            <article class="project">
-              <div class="project-content">
-                <p class="meta"><strong>Эксперименты</strong><span>dev-sandbox</span></p>
-                <h3>Пятнадцать · Ранняя версия</h3>
-                <p class="summary">Первый вариант лунной головоломки в песочнице.</p>
-              </div>
-              <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/game15/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/game15">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
-            </article>
-          </li>
           <li data-category="tools">
             <article class="project">
               <div class="project-content">
@@ -438,12 +451,14 @@
               <div class="actions"><a class="primary" href="https://t39s.github.io/dev-sandbox/project-registry/">Открыть <span class="arrow" aria-hidden="true">↗</span></a> <a href="https://github.com/t39s/dev-sandbox/tree/main/project-registry">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-        </ul>
+            </ul>
+          </section>
+        </div>
         <p class="empty" id="empty" hidden>По вашему запросу ничего не найдено.</p>
       </section>
     </main>
     <footer>
-      <span>Срез на <time datetime="2026-12-17">17 декабря 2026</time></span>
+      <span><span class="release-version">0.1.0-rc.1</span> · Каталог сверен <time datetime="2026-12-17">17 декабря 2026</time></span>
       <a href="#top">Наверх ↑</a>
     </footer>
   </div>
@@ -454,10 +469,11 @@
       const count = document.querySelector('#result-count');
       const empty = document.querySelector('#empty');
       const normalize = value => value.toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/×/g, 'x');
-      const cards = [...document.querySelectorAll('#catalog > li')].map(element => ({
+      const groups = [...document.querySelectorAll('#catalog .project-group')];
+      const cards = [...document.querySelectorAll('#catalog li[data-category]')].map(element => ({
         element,
         category: element.dataset.category,
-        text: normalize(element.querySelector('.project-content').textContent)
+        text: normalize(element.textContent)
       }));
       let category = 'all';
 
@@ -470,6 +486,7 @@
           card.element.hidden = !matches;
           if (matches) visible += 1;
         }
+        for (const group of groups) group.hidden = !group.querySelector('li:not([hidden])');
         count.textContent = `${visible} из ${cards.length}`;
         empty.hidden = visible !== 0;
       }
