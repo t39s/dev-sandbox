@@ -129,6 +129,7 @@
     .favorite-star { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; flex:none; }
     .pin[aria-pressed=true] .favorite-star, .pinned-filter .favorite-star { fill:#d59a20; stroke:#805500; }
     .pinned-filter .favorite-star { width:20px; height:20px; }
+    @media(min-width:320px) and (max-width:430px) { .control-bottom { flex-wrap:nowrap; } .pinned-filter { min-width:0; } .pinned-filter input, #reset { flex:none; } }
     @media (hover:hover) { .pin:hover { background:#e8eee1; } }
     .results { padding:12px 0 8px; flex-wrap:wrap; }
     #storage-note { font-size:.8rem; color:var(--muted); }
