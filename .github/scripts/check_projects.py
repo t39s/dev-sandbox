@@ -1,0 +1,169 @@
+"""Browser and inventory regression gate for the project registry.
+Run from the repository root: python .github/scripts/check_projects.py
+Requires Playwright and a locally installed Chrome/Chromium. No external
+navigation is performed. Update the inventory deliberately when resources change.
+"""
+import contextlib
+import functools
+import http.server
+import json
+import shutil
+import threading
+from collections import Counter
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+EXPECTED = json.loads("{\"hrefs\":[\"#top\",\"./\",\"https://github.com/t39s\",\"https://github.com/t39s/2x2\",\"https://github.com/t39s/dev-sandbox/blob/main/FPF_readme.md\",\"https://github.com/t39s/dev-sandbox/blob/main/HCD_Explorer_TOC_v2_ru.html\",\"https://github.com/t39s/dev-sandbox/blob/main/d23e/nature-edu_en-ru.md\",\"https://github.com/t39s/dev-sandbox/blob/main/loto-5-iz-35.html\",\"https://github.com/t39s/dev-sandbox/blob/main/random-5-of-35.html\",\"https://github.com/t39s/dev-sandbox/tree/main/2x2_templates_lang\",\"https://github.com/t39s/dev-sandbox/tree/main/ai_capab_lim_ru\",\"https://github.com/t39s/dev-sandbox/tree/main/api-first-step\",\"https://github.com/t39s/dev-sandbox/tree/main/article-saver\",\"https://github.com/t39s/dev-sandbox/tree/main/bicycle_configuration_example_1.0.0\",\"https://github.com/t39s/dev-sandbox/tree/main/c07a\",\"https://github.com/t39s/dev-sandbox/tree/main/china-smash-rally-10\",\"https://github.com/t39s/dev-sandbox/tree/main/english\",\"https://github.com/t39s/dev-sandbox/tree/main/interval-lab\",\"https://github.com/t39s/dev-sandbox/tree/main/liquid-glass\",\"https://github.com/t39s/dev-sandbox/tree/main/metronome\",\"https://github.com/t39s/dev-sandbox/tree/main/projects\",\"https://github.com/t39s/dev-sandbox/tree/main/random_playlist_youtube\",\"https://github.com/t39s/dev-sandbox/tree/main/random_timer\",\"https://github.com/t39s/dev-sandbox/tree/main/s88t\",\"https://github.com/t39s/dev-sandbox/tree/main/sidesteps-copy\",\"https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/interval-timer/attempt-01\",\"https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/repetition-counter/attempt-01\",\"https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/side-steps/template-v0.3\",\"https://github.com/t39s/dev-sandbox/tree/main/test_003\",\"https://github.com/t39s/dev-sandbox/tree/main/ttt\",\"https://github.com/t39s/dev-sandbox/tree/main/ttt3d\",\"https://github.com/t39s/dev-sandbox/tree/main/ttt4x4\",\"https://github.com/t39s/dev-ttscore\",\"https://github.com/t39s/game15\",\"https://github.com/t39s/sidesteps\",\"https://github.com/t39s/ttscore\",\"https://t39s.github.io/2x2/index.htm\",\"https://t39s.github.io/dev-sandbox/2x2_templates_lang/\",\"https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC.html\",\"https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC_v2.html\",\"https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC_v2_ru.html\",\"https://t39s.github.io/dev-sandbox/ai_capab_lim/\",\"https://t39s.github.io/dev-sandbox/ai_capab_lim_ru/\",\"https://t39s.github.io/dev-sandbox/api-first-step/\",\"https://t39s.github.io/dev-sandbox/article-saver/\",\"https://t39s.github.io/dev-sandbox/c07a/\",\"https://t39s.github.io/dev-sandbox/china-smash-rally-10/\",\"https://t39s.github.io/dev-sandbox/companion/\",\"https://t39s.github.io/dev-sandbox/game15/\",\"https://t39s.github.io/dev-sandbox/interval-lab-2/\",\"https://t39s.github.io/dev-sandbox/interval-lab-migration-preview/\",\"https://t39s.github.io/dev-sandbox/interval-lab/\",\"https://t39s.github.io/dev-sandbox/liquid-glass/\",\"https://t39s.github.io/dev-sandbox/loto-5-iz-35.html\",\"https://t39s.github.io/dev-sandbox/metronome/\",\"https://t39s.github.io/dev-sandbox/random-5-of-35.html\",\"https://t39s.github.io/dev-sandbox/random_playlist_youtube/\",\"https://t39s.github.io/dev-sandbox/random_playlist_youtube/random_playlist_youtube_0.4.1.html\",\"https://t39s.github.io/dev-sandbox/random_timer/\",\"https://t39s.github.io/dev-sandbox/s88t/\",\"https://t39s.github.io/dev-sandbox/sidesteps-copy/\",\"https://t39s.github.io/dev-sandbox/sidesteps-replay/interval-timer/attempt-01/\",\"https://t39s.github.io/dev-sandbox/sidesteps-replay/repetition-counter/attempt-01/\",\"https://t39s.github.io/dev-sandbox/sidesteps-replay/side-steps/template-v0.3/\",\"https://t39s.github.io/dev-sandbox/test_003/\",\"https://t39s.github.io/dev-sandbox/tts5/\",\"https://t39s.github.io/dev-sandbox/tts_v5v11/\",\"https://t39s.github.io/dev-sandbox/ttt/\",\"https://t39s.github.io/dev-sandbox/ttt3d/\",\"https://t39s.github.io/dev-sandbox/ttt4x4/\",\"https://t39s.github.io/game15/\",\"https://t39s.github.io/game15/trainer.html\",\"https://t39s.github.io/sidesteps/\",\"https://t39s.github.io/ttscore/\"],\"ids\":[\"2x2\",\"ai-course\",\"ai-tutor\",\"api\",\"article-saver\",\"bicycle\",\"china-technique\",\"china-training\",\"english\",\"fpf\",\"game15\",\"glass\",\"hcd\",\"interval-lab\",\"interval-timer\",\"loto\",\"metronome\",\"playlist\",\"rally10\",\"random-timer\",\"registry\",\"repetition-counter\",\"sidesteps\",\"sidesteps-copy\",\"sidesteps-template\",\"test003\",\"ttscore\",\"ttt\",\"ttt3d\",\"ttt4\"],\"titles\":[\"2×2 · Устный счёт\",\"3D Крестики-нолики\",\"5 из 35\",\"Article Saver\",\"First Principles Framework\",\"Game15 · Пятнадцать\",\"HCD Explorer\",\"Interval Lab\",\"Liquid Glass\",\"Random Playlist YouTube\",\"SideSteps · История копии\",\"SideSteps · Шаблон 0.3\",\"sidesteps\",\"ttScore\",\"Английский для взрослых\",\"Велосипед «Будни»\",\"Возможности и ограничения ИИ\",\"ИИ-репетитор и активное обучение\",\"Крестики-нолики\",\"Крестики-нолики 4×4\",\"Метроном\",\"Первый запрос к API\",\"Разбор розыгрыша № 10\",\"Реестр проектов\",\"Случайный таймер\",\"Список файлов · test_003\",\"Счётчик повторов\",\"Таймер интервалов\",\"Техника и тактика настольного тенниса в КНР\",\"Тренировочный процесс в Китае\"],\"summaries\":[\"Вариант крестиков-ноликов на увеличенном поле.\",\"Веб-отчёт об итерациях воссоздания приложения sidesteps.\",\"Веб-публикация материала об обучении технике и тактике настольного тенниса.\",\"Головоломка с фазами Луны, решатель и тренажёр навыков.\",\"Две реализации: лототрон и генератор случайных чисел.\",\"Демонстрация эффекта полупрозрачного стекла в веб-интерфейсе.\",\"Закладка Safari для сохранения доступного текста статьи в HTML или Markdown.\",\"Замеры времени приставных шагов, история тренировок и личный прогресс.\",\"Заметки об изучении английского, структуре языка, существительных и глаголах.\",\"Звуковой сигнал после случайной паузы из заданного диапазона.\",\"Интерактивное оглавление HCD с несколькими представлениями, включая русскую версию.\",\"Классическая игра на поле 3×3.\",\"Комплект для настольного тенниса: счётчик, командные встречи и Live.\",\"Метроном с регулировкой темпа и звуковым тактом.\",\"Мобильная версия статьи Сергея Астахова с оглавлением и карточками упражнений.\",\"Объёмный вариант крестиков-ноликов.\",\"Параллельное чтение исследования о сравнении ИИ-репетитора с занятиями в аудитории.\",\"Предшественник sidesteps. Основная страница служит для переноса истории.\",\"Прототип отдельного счётчика в серии SideSteps Replay.\",\"Прототип отдельного таймера в серии SideSteps Replay.\",\"Русская адаптация курса Anthropic с уроками, тестом и переводами расшифровок.\",\"Случайный выбор видео из плейлиста YouTube.\",\"Справочный материал по FPF в репозитории песочницы.\",\"Страница разбора одного розыгрыша China Smash 2026.\",\"Тренажёр устного счёта с уровнями и загрузкой наборов заданий.\",\"Указатель проектов GitHub с поиском и фильтрами.\",\"Учебная страница о первом запросе к API.\",\"Учебный пример управления конфигурацией в GitHub с ветками, изменениями и проверками совместимости.\",\"Эксперимент со списком страниц и выбором фона.\",\"Экспериментальный интерфейс замера времени приставных шагов.\"]}")
+ROOT = Path(__file__).resolve().parents[2]
+CHROME = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
+assert CHROME, "Chrome/Chromium required"
+KEY = "t39s.projects.pins.v1"
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+@contextlib.contextmanager
+def serve():
+    handler = functools.partial(Handler, directory=str(ROOT / "projects"))
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}/"
+        finally:
+            server.shutdown()
+            thread.join()
+
+def check_equal(actual, expected, label):
+    assert actual == expected, f"{label}: {actual!r} != {expected!r}"
+
+def resource(page, ident):
+    return page.locator(f'li[data-id="{ident}"]')
+
+def count(page, n):
+    check_equal(page.locator("#result-count").inner_text(), f"{n} из 30 ресурсов", "result count")
+
+def reset(page):
+    page.locator("#reset").click()
+    count(page, 30)
+    assert page.locator("#search").evaluate("(el) => el === document.activeElement")
+
+def visible(page, ident):
+    assert resource(page, ident).is_visible(), ident
+
+def hidden(page, ident):
+    assert not resource(page, ident).is_visible(), ident
+
+def main(url):
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=CHROME, headless=True)
+        try:
+            ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+            ctx.route("**/*", lambda route: route.continue_() if route.request.url.startswith(url) else route.abort())
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(url)
+            count(page, 30)
+            inventory = page.evaluate("""() => ({
+                hrefs:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')),
+                ids:[...document.querySelectorAll('li[data-id]')].map(e=>e.dataset.id),
+                titles:[...document.querySelectorAll('#catalog h3')].map(e=>e.textContent),
+                summaries:[...document.querySelectorAll('#catalog .summary')].map(e=>e.textContent)
+            })""")
+            for key, items in EXPECTED.items():
+                check_equal(Counter(inventory[key]), Counter(items), "inventory "+key)
+            assert all(h.startswith("https://") or h in ("./", "#top") for h in inventory["hrefs"])
+            assert page.locator("#catalog a:not([aria-label])").count() == 0
+            assert page.locator("script[src]").count() == 0
+            assert page.locator("iframe, object, embed").count() == 0
+            assert page.locator("#catalog > li").count() == 23
+            check_equal(page.locator("#catalog > li").first.get_attribute("data-id"), "sidesteps", "default order")
+            for width in (320, 360, 390, 430, 768, 1280):
+                page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"horizontal overflow: {width}"
+            page.set_viewport_size({"width":390,"height":844})
+            for q, n, ids in (
+                ("настольный теннис",4,("ttscore","rally10","china-training","china-technique")),
+                ("настольного тенниса",4,("ttscore",)),
+                ("пятнашки",1,("game15",)),
+                ("2x2",1,("2x2",)),
+                ("приставными шагами",3,("sidesteps","sidesteps-template")),
+                ("companion",1,("ttscore",)),
+                ("таймер",3,("random-timer","interval-timer","interval-lab")),
+                ("код",0,()),
+                ("неттакогоресурса",0,()),
+            ):
+                page.locator("#search").fill(q)
+                count(page,n)
+                for ident in ids:
+                    visible(page,ident)
+                check_equal(page.locator("#empty").is_visible(), n==0, "empty state")
+            page.locator("#search").fill("таймер")
+            note=resource(page,"sidesteps").locator(".context-note")
+            assert note.is_visible()
+            assert resource(page,"sidesteps").locator(".family").get_attribute("open") is not None
+            reset(page)
+            assert not note.is_visible()
+            assert resource(page,"sidesteps").locator(".family").get_attribute("open") is None
+            page.locator("#domain").select_option("sport")
+            page.locator("#type").select_option("experiment")
+            count(page,5)
+            visible(page,"sidesteps")
+            assert note.is_visible()
+            visible(page,"interval-timer")
+            hidden(page,"random-timer")
+            reset(page)
+            # Keyboard operation and native disclosure, plus touch target dimensions.
+            root=resource(page,"ttscore")
+            link=root.locator(":scope > article > .actions a")
+            assert link.bounding_box()["height"] >= 44
+            details=root.locator(".project-details")
+            details.locator("summary").focus()
+            page.keyboard.press("Enter")
+            assert details.get_attribute("open") is not None
+            page.keyboard.press("Enter")
+            assert details.get_attribute("open") is None
+            pin=root.locator(".pin")
+            pin.click()
+            assert pin.get_attribute("aria-pressed") == "true"
+            check_equal(page.locator("#catalog > li").first.get_attribute("data-id"), "ttscore","pin order")
+            page.reload()
+            assert root.locator(".pin").get_attribute("aria-pressed") == "true"
+            page.locator("#only-pinned").check()
+            count(page,1)
+            hidden(page,"sidesteps")
+            root.locator(".pin").click()
+            count(page,0)
+            reset(page)
+            check_equal(page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}'))"),[],"unpinned persistence")
+            check_equal(errors,[],"uncaught browser errors")
+            ctx.close()
+            # Storage failure must degrade gracefully; filtering and session pins still work.
+            ctx=browser.new_context()
+            ctx.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError')}})")
+            page=ctx.new_page()
+            page.goto(url)
+            assert page.locator("#storage-note").is_visible()
+            resource(page,"ttscore").locator(".pin").click()
+            assert resource(page,"ttscore").locator(".pin").get_attribute("aria-pressed")=="true"
+            page.locator("#search").fill("пятнашки")
+            count(page,1)
+            ctx.close()
+            # Progressive enhancement: links, related resources and disclosure work without JS.
+            ctx=browser.new_context(java_script_enabled=False)
+            page=ctx.new_page()
+            page.goto(url)
+            assert page.locator("#controls").is_hidden()
+            check_equal(page.locator("#catalog a[href]").count(),72,"no-JS links")
+            resource(page,"sidesteps").locator(".family > summary").click()
+            visible(page,"interval-timer")
+            ctx.close()
+        finally:
+            browser.close()
+
+if __name__ == "__main__":
+    with serve() as url:
+        main(url)
+    print("PASS: project inventory, browser search/filter/context/reset, mobile widths, keyboard disclosure, local pins, storage failure, no-JS links")
