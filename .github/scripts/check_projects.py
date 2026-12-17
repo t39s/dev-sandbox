@@ -82,6 +82,7 @@ def main(url):
             check_equal(page.locator("#catalog > li").first.get_attribute("data-id"), "sidesteps", "default order")
             for width in (320, 360, 390, 430, 768, 1280):
                 page.set_viewport_size({"width":width,"height":900})
+                assert page.evaluate("innerWidth") == width, f"viewport expanded beyond {width}"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"horizontal overflow: {width}"
             page.set_viewport_size({"width":390,"height":844})
             for q, n, ids in (
