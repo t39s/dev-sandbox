@@ -1,0 +1,61 @@
+name: Article Saver checks
+on:
+  push:
+    branches: ['feature/article-saver-0.1.0']
+    paths: ['article-saver/**', '.github/workflows/article-saver-checks.yml']
+  pull_request:
+    paths: ['article-saver/**', '.github/workflows/article-saver-checks.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.58.2
+      - if: matrix.browser == 'chromium'
+        run: |
+          chrome=$(command -v google-chrome)
+          "$chrome" --version
+          echo "BROWSER_PATH=$chrome" >> "$GITHUB_ENV"
+      - if: matrix.browser == 'webkit'
+        run: npx playwright install --with-deps webkit
+      - name: Check installer and export in browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node article-saver/checks/browser.cjs
+  package:
+    needs: browser
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package verified page and public fixture
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p candidate/article-saver/checks
+          for file in article-saver/index.html article-saver/checks/fixture.html; do
+            git show "$GITHUB_SHA:$file" > "candidate/$file"
+          done
+          cd candidate
+          echo "$GITHUB_SHA" > candidate.commit
+          sha256sum article-saver/index.html article-saver/checks/fixture.html > candidate.sha256
+          sha256sum -c candidate.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: article-saver-candidate-${{ github.sha }}
+          path: candidate/
+          if-no-files-found: error
