@@ -55,6 +55,49 @@ def visible(page, ident):
 def hidden(page, ident):
     assert not resource(page, ident).is_visible(), ident
 
+def check_repository_accents(page):
+    # Only the four standalone projects are highlighted; compare the geometry
+    # to the same page without the new classes, not to an approximate mockup.
+    for width in (320, 360, 390, 430, 768, 1280):
+        page.set_viewport_size({"width":width,"height":900})
+        result = page.evaluate("""() => {
+            const cards = [...document.querySelectorAll('#catalog article.project')];
+            const highlighted = cards.filter(a => a.classList.contains('own-repository'));
+            const ids = highlighted.map(a => a.closest('li[data-id]').dataset.id).sort();
+            const accent = 'rgb(164, 82, 48)';
+            for (const a of cards) {
+                const marked = highlighted.includes(a);
+                const name = a.querySelector(':scope > .project-content > .meta > span:last-child');
+                const stripe = getComputedStyle(a,'::before');
+                const meta = getComputedStyle(name);
+                if (marked) {
+                    if (!name.classList.contains('repository-name') || meta.color !== accent ||
+                        Number(meta.fontWeight) < 700 || stripe.borderLeftColor !== accent ||
+                        stripe.borderLeftWidth !== '5px' || stripe.pointerEvents !== 'none')
+                        throw Error('Invalid repository accent: '+name.textContent);
+                } else if (name.classList.contains('repository-name') || meta.color === accent ||
+                           stripe.borderLeftColor === accent) {
+                    throw Error('Unexpected repository accent: '+name.textContent);
+                }
+            }
+            const geometry = () => cards.map(a => {
+                const r=a.getBoundingClientRect();
+                return [r.x,r.y,r.width,r.height,getComputedStyle(a).backgroundColor];
+            });
+            const before=geometry();
+            const panel=getComputedStyle(document.querySelector('#controls')).backgroundColor;
+            for (const a of highlighted) a.classList.remove('own-repository');
+            const unchanged=JSON.stringify(before)===JSON.stringify(geometry());
+            for (const a of highlighted) a.classList.add('own-repository');
+            return {ids,unchanged,panel};
+        }""")
+        check_equal(result["ids"], ["2x2","game15","sidesteps","ttscore"], "standalone repositories")
+        assert result["unchanged"], f"Card geometry/background changed at {width}"
+        check_equal(result["panel"], "rgb(230, 229, 219)", "search panel background")
+        print(f"REPOSITORY ACCENTS width={width}: 4 highlighted, geometry and backgrounds unchanged")
+    page.set_viewport_size({"width":390,"height":844})
+
+
 def check_favorite_layout(page):
     # Compare with the former in-flow button layout, reconstructed in the
     # same browser and viewport; no change to inventory or content.
@@ -126,6 +169,7 @@ def main(url):
                 page.set_viewport_size({"width":width,"height":900})
                 assert page.evaluate("innerWidth") == width, f"viewport expanded beyond {width}"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"horizontal overflow: {width}"
+            check_repository_accents(page)
             check_favorite_layout(page)
             count(page, 30)
             assert page.locator("#catalog > li > article > .pin > svg").count() == 23

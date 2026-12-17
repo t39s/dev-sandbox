@@ -117,6 +117,8 @@
     .related-catalog { display:grid; list-style:none; margin:0; padding:0; gap:8px; }
     .related-catalog .project { background:#f4f3eb; box-shadow:none; }
     .catalog > li > .project { position:relative; }
+    .catalog > li > .own-repository::before { content:""; position:absolute; inset:-1px; border-left:5px solid #A45230; border-radius:inherit; pointer-events:none; }
+    .own-repository > .project-content > .meta > .repository-name { color:#A45230; font-weight:750; }
     .pin { position:absolute; top:4px; right:4px; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:pointer; }
     .pin:not([hidden]) + .project-content > :is(.meta,h3) { padding-right:40px; }
     .favorite-star { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; flex:none; }
@@ -148,10 +150,10 @@
 <p id="storage-note" role="status" hidden>Избранное сохраняется только до закрытия страницы: браузер не разрешил сохранение.</p></div>
 <div class="results"><h2 id="catalog-title">Проекты и ресурсы</h2><p id="result-count" role="status" hidden></p></div>
 <ul id="catalog" class="catalog"><li data-id="sidesteps" data-domain="sport" data-type="app" data-rank="1" data-index="sidesteps Замеры времени приставных шагов, история тренировок и личный прогресс. приставные шаги тренировка footwork side steps ">
-            <article class="project featured">
+            <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — sidesteps" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
-                <p class="meta"><strong>Спорт</strong><span>Приложение</span><span>sidesteps</span></p>
+                <p class="meta"><strong>Спорт</strong><span>Приложение</span><span class="repository-name">sidesteps</span></p>
                 <h3>sidesteps</h3>
                 <p class="usage"><span>Использование</span> <strong>Регулярно</strong></p>
                 <p class="summary">Замеры времени приставных шагов, история тренировок и личный прогресс.</p>
@@ -209,10 +211,10 @@
           </li></ul></details></article>
           </li>
 <li data-id="ttscore" data-domain="sport" data-type="app" data-rank="2" data-index="ttScore Комплект для настольного тенниса: счётчик, командные встречи и Live. настольный теннис ping pong счет счёт scoreboard командные встречи companion Архитектура и прототипы Сборка 0.5.0 Ранний командный модуль Демо Companion">
-            <article class="project featured">
+            <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — ttScore" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
-                <p class="meta"><strong>Спорт</strong><span>Приложение</span><span>ttscore</span></p>
+                <p class="meta"><strong>Спорт</strong><span>Приложение</span><span class="repository-name">ttscore</span></p>
                 <h3>ttScore</h3>
                 <p class="usage"><span>Использование</span> <strong>Редко</strong></p>
                 <p class="summary">Комплект для настольного тенниса: счётчик, командные встречи и Live.</p>
@@ -222,10 +224,10 @@
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — ttScore" href="https://github.com/t39s/ttscore">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Архитектура и прототипы — ttScore" href="https://github.com/t39s/dev-ttscore">Архитектура и прототипы <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Сборка 0.5.0 — ttScore" href="https://t39s.github.io/dev-sandbox/tts5/">Сборка 0.5.0 <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Ранний командный модуль — ttScore" href="https://t39s.github.io/dev-sandbox/tts_v5v11/">Ранний командный модуль <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Демо Companion — ttScore" href="https://t39s.github.io/dev-sandbox/companion/">Демо Companion <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
 <li data-id="game15" data-domain="games" data-type="app" data-rank="2" data-index="Game15 · Пятнадцать Головоломка с фазами Луны, решатель и тренажёр навыков. пятнашки пятнадцать puzzle головоломка Тренажёр Ранняя версия">
-            <article class="project featured">
+            <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Game15 · Пятнадцать" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
-                <p class="meta"><strong>Игры</strong><span>Приложение</span><span>game15</span></p>
+                <p class="meta"><strong>Игры</strong><span>Приложение</span><span class="repository-name">game15</span></p>
                 <h3>Game15 · Пятнадцать</h3>
                 <p class="usage"><span>Использование</span> <strong>Редко</strong></p>
                 <p class="summary">Головоломка с фазами Луны, решатель и тренажёр навыков.</p>
@@ -463,10 +465,10 @@
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Реестр проектов" href="https://github.com/t39s/dev-sandbox/tree/main/projects">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
 <li data-id="2x2" data-domain="learning" data-type="app" data-rank="4" data-index="2×2 · Устный счёт Тренажёр устного счёта с уровнями и загрузкой наборов заданий. арифметика математика устный счет multiplication Кандидат в Песочнице">
-            <article class="project featured">
+            <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — 2×2 · Устный счёт" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
-                <p class="meta"><strong>Обучение</strong><span>Приложение</span><span>2x2</span></p>
+                <p class="meta"><strong>Обучение</strong><span>Приложение</span><span class="repository-name">2x2</span></p>
                 <h3>2×2 · Устный счёт</h3>
                 <p class="usage"><span>Использование</span> <strong>Не используется</strong></p>
                 <p class="summary">Тренажёр устного счёта с уровнями и загрузкой наборов заданий.</p>
@@ -479,7 +481,7 @@
 <noscript><p>Поиск и закрепление требуют JavaScript. Все ссылки доступны в каталоге.</p></noscript>
 </section></main>
     <footer>
-      <span><span class="release-version">0.2.2</span> · Каталог сверен <time datetime="2026-12-17">17 декабря 2026</time></span>
+      <span><span class="release-version">0.2.3</span> · Каталог сверен <time datetime="2026-12-17">17 декабря 2026</time></span>
       <a href="#top">Наверх ↑</a>
     </footer>
   </div>
