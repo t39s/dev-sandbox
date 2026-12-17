@@ -55,6 +55,48 @@ def visible(page, ident):
 def hidden(page, ident):
     assert not resource(page, ident).is_visible(), ident
 
+def check_favorite_layout(page):
+    # Compare with the former in-flow button layout, reconstructed in the
+    # same browser and viewport; no change to inventory or content.
+    for width in (320, 360, 390, 430):
+        page.set_viewport_size({"width":width,"height":900})
+        page.reload()
+        result = page.evaluate("""() => {
+            const articles = [...document.querySelectorAll('#catalog > li > article')];
+            const before = articles.map(a => a.getBoundingClientRect().height);
+            for (const a of articles) {
+                const b = a.querySelector(':scope > .pin');
+                const r = b.getBoundingClientRect(), c = a.getBoundingClientRect();
+                if (r.width < 44 || r.height < 44 || r.right > c.right || r.top < c.top ||
+                    c.right-r.right > 8 || r.top-c.top > 8)
+                    throw Error('Favorite touch target/position: '+a.querySelector('h3').textContent);
+                for (const item of a.querySelectorAll(':scope > .project-content > :is(.meta,h3)')) {
+                    const range = document.createRange();
+                    range.selectNodeContents(item);
+                    for (const t of range.getClientRects()) {
+                        if (t.width && t.height && t.left < r.right && t.right > r.left &&
+                            t.top < r.bottom && t.bottom > r.top)
+                            throw Error('Favorite overlaps text: '+a.querySelector('h3').textContent);
+                    }
+                }
+            }
+            const style = document.createElement('style');
+            style.textContent = '.pin {position:static;display:inline-block;width:auto;height:auto;min-height:44px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--tile);align-self:flex-start;margin-top:5px;font:inherit;font-size:.8rem;color:var(--ink)}';
+            document.head.append(style);
+            for (const a of articles) {
+                const b = a.querySelector(':scope > .pin');
+                const after = a.querySelector(':scope > .project-details') || a.querySelector(':scope > .actions');
+                after.after(b);
+                b.textContent = 'Закрепить';
+            }
+            return articles.map((a,i)=>Math.round((a.getBoundingClientRect().height-before[i])*10)/10);
+        }""")
+        assert min(result) > 0, f"Card not more compact at {width}: {result}"
+        print(f"COMPACTNESS width={width}: all {len(result)} root cards shorter; savings min={min(result)} max={max(result)} mean={sum(result)/len(result):.1f} CSS px")
+    page.set_viewport_size({"width":390,"height":844})
+    page.reload()
+
+
 def main(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=CHROME, headless=True)
@@ -84,7 +126,11 @@ def main(url):
                 page.set_viewport_size({"width":width,"height":900})
                 assert page.evaluate("innerWidth") == width, f"viewport expanded beyond {width}"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"horizontal overflow: {width}"
-            page.set_viewport_size({"width":390,"height":844})
+            check_favorite_layout(page)
+            count(page, 30)
+            assert page.locator("#catalog > li > article > .pin > svg").count() == 23
+            assert page.locator(".pinned-filter > svg[aria-hidden=true]").count() == 1
+            assert page.get_by_role("checkbox", name="Только избранное").count() == 1
             for q, n, ids in (
                 ("настольный теннис",4,("ttscore","rally10","china-training","china-technique")),
                 ("настольного тенниса",4,("ttscore",)),
@@ -127,8 +173,14 @@ def main(url):
             page.keyboard.press("Enter")
             assert details.get_attribute("open") is None
             pin=root.locator(".pin")
-            pin.click()
+            assert pin.get_attribute("aria-label") == "Избранное — ttScore"
+            assert pin.get_attribute("aria-pressed") == "false"
+            assert pin.locator("svg").evaluate("(el) => getComputedStyle(el).fill") == "none"
+            pin.focus()
+            page.keyboard.press("Space")
             assert pin.get_attribute("aria-pressed") == "true"
+            assert pin.locator("svg").evaluate("(el) => getComputedStyle(el).fill") != "none"
+            assert pin.get_attribute("aria-label") == "Избранное — ttScore"
             check_equal(page.locator("#catalog > li").first.get_attribute("data-id"), "ttscore","pin order")
             page.reload()
             assert root.locator(".pin").get_attribute("aria-pressed") == "true"
@@ -157,6 +209,7 @@ def main(url):
             page=ctx.new_page()
             page.goto(url)
             assert page.locator("#controls").is_hidden()
+            assert page.locator("#catalog .pin:visible").count() == 0
             check_equal(page.locator("#catalog a[href]").count(),72,"no-JS links")
             resource(page,"sidesteps").locator(".family > summary").click()
             visible(page,"interval-timer")
@@ -167,4 +220,4 @@ def main(url):
 if __name__ == "__main__":
     with serve() as url:
         main(url)
-    print("PASS: project inventory, browser search/filter/context/reset, mobile widths, keyboard disclosure, local pins, storage failure, no-JS links")
+    print("PASS: project inventory, browser search/filter/context/reset, mobile widths, keyboard disclosure, local pins, favorite stars, compactness, storage failure, no-JS links")
