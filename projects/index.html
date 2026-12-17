@@ -112,8 +112,6 @@
     .project h3 { margin-top:4px; }
     .project-details summary, .family summary { min-height:44px; padding:10px 0; cursor:pointer; color:var(--green); font-size:.85rem; }
     .family { border-top:1px solid var(--line); margin-top:5px; }
-    .context-note { margin-top:6px; padding:6px 8px; border-left:3px solid var(--green); color:var(--muted); font-size:.8rem; }
-    .context-only > article > .project-content { opacity:.9; }
     .related-catalog { display:grid; list-style:none; margin:0; padding:0; gap:8px; }
     .related-catalog .project { background:#f4f3eb; box-shadow:none; }
     .pin { align-self:flex-start; margin-top:5px; font-size:.8rem; cursor:pointer; }
@@ -151,7 +149,7 @@
                 <p class="summary">Замеры времени приставных шагов, история тренировок и личный прогресс.</p>
               </div>
               <div class="actions"><a aria-label="Открыть — sidesteps" class="primary" href="https://t39s.github.io/sidesteps/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — sidesteps" href="https://github.com/t39s/sidesteps">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details><button class="pin" type="button" aria-pressed="false" aria-label="Закрепить — sidesteps" hidden>Закрепить</button><p class="context-note" hidden>Основной проект · найден связанный ресурс</p><details class="family"><summary>Связанные ресурсы (5)</summary><ul class="related-catalog"><li data-id="sidesteps-copy" data-domain="sport" data-type="experiment" data-rank="3" data-index="SideSteps · История копии Веб-отчёт об итерациях воссоздания приложения sidesteps. приставные шаги side steps история ">
+            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — sidesteps" href="https://github.com/t39s/sidesteps">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details><button class="pin" type="button" aria-pressed="false" aria-label="Закрепить — sidesteps" hidden>Закрепить</button><details class="family"><summary>Связанные ресурсы (5)</summary><ul class="related-catalog"><li data-id="sidesteps-copy" data-domain="sport" data-type="experiment" data-rank="3" data-index="SideSteps · История копии Веб-отчёт об итерациях воссоздания приложения sidesteps. приставные шаги side steps история ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
@@ -284,7 +282,7 @@
                 <p class="summary">Классическая игра на поле 3×3.</p>
               </div>
               <div class="actions"><a aria-label="Открыть — Крестики-нолики" class="primary" href="https://t39s.github.io/dev-sandbox/ttt/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Крестики-нолики" href="https://github.com/t39s/dev-sandbox/tree/main/ttt">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details><button class="pin" type="button" aria-pressed="false" aria-label="Закрепить — Крестики-нолики" hidden>Закрепить</button><p class="context-note" hidden>Основной проект · найден связанный ресурс</p><details class="family"><summary>Связанные ресурсы (2)</summary><ul class="related-catalog"><li data-id="ttt4" data-domain="games" data-type="app" data-rank="3" data-index="Крестики-нолики 4×4 Вариант крестиков-ноликов на увеличенном поле. tic tac toe крестики нолики 4x4 ">
+            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Крестики-нолики" href="https://github.com/t39s/dev-sandbox/tree/main/ttt">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details><button class="pin" type="button" aria-pressed="false" aria-label="Закрепить — Крестики-нолики" hidden>Закрепить</button><details class="family"><summary>Связанные ресурсы (2)</summary><ul class="related-catalog"><li data-id="ttt4" data-domain="games" data-type="app" data-rank="3" data-index="Крестики-нолики 4×4 Вариант крестиков-ноликов на увеличенном поле. tic tac toe крестики нолики 4x4 ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Игры</strong><span>Приложение</span><span>dev-sandbox</span></p>
@@ -451,7 +449,7 @@
 <noscript><p>Поиск и закрепление требуют JavaScript. Все ссылки доступны в каталоге.</p></noscript>
 </section></main>
     <footer>
-      <span><span class="release-version">0.2.1</span> · Каталог сверен <time datetime="2026-12-17">17 декабря 2026</time></span>
+      <span><span class="release-version">0.2.0</span> · Каталог сверен <time datetime="2026-12-17">17 декабря 2026</time></span>
       <a href="#top">Наверх ↑</a>
     </footer>
   </div>
@@ -481,9 +479,6 @@ function update(){
    let childMatches=0;
    for(const child of children){const yes=allowed&&match(child);child.hidden=!yes;if(yes)childMatches++;}
    root.hidden=!own&&!childMatches;
-   root.classList.toggle("context-only",!own&&childMatches>0);
-   const context=root.querySelector(":scope > article > .context-note");
-   if(context) context.hidden=own||childMatches===0;
    visible+=Number(own)+childMatches;
    const family=root.querySelector('.family');
    if(family){
