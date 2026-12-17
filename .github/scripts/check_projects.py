@@ -140,6 +140,110 @@ def check_favorite_layout(page):
     page.reload()
 
 
+def favorites(page, n):
+    check_equal(page.locator("#favorite-count").inner_text(), f"({n})", "favorite count")
+
+
+def check_search_and_counter_layout(page):
+    # Compare against the actual 0.2.3 control markup/layout reconstructed
+    # in the same viewport. Test the maximum possible counter (23).
+    for width in (320, 360, 390, 430, 768, 1280):
+        page.set_viewport_size({"width":width,"height":900})
+        result = page.evaluate("""() => {
+            const panel=document.querySelector('#controls');
+            const bottom=panel.querySelector('.control-bottom');
+            const label=bottom.querySelector('.pinned-filter');
+            const checkbox=label.querySelector('input');
+            const reset=bottom.querySelector('#reset');
+            const search=panel.querySelector('#search');
+            const clear=panel.querySelector('#clear-search');
+            const counter=panel.querySelector('#favorite-count');
+            const box=e=>e.getBoundingClientRect();
+            const height=()=>box(panel).height;
+            const oldText=counter.textContent;
+            counter.textContent='(23)';
+            search.value='a long search query';
+            search.dispatchEvent(new Event('input'));
+            counter.textContent='(23)';
+            const current=height(), r=box(clear), input=box(search);
+            const fits=r.width>=44 && r.height>=44 && r.left>=input.left &&
+                r.right<=input.right && r.top>=input.top && r.bottom<=input.bottom &&
+                parseFloat(getComputedStyle(search).paddingRight)>=r.width &&
+                box(label).right<=box(reset).left && box(reset).right<=box(panel).right &&
+                box(label).bottom<=box(bottom).bottom && label.scrollWidth<=label.clientWidth+1;
+            const plain=()=>[label,...label.querySelectorAll('span')].every(e=>getComputedStyle(e).textDecorationLine==='none');
+            const normal=plain();
+            checkbox.checked=true;
+            const checked=plain();
+            checkbox.checked=false;
+            const saved=counter.parentElement.innerHTML;
+            counter.parentElement.textContent='Только избранное';
+            clear.hidden=true;
+            bottom.style.flexWrap='wrap';
+            label.style.minWidth='auto';
+            checkbox.style.flex='0 1 auto';
+            reset.style.flex='0 1 auto';
+            search.style.paddingRight='13px';
+            const previous=height();
+            return {current,previous,fits,normal,checked};
+        }""")
+        assert result["fits"], f"Control overflow or undersized clear target at {width}: {result}"
+        assert result["normal"] and result["checked"], f"Checkbox text decoration at {width}"
+        assert result["current"] <= result["previous"], f"Panel height increased at {width}: {result}"
+        print(f"CONTROLS width={width}: height {result['previous']} -> {result['current']} CSS px; no strike-through; clear target >=44")
+        page.reload()
+    page.set_viewport_size({"width":390,"height":844})
+
+
+def check_clear_and_favorites(page):
+    search=page.locator("#search")
+    clear=page.get_by_role("button", name="Очистить поиск")
+    only=page.locator("#only-pinned")
+    favorites(page,0)
+    assert page.locator("#clear-search").is_hidden()
+    resource(page,"ttscore").locator(".pin").click()
+    favorites(page,1)
+    resource(page,"game15").locator(".pin").click()
+    favorites(page,2)
+    page.locator("#domain").select_option("sport")
+    page.locator("#type").select_option("app")
+    only.check()
+    search.fill("несуществующий запрос")
+    count(page,0)
+    favorites(page,2)
+    assert clear.is_visible()
+    clear.click()
+    assert search.input_value()==""
+    assert search.evaluate("(el)=>el===document.activeElement")
+    assert page.locator("#clear-search").is_hidden()
+    assert page.locator("#domain").input_value()=="sport"
+    assert page.locator("#type").input_value()=="app"
+    assert only.is_checked()
+    count(page,1)
+    favorites(page,2)
+    search.fill(" ")
+    assert clear.is_visible()
+    clear.focus()
+    page.keyboard.press("Enter")
+    assert search.input_value()==""
+    assert page.locator("#clear-search").is_hidden()
+    search.fill("теннис")
+    search.press("Escape")
+    assert search.input_value()==""
+    assert page.locator("#clear-search").is_hidden()
+    search.fill("теннис")
+    reset(page)
+    assert page.locator("#clear-search").is_hidden()
+    favorites(page,2)
+    page.reload()
+    favorites(page,2)
+    resource(page,"ttscore").locator(".pin").click()
+    favorites(page,1)
+    resource(page,"game15").locator(".pin").click()
+    favorites(page,0)
+    count(page,30)
+
+
 def main(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=CHROME, headless=True)
@@ -171,6 +275,8 @@ def main(url):
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"horizontal overflow: {width}"
             check_repository_accents(page)
             check_favorite_layout(page)
+            check_search_and_counter_layout(page)
+            check_clear_and_favorites(page)
             count(page, 30)
             assert page.locator("#catalog > li > article > .pin > svg").count() == 23
             assert page.locator(".pinned-filter > svg[aria-hidden=true]").count() == 1
@@ -245,6 +351,7 @@ def main(url):
             assert page.locator("#storage-note").is_visible()
             resource(page,"ttscore").locator(".pin").click()
             assert resource(page,"ttscore").locator(".pin").get_attribute("aria-pressed")=="true"
+            favorites(page,1)
             page.locator("#search").fill("пятнашки")
             count(page,1)
             ctx.close()
@@ -264,4 +371,4 @@ def main(url):
 if __name__ == "__main__":
     with serve() as url:
         main(url)
-    print("PASS: project inventory, browser search/filter/context/reset, mobile widths, keyboard disclosure, local pins, favorite stars, compactness, storage failure, no-JS links")
+    print("PASS: project inventory, browser search/filter/context/reset, mobile widths, keyboard disclosure, local pins, favorite stars, compactness, clear search, live favorites count, panel height, storage failure, no-JS links")
