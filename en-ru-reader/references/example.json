@@ -1,0 +1,9 @@
+{
+  "title": "Пример интерактивного перевода",
+  "source_url": "https://example.org/article",
+  "source_label": "Условный пример",
+  "blocks": [
+    {"kind":"article-title","source_en":"Example","fragments":[{"start":0,"end":7,"ru":"Пример"}]},
+    {"kind":"reading","source_en":"A model works. It is tested.","fragments":[{"start":0,"end":14,"ru":"Модель работает."},{"start":14,"end":28,"ru":"Она проходит проверку."}]}
+  ]
+}
