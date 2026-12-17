@@ -49,6 +49,11 @@
     .search::after { content: ''; position: absolute; width: 7px; height: 1.7px; transform: rotate(45deg); background: var(--green); left: 25px; top: 28px; pointer-events: none; }
     .search input { min-width: 0; width: 100%; min-height: 48px; padding: 9px 13px 9px 39px; appearance: none; border: 1px solid #cecdc2; border-radius: 9px; background: var(--tile); }
     .search input::placeholder { color: var(--muted); opacity: 1; }
+    .search input { padding-right:48px; }
+    .search input::-webkit-search-cancel-button { display:none; }
+    #clear-search { position:absolute; right:2px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:8px; padding:0; background:transparent; color:var(--muted); cursor:pointer; }
+    #clear-search svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+    @media (hover:hover) { #clear-search:hover { background:#e8eee1; } }
     .filters { display: flex; flex-wrap: wrap; gap: 7px; }
     .filters button { min-height: 44px; padding: 7px 12px; background: var(--tile); border: 1px solid #c9c8ba; border-radius: 8px; box-shadow: 0 1px 1px #26292224; font-size: .84rem; font-weight: 665; cursor: pointer; }
     .filters button[aria-pressed=true] { background: var(--ink); color: var(--tile); border-color: var(--ink); }
@@ -124,6 +129,7 @@
     .favorite-star { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; flex:none; }
     .pin[aria-pressed=true] .favorite-star, .pinned-filter .favorite-star { fill:#d59a20; stroke:#805500; }
     .pinned-filter .favorite-star { width:20px; height:20px; }
+    @media(min-width:320px) and (max-width:430px) { .control-bottom { flex-wrap:nowrap; } .pinned-filter { min-width:0; } .pinned-filter input, #reset { flex:none; } }
     @media (hover:hover) { .pin:hover { background:#e8eee1; } }
     .results { padding:12px 0 8px; flex-wrap:wrap; }
     #storage-note { font-size:.8rem; color:var(--muted); }
@@ -143,10 +149,10 @@
 <section class="hero" aria-labelledby="title"><div><h1 id="title">Реестр проектов</h1><p class="lead">Приложения, материалы и эксперименты GitHub.</p></div></section>
 <section aria-labelledby="catalog-title">
 <div class="controls" id="controls" hidden>
-<label class="search"><input id="search" type="search" placeholder="Поиск проектов" aria-label="Поиск по названию, описанию и ключевым словам" autocomplete="off"></label>
+<div class="search"><input id="search" type="search" placeholder="Поиск проектов" aria-label="Поиск по названию, описанию и ключевым словам" autocomplete="off"><button id="clear-search" type="button" aria-label="Очистить поиск" title="Очистить поиск" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6 18 18 M18 6 6 18"/></svg></button></div>
 <div class="filter-grid"><label>Область<select id="domain"><option value="all">Все области</option><option value="sport">Спорт</option><option value="games">Игры</option><option value="learning">Обучение</option><option value="tools">Инструменты</option></select></label>
 <label>Тип ресурса<select id="type"><option value="all">Все типы</option><option value="app">Приложения</option><option value="material">Материалы</option><option value="experiment">Эксперименты</option></select></label></div>
-<div class="control-bottom"><label class="pinned-filter"><input type="checkbox" id="only-pinned"><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg><span>Только избранное</span></label><button id="reset" type="button">Сбросить</button></div>
+<div class="control-bottom"><label class="pinned-filter"><input type="checkbox" id="only-pinned"><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg><span>Только избранное <span id="favorite-count">(0)</span></span></label><button id="reset" type="button">Сбросить</button></div>
 <p id="storage-note" role="status" hidden>Избранное сохраняется только до закрытия страницы: браузер не разрешил сохранение.</p></div>
 <div class="results"><h2 id="catalog-title">Проекты и ресурсы</h2><p id="result-count" role="status" hidden></p></div>
 <ul id="catalog" class="catalog"><li data-id="sidesteps" data-domain="sport" data-type="app" data-rank="1" data-index="sidesteps Замеры времени приставных шагов, история тренировок и личный прогресс. приставные шаги тренировка footwork side steps ">
@@ -481,7 +487,7 @@
 <noscript><p>Поиск и закрепление требуют JavaScript. Все ссылки доступны в каталоге.</p></noscript>
 </section></main>
     <footer>
-      <span><span class="release-version">0.2.3</span> · Каталог сверен <time datetime="2026-12-17">17 декабря 2026</time></span>
+      <span><span class="release-version">0.2.4</span> · Каталог сверен <time datetime="2026-12-17">17 декабря 2026</time></span>
       <a href="#top">Наверх ↑</a>
     </footer>
   </div>
@@ -492,6 +498,7 @@ function tokens(s){return normalize(s).split(/\s+/).filter(Boolean);}
 function stem(w){if(!/^[а-я]+$/.test(w)||w.length<4)return w;return w.replace(/(иями|ями|ами|ого|ему|ому|ыми|ими|иях|ах|ях|ов|ев|ей|ий|ый|ой|ая|яя|ое|ее|ые|ие|ую|юю|ом|ем|ам|ям|а|я|у|ю|ы|и|е|о)$/u,(m,_,offset)=>offset>=3?"":m);}
 function matchesQuery(query,index){const words=tokens(index);return tokens(query).every(q=>words.some(w=>w===q||(q.length>=4&&w.startsWith(q))||(q.length>=4&&stem(q)===stem(w))));}
 const catalog=document.querySelector('#catalog'), search=document.querySelector('#search'), domain=document.querySelector('#domain'), type=document.querySelector('#type'), only=document.querySelector('#only-pinned'), count=document.querySelector('#result-count'), empty=document.querySelector('#empty'), note=document.querySelector('#storage-note');
+const clearSearch=document.querySelector('#clear-search'), favoriteCount=document.querySelector('#favorite-count');
 const roots=Array.from(catalog.children), cards=Array.from(catalog.querySelectorAll('li[data-id]'));
 const storageKey='t39s.projects.pins.v1';
 let pins=new Set();
@@ -501,6 +508,8 @@ function sort(){const ordered=roots.slice().sort((a,b)=>Number(pins.has(b.datase
 let filtering=false;
 const opened=new Map();
 function update(){
+ clearSearch.hidden=search.value.length===0;
+ favoriteCount.textContent='('+pins.size+')';
  const active=!!search.value.trim()||domain.value!=='all'||type.value!=='all';
  const match=el=>(domain.value==='all'||el.dataset.domain===domain.value)&&(type.value==='all'||el.dataset.type===type.value)&&matchesQuery(search.value,el.dataset.index);
  let visible=0;
@@ -534,6 +543,7 @@ for(const root of roots){
  btn.addEventListener('click',()=>{if(pins.has(root.dataset.id))pins.delete(root.dataset.id);else pins.add(root.dataset.id);save();refresh();sort();update();if(root.hidden)only.focus();});
  refresh();btn.hidden=false;
 }
+clearSearch.addEventListener('click',()=>{search.value='';update();search.focus();});
 search.addEventListener('input',update);domain.addEventListener('change',update);type.addEventListener('change',update);only.addEventListener('change',update);
 document.querySelector('#reset').addEventListener('click',()=>{search.value='';domain.value='all';type.value='all';only.checked=false;update();search.focus();});
 search.addEventListener('keydown',e=>{if(e.key==='Escape'&&search.value){search.value='';update();}});
