@@ -6,66 +6,151 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#09151c;color:#f3f8fa;font:17px/1.45 system-ui,sans-serif}
-main{width:min(100%,560px);margin:auto;padding:clamp(20px,7vh,72px) 18px}
+main{width:min(100%,560px);margin:auto;padding:14px 16px}
 header,section{display:flex;justify-content:space-between;align-items:center}
 header{color:#7df2c6;font-weight:650}
 small,p{color:#abc2cf;font-size:15px;font-weight:400}
-h1{font-size:clamp(29px,8vw,40px);margin:26px 0 16px;letter-spacing:-.04em}
+h1{font-size:clamp(29px,8vw,40px);margin:8px 0 12px;letter-spacing:-.04em}
 video{display:block;width:100%;aspect-ratio:16/9;border-radius:20px;background:#12232c}
-section{margin:16px 0;font-variant-numeric:tabular-nums}
+section{margin:10px 0;font-variant-numeric:tabular-nums}
 button{border:none;width:100%;padding:16px;border-radius:16px;background:#74efc1;color:#09241e;font:650 19px system-ui;cursor:pointer}
 button:active{background:#45c799}
 p{margin-top:20px}
+nav{display:flex;gap:4px;padding:4px;border-radius:14px;background:#152831;margin-bottom:12px}
+a{flex:1;text-align:center;padding:11px 0;text-decoration:none;color:#b8cbd3;border-radius:11px;font-size:15px}
+a[aria-current]{background:#32525d;color:white;font-weight:650}
+button:disabled{opacity:.55}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:14px;margin:12px 0;line-height:1.35}
+dt{color:#abc2cf}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#status{max-width:65%;font-size:15px}
+#status.bad{color:#ffac80}
+p{font-size:14px;margin:10px 0}
 </style>
 <main>
-<header>ttVideo · Replay <small>Демо</small></header>
+<header>ttVideo · Replay <small>Опыт 02</small></header>
 <h1>Цикл от 5 до 15 с</h1>
+<nav aria-label="Источник MP4"><a href="?v=2&mode=blob">A · Blob URL</a><a href="?v=2&mode=direct">Б · Напрямую</a></nav>
 <video playsinline muted preload="auto" aria-label="Таймер в секундах"></video>
 <section><span id="status">Загрузка…</span><span>Повторов <b id="count">0</b></span></section>
-<button type="button">Запустить</button>
-<p>Один MP4 длительностью 20 секунд. Время записано в кадре. Внутри цикла цифры зелёные, за его пределами — оранжевые.</p>
+<button type="button" disabled>Запустить</button>
+<dl>
+<dt>Время плеера</dt><dd id="time">—</dd>
+<dt>Доступен переход</dt><dd id="range">—</dd>
+<dt>Состояние</dt><dd id="state">—</dd>
+<dt>Переход к 5 с</dt><dd id="result">—</dd>
+<dt>События</dt><dd id="events">—</dd>
+</dl>
+<p id="source"></p>
+<p>Сравните время в кадре с показанием плеера. Оранжевые цифры в видео означают выход за границы цикла.</p>
 </main>
 <script>
+const $ = id => document.getElementById(id)
 const video = document.querySelector('video')
 const button = document.querySelector('button')
-const info = document.querySelector('#status')
-const count = document.querySelector('#count')
+const direct = new URLSearchParams(location.search).get('mode') === 'direct'
+document.querySelectorAll('nav a')[direct ? 1 : 0].setAttribute('aria-current','page')
 const start = 5, end = 15
-let repeats = 0, active = false, frame
-function monitor() {
-  if (!active) return
-  if (!video.seeking && video.currentTime >= end) {
-    video.currentTime = start
-    count.textContent = ++repeats
-    if (video.paused) video.play().catch(failed)
-  }
-  frame = requestAnimationFrame(monitor)
+let active = false, pending = null, repeats = 0, frame, timeout, generation = 0
+const recent = []
+function status(text, bad=false) {
+  $('status').textContent = text
+  $('status').classList.toggle('bad',bad)
 }
-function stop(message) {
+function render() {
+  const ranges = video.seekable
+  $('time').textContent = video.currentTime.toFixed(2)+' / '+(Number.isFinite(video.duration) ? video.duration.toFixed(2) : '—')+' с'
+  $('range').textContent = ranges.length ? Array.from({length:ranges.length},(_,i)=>ranges.start(i).toFixed(1)+'–'+ranges.end(i).toFixed(1)).join(', ')+' с' : 'нет'
+  $('state').textContent = 'ready '+video.readyState+' · seeking '+(video.seeking?'да':'нет')+' · '+(video.ended?'конец':video.paused?'пауза':'ход')
+}
+function stop(message, error=false) {
   active = false
+  generation++
+  clearTimeout(timeout)
   cancelAnimationFrame(frame)
+  pending = null
   video.pause()
-  button.textContent = 'Продолжить'
-  info.textContent = message
+  button.textContent = error ? 'Начать заново' : 'Продолжить'
+  status(message,error)
+  render()
 }
-function failed() { stop('Ошибка воспроизведения') }
-video.onerror = failed
+function seek(loop) {
+  pending = {loop,at:performance.now()}
+  $('result').textContent = 'ожидание seeked'
+  status('Переход к 5 с…')
+  timeout = setTimeout(()=>stop('Нет подтверждения за 3 с',true),3000)
+  try { video.currentTime = start }
+  catch(e) { stop(e.name,true) }
+}
+video.onseeked = () => {
+  if (!pending || video.seeking) return
+  clearTimeout(timeout)
+  const {loop,at} = pending
+  pending = null
+  const t = video.currentTime
+  $('result').textContent = t.toFixed(2)+' с · '+Math.round(performance.now()-at)+' мс'
+  if (Math.abs(t-start) > 0.25) return stop('Неточный переход',true)
+  if (loop) $('count').textContent = ++repeats
+  status(video.paused ? 'Запуск…' : 'В цикле')
+}
+function check() {
+  if (!active || pending || video.seeking) return
+  if (video.ended) return stop('Достигнут конец файла',true)
+  if (video.currentTime >= end) seek(true)
+  else if (video.currentTime < start-0.05) stop('Время ниже 5 с',true)
+}
+function tick() {
+  check()
+  if (active) frame = requestAnimationFrame(tick)
+}
+video.ontimeupdate = check
+video.onended = () => { if (active) stop('Достигнут конец файла',true) }
+video.onplaying = () => { if (active && !pending) status('В цикле') }
+video.onwaiting = () => { if (active && !pending) status('Буферизация…') }
+video.onpause = () => { if (active && video.paused && !video.ended) stop('Пауза') }
+video.onerror = () => { button.disabled=true; stop('Ошибка MP4 · '+video.error?.code,true) }
 video.onloadedmetadata = () => {
-  video.currentTime = start
-  if (!active) info.textContent = 'Готово'
+  button.disabled=false
+  if (!active) status('Готово')
+}
+for (const name of ['loadedmetadata','playing','waiting','seeking','seeked','pause','ended','error']) {
+  video.addEventListener(name,()=>{
+    recent.push(name)
+    $('events').textContent = recent.slice(-3).join(' → ')
+    render()
+  })
 }
 button.onclick = () => {
   if (active) return stop('Пауза')
-  if (video.readyState && (video.currentTime < start || video.currentTime >= end)) video.currentTime = start
+  const resume = button.textContent === 'Продолжить' && video.currentTime >= start && video.currentTime < end && !video.seeking
   active = true
-  info.textContent = 'В цикле'
+  const run = ++generation
   button.textContent = 'Пауза'
-  video.play().catch(failed)
-  monitor()
+  status('Запуск…')
+  if (!resume) seek(false)
+  if (!active) return
+  video.play().catch(e=>{ if (generation === run) stop(e.name,true) })
+  tick()
 }
-document.addEventListener('visibilitychange', () => {
+document.addEventListener('visibilitychange',()=>{
   if (document.hidden && active) stop('Пауза')
 })
-video.src = 'clock.mp4'
+setInterval(render,100)
+async function loadSource() {
+  const file = 'clock.mp4'
+  if (direct) {
+    $('source').textContent = 'Б · Браузер читает MP4 напрямую с GitHub Pages.'
+    video.src = file
+  } else {
+    $('source').textContent = 'A · Загружаем весь MP4 в память…'
+    const response = await fetch(file)
+    if (!response.ok) throw Error('HTTP '+response.status)
+    const bytes = await response.arrayBuffer()
+    const blob = new Blob([bytes],{type:'video/mp4'})
+    video.src = URL.createObjectURL(blob)
+    $('source').textContent = 'A · Весь MP4 в памяти · '+blob.size.toLocaleString('ru-RU')+' байт'
+  }
+  video.load()
+}
+loadSource().catch(e=>status('Ошибка загрузки · '+e.message,true))
 </script>
 </html>
