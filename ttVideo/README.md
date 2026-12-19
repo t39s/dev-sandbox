@@ -9,3 +9,7 @@ Status: candidate, not owner-accepted baseline. Known limitations: AI visual bou
 ## Project development and short sessions
 
 Start development sessions with [HANDOFF.md](HANDOFF.md). The production invocation above remains unchanged. See [PRODUCT_CONCEPT.md](PRODUCT_CONCEPT.md), [PRODUCT_ROADMAP.md](PRODUCT_ROADMAP.md) and [SESSION_PROTOCOL.md](SESSION_PROTOCOL.md). The candidate tool version above is separate from product-direction status.
+
+## Highlights pipeline — integration candidate
+
+The existing production SKILL.md and ttvideo.py are unchanged. The new [HIGHLIGHTS_SKILL.md](HIGHLIGHTS_SKILL.md) describes the repeatable Highlights pipeline from unscored clips and ttScore through a director decision to a newly scored MP4. See [contract](references/HIGHLIGHTS_CONTRACT.md), scripts/highlights.py and tests/test_highlights.py. NumPy is additionally required for this candidate and its tests. Independent execution and owner acceptance remain open. No product version assigned.
