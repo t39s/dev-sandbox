@@ -282,8 +282,8 @@ def main(url):
             assert page.locator(".pinned-filter > svg[aria-hidden=true]").count() == 1
             assert page.get_by_role("checkbox", name="Только избранное").count() == 1
             for q, n, ids in (
-                ("настольный теннис",4,("ttscore","rally10","china-training","china-technique")),
-                ("настольного тенниса",4,("ttscore",)),
+                ("настольный теннис",5,("ttscore","rally10","ttvideo","china-training","china-technique")),
+                ("настольного тенниса",5,("ttscore","ttvideo")),
                 ("пятнашки",1,("game15",)),
                 ("2x2",1,("2x2",)),
                 ("приставными шагами",3,("sidesteps","sidesteps-template")),
