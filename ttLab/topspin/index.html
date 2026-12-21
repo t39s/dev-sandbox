@@ -1,0 +1,148 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ttLab · Топспин справа</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1721;color:#e9f1f5;font:15px system-ui,-apple-system,sans-serif}main{max-width:1000px;margin:auto;padding:14px 12px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}h1{font-size:20px;letter-spacing:-.4px;margin:0}header small{color:#9cb7cb;font-size:12px} .warning{font-size:12px;color:#edc583;margin:0 0 10px}.panel{background:#152535;border:1px solid #2a4052;border-radius:13px;overflow:hidden}.canvasWrap{position:relative}canvas#scene{width:100%;height:clamp(310px,55vh,550px);display:block;touch-action:none;cursor:grab}.sceneInfo{position:absolute;left:12px;top:10px;pointer-events:none;color:#b9cedd;font-size:12px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-top:1px solid #2a4052}button,select{background:#22394c;border:1px solid #3c5264;color:#edf4fa;border-radius:8px;min-height:44px;font:inherit;padding:5px 10px}button:hover,select:hover{background:#33536b}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f1bd6d}button.active{background:#dfad64;color:#1c2330;border-color:#dfad64;font-weight:650}#phases{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px}#phases button{text-align:left;font-size:12px;line-height:1.2;min-height:42px;padding:6px}#scrub{width:100%;accent-color:#e1ad62;height:30px;margin:0}.timeline{padding:10px 12px 2px}.metrics{display:flex;justify-content:space-between;gap:7px;color:#b7c8d6;font-variant-numeric:tabular-nums;font-size:13px}.metrics b{color:#f4c57f}.phaseInfo{padding:5px 12px 10px}h2{font-size:17px;margin:5px 0}.phaseInfo p{font-size:13px;color:#bacbd6;line-height:1.4;margin:0;min-height:36px}.check{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;padding:8px 10px;border-top:1px solid #2a4052;font-size:13px}.check label{display:flex;align-items:center;gap:5px;min-height:30px}input[type=checkbox]{accent-color:#e2af61;width:17px;height:17px}.graph{margin-top:10px;padding:10px 8px}#chart{width:100%;height:125px;display:block;touch-action:none}.graph h2{margin:0 6px;font-size:14px}.graph p{font-size:12px;color:#a6bbc9;margin:6px}footer{color:#98b0c1;font-size:12px;line-height:1.4;margin:12px 0 0}.zoom{width:70px;accent-color:#e2af61}#play{background:#e2af61;color:#142333;font-weight:bold;min-width:52px}.spacer{flex:1}
+@media(min-width:730px){.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:10px;align-items:start}.graph{margin-top:0}}@media(max-width:400px){main{padding:10px 8px}h1{font-size:17px}.toolbar{gap:5px;padding:7px}.toolbar button,.toolbar select{padding:5px 8px}canvas#scene{height:320px}}
+</style></head><body><main>
+<header><h1>ttLab · Топспин справа</h1><small>Кинематика 0.1.0</small></header>
+<p class="warning">Гипотетическая модель · не измерения и не нормативная техника</p>
+<div class="layout"><section class="panel"><div class="canvasWrap"><canvas id="scene" aria-label="Пространственная модель игрока"></canvas><div class="sceneInfo">Перетаскивание — вращение камеры</div></div>
+<div class="toolbar"><button id="back" aria-label="На кадр назад">◀Ⅰ</button><button id="play" aria-label="Воспроизвести">▶</button><button id="next" aria-label="На кадр вперёд">Ⅰ▶</button><button id="reset" aria-label="В начало">↺</button><select id="rate" aria-label="Скорость"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select><select id="view" aria-label="Ракурс"><option value="iso">3D</option><option value="front">Спереди</option><option value="side">Сбоку</option><option value="top">Сверху</option></select><label>Масштаб <input id="zoom" class="zoom" aria-label="Масштаб" type="range" min=".65" max="1.5" step=".05" value="1"></label></div>
+<div class="check"><label><input id="body" type="checkbox" checked>Тело</label><label><input id="skeleton" type="checkbox" checked>Скелет</label><label><input id="trail" type="checkbox" checked>Траектория</label><label><input id="tableOn" type="checkbox" checked>Стол</label><label><input id="ballOn" type="checkbox" checked>Мяч*</label><label><input id="loop" type="checkbox" checked>Повтор</label></div></section>
+<div><section class="panel"><div class="timeline"><div class="metrics"><b id="time">0.000 с</b><span id="supportText"></span><b id="speedVal"></b></div><input id="scrub" aria-label="Время" type="range" min="0" max="2.8" step=".001" value="0"></div><div class="phaseInfo"><h2 id="phaseName"></h2><p id="phaseDesc"></p></div><div id="phases"></div></section>
+<section class="panel graph"><h2>Скорость центра ракетки · м/с</h2><canvas id="chart" aria-label="График скорости ракетки"></canvas><p>Нажмите на график для перехода к моменту времени. Кадр — 1/120 с.</p></section></div></div>
+<footer>* Мяч — условный маркер контакта и иллюстративная траектория, не физическая симуляция. Окно контакта 20 мс — только для навигации. Все параметры синтетические. Оси: X вправо, Y вверх, Z к столу.</footer></main>
+<script>/* ttLab • synthetic spatial kinematics, metres, seconds, degrees.
+   No DOM, rendering or external dependencies. */
+(function(root,factory){const m=factory();if(typeof module!=='undefined')module.exports=m;else root.Kinematics=m;})(globalThis,function(){
+'use strict';
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>Math.hypot(...a), unit=a=>mul(a,1/(norm(a)||1)), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const I=[[1,0,0],[0,1,0],[0,0,1]], apply=(m,v)=>m.map(r=>dot(r,v)), mm=(a,b)=>a.map(r=>b[0].map((_,j)=>r.reduce((n,x,k)=>n+x*b[k][j],0)));
+const rad=d=>d*Math.PI/180;
+function rot(x,y,z){x=rad(x);y=rad(y);z=rad(z);let a=Math.cos(x),b=Math.sin(x),c=Math.cos(y),d=Math.sin(y),e=Math.cos(z),f=Math.sin(z);return mm([[c,0,d],[0,1,0],[-d,0,c]],mm([[1,0,0],[0,a,-b],[0,b,a]],[[e,-f,0],[f,e,0],[0,0,1]]));}
+const phases=[
+[0,.32,'Исходная готовность','Обе стопы на опоре; подготовка к входящему мячу.'],
+[.32,.78,'Подготовительное перемещение','Правая стопа делает шаг вправо; левая сохраняет контакт.'],
+[.78,1.20,'Замах','Таз и грудная клетка поворачиваются вправо; ракетка отводится назад.'],
+[1.20,1.36,'Переход к ударному движению','Разворот таза начинается до смены направления ракетки.'],
+[1.36,1.70,'Разгон','Повороты и сгибание руки формируют движение ракетки.'],
+[1.70,1.72,'Контакт','Окно визуализации; точка контакта в 1,71 с. Не длительность реального соударения.'],
+[1.72,1.82,'Сопровождение','Ракетка продолжает движение после условного контакта.'],
+[1.82,1.94,'Торможение','Скорость ракетки снижается; звенья меняют движение не синхронно.'],
+[1.94,2.80,'Восстановление','Правая стопа возвращается; готовность к следующему удару.']];
+const duration=2.8, impact=1.71;
+const keys=[0,.32,.50,.78,1.06,1.20,1.30,1.36,1.54,1.71,1.82,1.94,2.10,2.24,2.48,2.8];
+// Shape-preserving Hermite, continuous velocity, guards against channel overshoot.
+function curve(v,t){t=clamp(t,0,duration);let i=keys.findIndex(x=>x>t)-1;if(i<0){if(t===duration)return v.at(-1);i=0;}const n=v.length,h=k=>keys[k+1]-keys[k],d=k=>(v[k+1]-v[k])/h(k);function m(k){if(k===0||k===n-1)return 0;let a=d(k-1),b=d(k);if(a*b<=0)return 0;let w1=2*h(k)+h(k-1),w2=h(k)+2*h(k-1);return (w1+w2)/(w1/a+w2/b);}
+let u=(t-keys[i])/h(i),u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*v[i]+(u3-2*u2+u)*h(i)*m(i)+(-2*u3+3*u2)*v[i+1]+(u3-u2)*h(i)*m(i+1);}
+const tracks={
+ x:[0,0,.045,.112,.14,.14,.13,.115,.06,-.035,-.055,-.065,-.055,-.035,-.01,0],
+ y:[.80,.80,.78,.77,.74,.74,.74,.75,.77,.77,.77,.77,.78,.79,.78,.80],
+ z:[-.55,-.55,-.55,-.55,-.56,-.56,-.56,-.55,-.53,-.51,-.51,-.51,-.52,-.53,-.54,-.55],
+ yaw:[0,0,5,14,24,29,25,18,1,-20,-28,-30,-24,-14,-4,0],
+ lumbarX:[15,15,16,19,21,21,20,19,16,12,8,7,10,13,16,15],
+ lumbarY:[0,0,3,7,13,16,16,12,2,-12,-16,-16,-12,-8,-2,0],
+ thoraxY:[0,0,3,6,12,14,14,14,9,-7,-13,-17,-15,-9,-3,0],
+ rightAb:[30,30,31,43,56,60,61,62,55,43,35,28,30,33,32,30],
+ rightFlex:[-20,-20,-12,6,30,37,38,35,12,-40,-65,-78,-57,-35,-22,-20],
+ rightTwist:[-10,-10,-15,-25,-30,-34,-35,-34,-24,8,25,32,20,5,-5,-10],
+ rightElbow:[76,76,71,55,34,29,28,29,43,72,93,105,96,86,80,76],
+ rightWrist:[0,0,2,8,13,15,15,14,8,-8,-14,-16,-12,-6,0,0]
+};
+const parameters={upperArm:.31,forearm:.265,hand:.115,thigh:.43,shin:.42,hipHalf:.105,footLength:.25,ankleHeight:.085};
+function state(t){let r={};for(const k in tracks)r[k]=curve(tracks[k],t);return r;}
+function step(t,a,b,c,d){function sm(x){x=clamp(x,0,1);return x*x*(3-2*x)}return t<a?0:t<b?sm((t-a)/(b-a)):t<c?1:t<d?1-sm((t-c)/(d-c)):0;}
+function lift(t,a,b){if(t<=a||t>=b)return 0;let u=(t-a)/(b-a);return .065*Math.sin(Math.PI*u)**2;}
+const phaseIndex=t=>Math.max(0,phases.findIndex((p,i)=>t>=p[0]&&(t<p[1]||i===8)));
+function pose(t){
+ t=clamp(t,0,duration);let q=state(t);const seg=[],joint={},frames={};const segment=(id,a,b,r1,r2,color,mat=I)=>{seg.push({id,a,b,r1,r2,color,mat});frames[id]=mat;return b;};
+ const root=[q.x,q.y,q.z], P=rot(0,q.yaw,0),L=mm(P,rot(q.lumbarX,q.lumbarY,0)),T=mm(L,rot(0,q.thoraxY,0)); 
+ const lower=add(root,apply(P,[0,.09,0])), ribs=add(lower,apply(L,[0,.19,0])), neck=add(ribs,apply(T,[0,.22,0])), headTop=add(neck,apply(T,[0,.235,0]));
+ segment('pelvis',root,lower,.145,.135,'shorts',P);segment('lumbar',lower,ribs,.12,.145,'shirt',L);segment('thorax',ribs,neck,.17,.13,'shirt',T);segment('head',neck,headTop,.085,.092,'skin',T);
+ joint.pelvis=root;joint.lumbar=lower;joint.thorax=ribs;joint.neck=neck;
+ const support={};
+ for(const [side,s] of [['R',1],['L',-1]]){
+  let hip=add(root,apply(P,[s*parameters.hipHalf,0,0]));
+  let stepV=side==='R'?step(t,.32,.78,2.24,2.8):0;
+  let footLift=side==='R'?lift(t,.32,.78)+lift(t,2.24,2.8):0;
+  let ankle=[s*.215+stepV*.23,parameters.ankleHeight+footLift,-.55+(side==='R'?-.10-.06*stepV:.12)];
+  const v=sub(ankle,hip), d=norm(v), A=parameters.thigh,B=parameters.shin;
+  // Analytic two-link IK, knee aims towards table. Reject unreachable targets (do not stretch bones).
+  if(d>A+B+1e-8||d<Math.abs(A-B)+1e-8)throw Error('Unreachable foot '+side+' '+t+' '+d);
+  let u=unit(v),forward=apply(P,[0,0,1]),pole=unit(sub(forward,mul(u,dot(forward,u)))),along=(A*A-B*B+d*d)/(2*d),height=Math.sqrt(Math.max(0,A*A-along*along)),knee=add(add(hip,mul(u,along)),mul(pole,height));
+  let toe=add(ankle,[s*.035,-.041,.19]);segment(side+'thigh',hip,knee,.083,.061,'shorts');segment(side+'shin',knee,ankle,.055,.036,'skin');segment(side+'foot',ankle,toe,.055,.048,'shoe');
+  joint[side+'hip']=hip;joint[side+'knee']=knee;joint[side+'ankle']=ankle;support[side]={ankle,toe,planted:footLift<1e-9,flex:180-Math.acos(clamp(dot(unit(sub(hip,knee)),unit(sub(ankle,knee))),-1,1))*180/Math.PI};
+  const shoulderBase=add(neck,apply(T,[0,-.045,0]));
+  const clav=mm(T,rot(0,side==='R'?-.16*q.thoraxY:0,side==='R'?2:0)),shoulder=add(shoulderBase,apply(clav,[s*.19,0,0]));
+  segment(side+'clavicle',shoulderBase,shoulder,.055,.066,'shirt',clav);
+  const F=mm(clav,side==='R'?rot(q.rightFlex,q.rightTwist,q.rightAb):rot(-27,5,-35));
+  const elbow=add(shoulder,apply(F,[0,-parameters.upperArm,0]));
+  const U=mm(F,rot(side==='R'?-q.rightElbow:-90,0,0)),wrist=add(elbow,apply(U,[0,-parameters.forearm,0]));
+  const W=mm(U,rot(0,side==='R'?q.rightTwist*.45:0,0)),H=mm(W,rot(side==='R'?q.rightWrist:0,0,side==='R'?8:0)),finger=add(wrist,apply(H,[0,-parameters.hand,0]));
+  segment(side+'upperArm',shoulder,elbow,.052,.04,'skin',F);segment(side+'forearm',elbow,wrist,.042,.026,'skin',W);segment(side+'hand',wrist,finger,.032,.039,'skin',H);
+  joint[side+'shoulder']=shoulder;joint[side+'elbow']=elbow;joint[side+'wrist']=wrist;
+  if(side==='R'){const grip=add(wrist,apply(H,[0,-.065,0])),center=add(grip,apply(H,[0,-.145,0]));joint.grip=grip; joint.racket=center;frames.racket=H;}
+ }
+ return {t,q,seg,joint,frames,support,racket:{center:joint.racket,grip:joint.grip,mat:frames.racket},phase:phaseIndex(t)};
+}
+function velocity(t){const a=Math.max(0,t-.0005),b=Math.min(duration,t+.0005);return mul(sub(pose(b).racket.center,pose(a).racket.center),1/(b-a));}
+function speed(t){return norm(velocity(t));}
+return {pose,state,speed,velocity,phaseIndex,phases,duration,impact,parameters,keys,tracks,add,sub,mul,dot,cross,norm,unit,apply,clamp};
+});
+</script><script>/* Canvas renderer: world-space geometry projected through an orbit camera. */
+(function(){
+'use strict';
+const M=Kinematics, $=id=>document.getElementById(id);
+const scene=$('scene'),ctx=scene.getContext('2d'), chart=$('chart'), cc=chart.getContext('2d');
+const samples=Array.from({length:281},(_,i)=>({t:i/100,p:M.pose(i/100).racket.center,s:M.speed(i/100)}));
+const peak=Math.max(...samples.map(x=>x.s));const impactPose=M.pose(M.impact), contact=M.add(impactPose.racket.center,M.mul(M.apply(impactPose.racket.mat,[0,0,1]),.025));
+let t=0,playing=false,rate=.5,az=38*Math.PI/180,el=19*Math.PI/180,zoom=1,last=0,drag=null;
+const color={shirt:'#147c8a',shorts:'#26374e',skin:'#e3ae83',shoe:'#e6edf2'};
+function resize(c){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);let w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return [w,h];}
+function render(){
+ const [w,h]=resize(scene); const target=[.06,.83,-.25], right=[Math.cos(az),0,-Math.sin(az)], out=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)], up=M.cross(out,right), scale=Math.min(w/2.65,h/2.12)*zoom;
+ const project=p=>{let v=M.sub(p,target);return [w/2+M.dot(v,right)*scale,h*.52-M.dot(v,up)*scale,M.dot(v,out)]};
+ const lines=[],draw=[];function polygon(points,fill,stroke,width=1){let p=points.map(project);draw.push({depth:p.reduce((s,v)=>s+v[2],0)/p.length,f:()=>{ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}});}
+ function line(a,b,stroke,width,overlay=false){let p=project(a),q=project(b);let obj={depth:(p[2]+q[2])/2,f:()=>{ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke()}};(overlay?lines:draw).push(obj);}
+ function ball(p,r,fill,overlay=false){let q=project(p);let obj={depth:q[2],f:()=>{ctx.beginPath();ctx.arc(q[0],q[1],r*scale,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='#182a37';ctx.lineWidth=1;ctx.stroke()}};(overlay?lines:draw).push(obj);}
+ function capsule(s){let a=project(s.id==='head'?M.add(s.a,M.mul(M.sub(s.b,s.a),.40)):s.a),b=project(s.id==='head'?M.add(s.a,M.mul(M.sub(s.b,s.a),.70)):s.b),rr=(s.r1+s.r2)*.5*scale;draw.push({depth:(a[2]+b[2])/2,f:()=>{let g=ctx.createLinearGradient(a[0]-rr,a[1],a[0]+rr+1,a[1]+1);g.addColorStop(0,'#1b314388');g.addColorStop(.4,color[s.color]);g.addColorStop(1,color[s.color]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=g;ctx.lineWidth=rr*2;ctx.lineCap='round';ctx.stroke();}});}
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#101e2b';ctx.fillRect(0,0,w,h);
+ // ground grid
+ for(let x=-1.5;x<=1.51;x+=.25)line([x,0,-1.75],[x,0,1.75],'#314557',1);
+ for(let z=-1.75;z<=1.76;z+=.25)line([-1.5,0,z],[1.5,0,z],'#314557',1);
+ // table near half + net at z=1.85
+ if($('tableOn').checked){let x=.7625,z=.48,Z=1.85,y=.76;polygon([[-x,y,z],[x,y,z],[x,y,Z],[-x,y,Z]],'#246079','#8bb7c8',2);line([0,y+.001,z],[0,y+.001,Z],'#b4d2dc',1);polygon([[-x,y,Z],[x,y,Z],[x,y+.1525,Z],[-x,y+.1525,Z]],'#86aebc44','#b4d2dc',1);for(let a of [-.65,.65])line([a,y,.61],[a,0,.61],'#526677',4);}
+ const p=M.pose(t);
+ if($('trail').checked){for(let i=1;i<samples.length;i++){let a=samples[i-1],b=samples[i];line(a.p,b.p,b.t<=t?'#f7be69':'#b4d6eb46',b.t<=t?2.8:1.5,true);}ball(contact,.025,'#fff4c2',true);}
+ for(const s of p.seg){if($('body').checked)capsule(s);if($('skeleton').checked){line(s.a,s.b,'#e7eefa',2.4,true);ball(s.a,.019,'#eeaa54',true);}}
+ const r=p.racket,local=v=>M.add(r.center,M.apply(r.mat,v));
+ line(r.grip,r.center,'#c6a575',Math.max(3,scale*.023));let rim=Array.from({length:40},(_,i)=>{let a=i*2*Math.PI/40;return local([.075*Math.cos(a),.086*Math.sin(a),0])});
+ polygon(rim,M.dot(M.apply(r.mat,[0,0,1]),out)>0?'#d85b53':'#293642','#f0c099',2);
+ // Marker identifies the modeled racket face normal.
+ if($('skeleton').checked)line(r.center,local([0,0,.13]),'#60dfd0',3,true);
+ for(const side of ['R','L']){let s=p.support[side];if(s.planted){let a=s.ankle;polygon([[a[0]-.06,.004,a[2]-.07],[a[0]+.06,.004,a[2]-.07],[a[0]+.06,.004,a[2]+.21],[a[0]-.06,.004,a[2]+.21]],'#32aa8670','#39ca9a',1);}}
+ if($('ballOn').checked){let dt=t-M.impact;if(Math.abs(dt)<.45){let b=dt<=0?M.add(contact,[.22*dt,dt*(-.2),-2.5*dt]):M.add(contact,[-.35*dt,.25*dt-1.6*dt*dt,3*dt]);ball(b,.02,'#fff9e6');}}
+ draw.sort((a,b)=>a.depth-b.depth).forEach(o=>o.f());lines.forEach(o=>o.f());
+ // world axis indicator
+ const origin=[-1.03,.03,-.9];for(const [v,col,name] of [[[.25,0,0],'#f08b85','X'],[[0,.25,0],'#97e4ad','Y'],[[0,0,.25],'#8dc6ff','Z']]){let a=project(origin),b=project(M.add(origin,v));ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=col;ctx.font=12*Math.min(devicePixelRatio,2)+'px sans-serif';ctx.fillText(name,b[0]+2,b[1]-2);}
+ $('time').textContent=t.toFixed(3)+' с';$('scrub').value=String(t);$('speedVal').textContent=M.speed(t).toFixed(2)+' м/с';$('phaseName').textContent=(p.phase+1)+'. '+M.phases[p.phase][2];$('phaseDesc').textContent=M.phases[p.phase][3];$('supportText').textContent='Опора: '+(p.support.R.planted?'П':'—')+' / '+(p.support.L.planted?'Л':'—');
+ document.querySelectorAll('.phase').forEach((b,i)=>{b.classList.toggle('active',p.phase===i);b.setAttribute('aria-pressed',String(p.phase===i));});$('play').textContent=playing?'Ⅱ':'▶';$('play').setAttribute('aria-label',playing?'Пауза':'Воспроизвести');renderChart();
+}
+function renderChart(){let [w,h]=resize(chart),d=Math.min(devicePixelRatio,2),pad=34*d,top=12*d,bottom=h-22*d,max=Math.ceil(peak),x=v=>pad+v/M.duration*(w-pad-10*d),y=v=>bottom-v/max*(bottom-top);cc.clearRect(0,0,w,h);cc.font=11*d+'px sans-serif';for(let j=0;j<=4;j++){let v=max*j/4;cc.strokeStyle='#304452';cc.beginPath();cc.moveTo(pad,y(v));cc.lineTo(w-10*d,y(v));cc.stroke();cc.fillStyle='#9fb5c7';cc.fillText(v.toFixed(1),2*d,y(v)+3*d);}for(let a of M.phases){cc.fillStyle=a===M.phases[M.phaseIndex(t)]?'#eebe6130':'#ffffff05';cc.fillRect(x(a[0]),top,x(a[1])-x(a[0]),bottom-top);}cc.strokeStyle='#e7b668';cc.lineWidth=2*d;cc.beginPath();samples.forEach((a,i)=>i?cc.lineTo(x(a.t),y(a.s)):cc.moveTo(x(a.t),y(a.s)));cc.stroke();cc.strokeStyle='#f2e7d0';cc.lineWidth=d;cc.beginPath();cc.moveTo(x(t),top);cc.lineTo(x(t),bottom);cc.stroke();cc.fillStyle='#9fb5c7';for(let v=0;v<=2.8;v+=.7)cc.fillText(v.toFixed(1),x(v)-9*d,h-5*d);}
+function setTime(v){t=M.clamp(v,0,M.duration);render();}
+$('scrub').addEventListener('input',e=>{playing=false;setTime(+e.target.value);});
+$('play').onclick=()=>{if(t>=M.duration)t=0;playing=!playing;render();};
+$('back').onclick=()=>{playing=false;setTime(t-1/120)};$('next').onclick=()=>{playing=false;setTime(t+1/120);};$('reset').onclick=()=>{playing=false;setTime(0)};
+$('rate').onchange=e=>rate=+e.target.value;
+$('view').onchange=e=>{let a={iso:[38,19],front:[0,5],side:[90,5],top:[0,89]}[e.target.value];az=a[0]*Math.PI/180;el=a[1]*Math.PI/180;render();};
+for(const id of ['body','skeleton','trail','tableOn','ballOn'])$(id).onchange=render;
+$('zoom').oninput=e=>{zoom=+e.target.value;render()};
+M.phases.forEach((p,i)=>{let b=document.createElement('button');b.className='phase';b.textContent=(i+1)+'. '+p[2];b.onclick=()=>{playing=false;setTime(i===5?M.impact:(p[0]+p[1])/2);};$('phases').append(b);});
+scene.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',e=>{if(!drag)return;az+=(e.clientX-drag[0])*.009;el=M.clamp(el+(e.clientY-drag[1])*.009,-.15,1.555);drag=[e.clientX,e.clientY];render();});
+scene.addEventListener('pointerup',()=>drag=null);scene.addEventListener('pointercancel',()=>drag=null);
+chart.addEventListener('pointerdown',e=>{let r=chart.getBoundingClientRect();playing=false;setTime((e.clientX-r.left-34)/(r.width-44)*M.duration)});
+function loop(now){if(playing){t+=Math.min(.05,(now-last)/1000)*rate;if(t>=M.duration){if($('loop').checked)t%=M.duration;else{t=M.duration;playing=false;}}render();}last=now;requestAnimationFrame(loop)}
+window.addEventListener('resize',render);window.addEventListener('keydown',e=>{if(e.target.matches('input,button,select'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('back').click();});
+render();requestAnimationFrame(loop);
+})();
+</script></body></html>
