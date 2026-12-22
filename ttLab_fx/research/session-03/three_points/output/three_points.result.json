@@ -1,0 +1,375 @@
+{
+  "frame": "table_center_sony_xyz_v1",
+  "id": "three_points",
+  "input_schema_version": "a4.v1",
+  "panel_count": 5,
+  "panels": [
+    {
+      "episodes": [
+        {
+          "bounces": [
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "H16",
+              "xy_mm": [
+                1198.75,
+                -571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "B2",
+              "xy_mm": [
+                -1198.75,
+                571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "H16",
+              "xy_mm": [
+                1198.75,
+                -571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "B2",
+              "xy_mm": [
+                -1198.75,
+                571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "H16",
+              "xy_mm": [
+                1198.75,
+                -571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "E2",
+              "xy_mm": [
+                -1198.75,
+                0.0
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "H16",
+              "xy_mm": [
+                1198.75,
+                -571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "H2",
+              "xy_mm": [
+                -1198.75,
+                -571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "B16",
+              "xy_mm": [
+                1198.75,
+                571.875
+              ],
+              "z_mm": null
+            },
+            {
+              "edge_xy_mm": null,
+              "kind": "BOUNCE",
+              "label": "B2",
+              "xy_mm": [
+                -1198.75,
+                571.875
+              ],
+              "z_mm": null
+            }
+          ],
+          "feed": "SERVE",
+          "id": "R1",
+          "strokes": [
+            {
+              "actor": "coach",
+              "alternative_targets": [],
+              "id": "P1.R1.s1",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H16",
+                "xy_mm": [
+                  1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "B2",
+                "xy_mm": [
+                  -1198.75,
+                  571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "Б: подача длинным накатом"
+            },
+            {
+              "actor": "player",
+              "alternative_targets": [],
+              "id": "P1.R1.s2",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "B2",
+                "xy_mm": [
+                  -1198.75,
+                  571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H16",
+                "xy_mm": [
+                  1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "А: Бх-топспин"
+            },
+            {
+              "actor": "coach",
+              "alternative_targets": [],
+              "id": "P1.R1.s3",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H16",
+                "xy_mm": [
+                  1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "B2",
+                "xy_mm": [
+                  -1198.75,
+                  571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "Б: Бх-блок"
+            },
+            {
+              "actor": "player",
+              "alternative_targets": [],
+              "id": "P1.R1.s4",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "B2",
+                "xy_mm": [
+                  -1198.75,
+                  571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H16",
+                "xy_mm": [
+                  1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "А: Бх-топспин"
+            },
+            {
+              "actor": "coach",
+              "alternative_targets": [],
+              "id": "P1.R1.s5",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H16",
+                "xy_mm": [
+                  1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "E2",
+                "xy_mm": [
+                  -1198.75,
+                  0.0
+                ],
+                "z_mm": null
+              },
+              "technique": "Б: Бх-блок в центр"
+            },
+            {
+              "actor": "player",
+              "alternative_targets": [],
+              "id": "P1.R1.s6",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "E2",
+                "xy_mm": [
+                  -1198.75,
+                  0.0
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H16",
+                "xy_mm": [
+                  1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "А: Фх-топспин из центра"
+            },
+            {
+              "actor": "coach",
+              "alternative_targets": [],
+              "id": "P1.R1.s7",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H16",
+                "xy_mm": [
+                  1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H2",
+                "xy_mm": [
+                  -1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "Б: Бх-блок по прямой"
+            },
+            {
+              "actor": "player",
+              "alternative_targets": [],
+              "id": "P1.R1.s8",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "H2",
+                "xy_mm": [
+                  -1198.75,
+                  -571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "B16",
+                "xy_mm": [
+                  1198.75,
+                  571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "А: Фх-топспин по диагонали"
+            },
+            {
+              "actor": "coach",
+              "alternative_targets": [],
+              "id": "P1.R1.s9",
+              "relation": "BOUNCE_TRANSITION",
+              "source": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "B16",
+                "xy_mm": [
+                  1198.75,
+                  571.875
+                ],
+                "z_mm": null
+              },
+              "target": {
+                "edge_xy_mm": null,
+                "kind": "BOUNCE",
+                "label": "B2",
+                "xy_mm": [
+                  -1198.75,
+                  571.875
+                ],
+                "z_mm": null
+              },
+              "technique": "Б: Фх-блок по прямой"
+            }
+          ]
+        }
+      ],
+      "id": "P1",
+      "title": "Подача и один цикл"
+    }
+  ],
+  "panels_per_row": 3,
+  "png": "three_points.png",
+  "purpose": "instruction—not observation or simulated trajectory",
+  "render_height": 2021.5,
+  "render_width": 1691.9708029197077,
+  "schema_version": "a4.result.v1",
+  "status": "PASS",
+  "svg": "three_points.svg",
+  "total_strikes": 9,
+  "units": "mm"
+}

@@ -1,0 +1,124 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ttLab · 3D-плеер</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1721;color:#e9f1f5;font:15px system-ui,-apple-system,sans-serif}main{max-width:1000px;margin:auto;padding:14px 12px 24px}header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}h1{font-size:20px;letter-spacing:-.4px;margin:0}header small{color:#9cb7cb;font-size:12px} .warning{font-size:12px;color:#edc583;margin:0 0 10px}.panel{background:#152535;border:1px solid #2a4052;border-radius:13px;overflow:hidden}.canvasWrap{position:relative}canvas#scene{width:100%;height:clamp(310px,55vh,550px);display:block;touch-action:none;cursor:grab}.sceneInfo{position:absolute;left:12px;top:10px;pointer-events:none;color:#b9cedd;font-size:12px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-top:1px solid #2a4052}button,select{background:#22394c;border:1px solid #3c5264;color:#edf4fa;border-radius:8px;min-height:44px;font:inherit;padding:5px 10px}button:hover,select:hover{background:#33536b}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f1bd6d}button.active{background:#dfad64;color:#1c2330;border-color:#dfad64;font-weight:650}#phases{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px}#phases button{text-align:left;font-size:12px;line-height:1.2;min-height:42px;padding:6px}#scrub{width:100%;accent-color:#e1ad62;height:30px;margin:0}.timeline{padding:10px 12px 2px}.metrics{display:flex;justify-content:space-between;gap:7px;color:#b7c8d6;font-variant-numeric:tabular-nums;font-size:13px}.metrics b{color:#f4c57f}.phaseInfo{padding:5px 12px 10px}h2{font-size:17px;margin:5px 0}.phaseInfo p{font-size:13px;color:#bacbd6;line-height:1.4;margin:0;min-height:36px}.check{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;padding:8px 10px;border-top:1px solid #2a4052;font-size:13px}.check label{display:flex;align-items:center;gap:5px;min-height:30px}input[type=checkbox]{accent-color:#e2af61;width:17px;height:17px}.graph{margin-top:10px;padding:10px 8px}#chart{width:100%;height:125px;display:block;touch-action:none}.graph h2{margin:0 6px;font-size:14px}.graph p{font-size:12px;color:#a6bbc9;margin:6px}footer{color:#98b0c1;font-size:12px;line-height:1.4;margin:12px 0 0}.zoom{width:70px;accent-color:#e2af61}#play{background:#e2af61;color:#142333;font-weight:bold;min-width:52px}.spacer{flex:1}
+@media(min-width:730px){.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:10px;align-items:start}.graph{margin-top:0}}@media(max-width:400px){main{padding:10px 8px}h1{font-size:17px}.toolbar{gap:5px;padding:7px}.toolbar button,.toolbar select{padding:5px 8px}canvas#scene{height:320px}}
+</style></head><body><main>
+<header><h1>ttLab · 3D-плеер</h1><small>Плеер 0.2.0</small></header>
+<section class="panel" style="padding:10px;margin-bottom:10px"><div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center"><select id="dataset" aria-label="Набор данных" style="max-width:100%"><option value="legacy.json">Исходная запись 0.1.0</option><option value="control.json">Контрольная запись</option></select><label style="display:inline-flex;align-items:center;gap:7px">JSON <input id="file" type="file" accept=".json,application/json" style="max-width:210px;color:#b9cedd"></label></div><b id="datasetTitle" style="display:block;margin:7px 0"></b><div id="loadStatus" role="status" style="font-size:12px;color:#b9cedd">Загрузка…</div><p id="warning" class="warning" style="margin:5px 0 0"></p></section>
+<div class="layout"><section class="panel"><div class="canvasWrap"><canvas id="scene" aria-label="Пространственная модель игрока"></canvas><div class="sceneInfo">Перетаскивание — вращение камеры</div></div>
+<div class="toolbar"><button id="back" aria-label="На кадр назад">◀Ⅰ</button><button id="play" aria-label="Воспроизвести">▶</button><button id="next" aria-label="На кадр вперёд">Ⅰ▶</button><button id="reset" aria-label="В начало">↺</button><select id="rate" aria-label="Скорость"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select><select id="view" aria-label="Ракурс"><option value="iso">3D</option><option value="front">Спереди</option><option value="side">Сбоку</option><option value="top">Сверху</option></select><label>Масштаб <input id="zoom" class="zoom" aria-label="Масштаб" type="range" min=".65" max="1.5" step=".05" value="1"></label></div>
+<div class="check"><label><input id="body" type="checkbox" checked>Тело</label><label><input id="skeleton" type="checkbox" checked>Скелет</label><label><input id="trail" type="checkbox" checked>Траектория</label><label><input id="tableOn" type="checkbox" checked>Стол</label><label><input id="ballOn" type="checkbox" checked>Мяч*</label><label><input id="loop" type="checkbox" checked>Повтор</label></div></section>
+<div><section class="panel"><div class="timeline"><div class="metrics"><b id="time">0.000 с</b><span id="supportText"></span><b id="speedVal"></b></div><input id="scrub" aria-label="Время" type="range" min="0" max="2.8" step=".001" value="0"></div><div class="phaseInfo"><h2 id="phaseName"></h2><p id="phaseDesc"></p></div><div id="phases"></div></section>
+<section class="panel graph"><h2>Скорость центра ракетки · м/с</h2><canvas id="chart" aria-label="График скорости ракетки"></canvas><p>Нажмите на график для перехода к моменту времени. Кадровые кнопки переходят к соседнему отсчёту записи.</p></section></div></div>
+<footer>* Плеер отображает загруженные данные, не вычисляет удар. Неизвестные положения мяча не дорисовываются. Оси: X вправо, Y вверх, Z к столу.</footer></main>
+<script>/* ttLab motion/1: validated recording reader, no stroke generation. */
+(function(root,factory){const v=factory();if(typeof module!=='undefined')module.exports=v;else root.Motion=v;})(globalThis,function(){
+'use strict';
+const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm=a=>Math.hypot(...a), unit=a=>mul(a,1/(norm(a)||1)), clamp=(v,a,b)=>Math.max(a,Math.min(v,b)), apply=(m,v)=>m.map(r=>dot(r,v)), lerp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
+const quant=0.0001, maxBytes=5_000_000;
+function fail(msg){throw Error(msg)}
+const req=(ok,msg)=>{if(!ok)fail(msg)}, finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max, str=(v,n=240)=>typeof v==='string'&&v.length>0&&v.length<=n, list=(a,n)=>Array.isArray(a)&&a.length===n, vec=(a,n,min,max)=>list(a,n)&&a.every(v=>finite(v,min,max)), pos=a=>list(a,3)&&a.every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=1000000), quat=a=>vec(a,4,-1.001,1.001)&&Math.abs(norm(a)-1)<=.001;
+function matrixQuaternion(m){let tr=m[0][0]+m[1][1]+m[2][2],x,y,z,w;if(tr>0){let s=Math.sqrt(tr+1)*2;w=s/4;x=(m[2][1]-m[1][2])/s;y=(m[0][2]-m[2][0])/s;z=(m[1][0]-m[0][1])/s;}else{let i=m[0][0]>m[1][1]?(m[0][0]>m[2][2]?0:2):(m[1][1]>m[2][2]?1:2),j=(i+1)%3,k=(i+2)%3,s=Math.sqrt(1+m[i][i]-m[j][j]-m[k][k])*2,q=[];q[i]=s/4;q[j]=(m[j][i]+m[i][j])/s;q[k]=(m[k][i]+m[i][k])/s;w=(m[k][j]-m[j][k])/s;[x,y,z]=q;}return unit([x,y,z,w]);}
+function qmatrix(q){const [x,y,z,w]=unit(q);return [[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]}
+function slerp(a,b,u){a=unit(a);b=unit(b);let c=dot(a,b);if(c<0){b=mul(b,-1);c=-c}if(c>.9995)return unit(lerp(a,b,u));let theta=Math.acos(clamp(c,-1,1)),s=Math.sin(theta);return add(mul(a,Math.sin((1-u)*theta)/s),mul(b,Math.sin(u*theta)/s));}
+function validate(d){
+ req(d&&typeof d==='object'&&d.schema==='ttlab.motion/1','Неподдерживаемая версия контракта');
+ req(str(d.title)&&d.provenance&&['synthetic','measured','derived'].includes(d.provenance.kind)&&str(d.provenance.source,400)&&str(d.provenance.note,1000),'Не указано происхождение');
+ req(d.provenance.uncertaintyM===null||finite(d.provenance.uncertaintyM,0,100),'Некорректная неопределённость');
+ req(d.coordinates==='RH_X-right_Y-up_Z-table'&&d.positionUnit==='0.1mm'&&d.timeUnit==='s','Несовместимые координаты или единицы');
+ req(d.interpolation==='linear+slerp+step','Неизвестный метод интерполяции');
+ const g=d.geometry;req(g&& finite(g.ballRadius,.001,.1)&&vec(g.racketRadii,2,.005,.4)&&g.table&&vec(g.table.bounds,4,-100,100)&&g.table.bounds[0]<g.table.bounds[1]&&g.table.bounds[2]<g.table.bounds[3]&&finite(g.table.height,0,5)&&finite(g.table.netHeight,0,1)&&finite(g.table.netZ,g.table.bounds[2],g.table.bounds[3]),'Некорректная геометрия');
+ req(Array.isArray(d.segments)&&d.segments.length>0&&d.segments.length<=64,'Некорректный состав звеньев');
+ let ids=new Set();for(const s of d.segments){req(s&&str(s.id,50)&&!ids.has(s.id)&&vec(s.radii,2,.001,1)&&['shirt','shorts','skin','shoe'].includes(s.color),'Некорректное звено');ids.add(s.id)}
+ req(Array.isArray(d.frames)&&d.frames.length>=2&&d.frames.length<=10000,'Некорректное число отсчётов');
+ let prev=-1;for(const f of d.frames){req(f&&finite(f.t,0,3600)&&f.t>prev&&(prev>=0||f.t===0),'Время должно возрастать от 0');prev=f.t;
+ req(list(f.s,d.segments.length)&&f.s.every(v=>list(v,6)&&pos(v.slice(0,3))&&pos(v.slice(3))),'Некорректные координаты звеньев');
+ req(f.r&&pos(f.r.c)&&pos(f.r.g)&&quat(f.r.q)&&vec(f.r.v,3,-1000,1000),'Некорректное состояние ракетки');
+ req(f.ball===null||(f.ball&&pos(f.ball.p)&&(f.ball.q===null||quat(f.ball.q))&&(f.ball.v===null||vec(f.ball.v,3,-1000,1000))&&(f.ball.omega===null||vec(f.ball.omega,3,-100000,100000))),'Некорректное состояние мяча');
+ req(list(f.support,2)&&f.support.every(v=>v===null||(v&&pos(v.p)&&typeof v.planted==='boolean')),'Некорректная опора');}
+ req(Array.isArray(d.phases)&&d.phases.length>0&&d.phases.length<=40,'Нет фаз');let end=0;
+ for(const p of d.phases){req(list(p,4)&&p[0]===end&&finite(p[1],p[0],prev)&&p[1]>p[0]&&str(p[2])&&str(p[3],500),'Фазы должны непрерывно покрывать время');end=p[1]}req(end===prev,'Фазы не покрывают запись');
+ req(Array.isArray(d.events)&&d.events.length<=100,'Некорректные события');let eventIds=new Set();for(const e of d.events){req(e&&str(e.id,50)&&!eventIds.has(e.id)&&str(e.kind,50)&&finite(e.t,0,prev)&&(e.position===null||pos(e.position))&&str(e.note,500),'Некорректное событие');eventIds.add(e.id)}
+ return d;
+}
+function parse(text){req(typeof text==='string'&&text.length<=maxBytes,'Слишком большой файл');return validate(JSON.parse(text))}
+function reader(d){validate(d);const frames=d.frames,duration=frames.at(-1).t,phases=d.phases,events=d.events,impact=events.find(e=>e.kind==='contact')?.t??null,point=p=>mul(p,quant);
+ function pair(t){t=clamp(t,0,duration);let l=0,h=frames.length-1;while(h-l>1){let m=(l+h)>>1;if(frames[m].t<=t)l=m;else h=m}if(t===frames[l].t)return [frames[l],frames[l],0];if(t===frames[h].t)return [frames[h],frames[h],0];return [frames[l],frames[h],(t-frames[l].t)/(frames[h].t-frames[l].t)]}
+ function phaseIndex(t){return Math.max(0,phases.findIndex((p,i)=>t>=p[0]&&(t<p[1]||i===phases.length-1)))}
+ function pose(t){const [a,b,u]=pair(t),lerpP=(x,y)=>point(lerp(x,y,u));let seg=d.segments.map((v,i)=>({id:v.id,r1:v.radii[0],r2:v.radii[1],color:v.color,a:lerpP(a.s[i].slice(0,3),b.s[i].slice(0,3)),b:lerpP(a.s[i].slice(3),b.s[i].slice(3))}));
+ let racket={center:lerpP(a.r.c,b.r.c),grip:lerpP(a.r.g,b.r.g),mat:qmatrix(slerp(a.r.q,b.r.q,u)),velocity:lerp(a.r.v,b.r.v,u)};
+ let ball=a.ball&&b.ball?{p:lerpP(a.ball.p,b.ball.p)}:a===b&&a.ball?{p:point(a.ball.p)}:null;
+ let support={};['R','L'].forEach((side,i)=>{let x=a.support[i],y=b.support[i];support[side]=x?{planted:x.planted,ankle:y?lerpP(x.p,y.p):point(x.p)}:null});
+ return {seg,racket,ball,support,phase:phaseIndex(t)};
+ }
+ return {duration,phases,events,impact,geometry:d.geometry,provenance:d.provenance,title:d.title,pose,phaseIndex,speed:t=>norm(pose(t).racket.velocity),samples:frames.map(f=>({t:f.t,p:point(f.r.c),s:norm(f.r.v)})),contact:events.find(e=>e.kind==='contact'&&e.position)?.position?.map(v=>v*quant)??null,
+ step:(t,dir)=>dir>0?(frames.find(f=>f.t>t+1e-8)?.t??duration):([...frames].reverse().find(f=>f.t<t-1e-8)?.t??0)};
+}
+return {parse,validate,reader,matrixQuaternion,qmatrix,slerp,add,sub,mul,dot,cross,norm,unit,clamp,apply,maxBytes};
+});
+</script><script>/* Canvas renderer: world-space geometry projected through an orbit camera. */
+(function(){
+'use strict';
+const math=Motion, $=id=>document.getElementById(id); let M, samples=[], peak=1, contact=null, loadId=0;
+const scene=$('scene'),ctx=scene.getContext('2d'), chart=$('chart'), cc=chart.getContext('2d');
+
+let t=0,playing=false,rate=.5,az=38*Math.PI/180,el=19*Math.PI/180,zoom=1,last=0,drag=null;
+const color={shirt:'#147c8a',shorts:'#26374e',skin:'#e3ae83',shoe:'#e6edf2'};
+function resize(c){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);let w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return [w,h];}
+function render(){
+ if(!M)return;
+ const [w,h]=resize(scene); const target=[.06,.83,-.25], right=[Math.cos(az),0,-Math.sin(az)], out=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)], up=math.cross(out,right), scale=Math.min(w/2.65,h/2.12)*zoom;
+ const project=p=>{let v=math.sub(p,target);return [w/2+math.dot(v,right)*scale,h*.52-math.dot(v,up)*scale,math.dot(v,out)]};
+ const lines=[],draw=[];function polygon(points,fill,stroke,width=1){let p=points.map(project);draw.push({depth:p.reduce((s,v)=>s+v[2],0)/p.length,f:()=>{ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}});}
+ function line(a,b,stroke,width,overlay=false){let p=project(a),q=project(b);let obj={depth:(p[2]+q[2])/2,f:()=>{ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke()}};(overlay?lines:draw).push(obj);}
+ function ball(p,r,fill,overlay=false){let q=project(p);let obj={depth:q[2],f:()=>{ctx.beginPath();ctx.arc(q[0],q[1],r*scale,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='#182a37';ctx.lineWidth=1;ctx.stroke()}};(overlay?lines:draw).push(obj);}
+ function capsule(s){let a=project(s.id==='head'?math.add(s.a,math.mul(math.sub(s.b,s.a),.40)):s.a),b=project(s.id==='head'?math.add(s.a,math.mul(math.sub(s.b,s.a),.70)):s.b),rr=(s.r1+s.r2)*.5*scale;draw.push({depth:(a[2]+b[2])/2,f:()=>{let g=ctx.createLinearGradient(a[0]-rr,a[1],a[0]+rr+1,a[1]+1);g.addColorStop(0,'#1b314388');g.addColorStop(.4,color[s.color]);g.addColorStop(1,color[s.color]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=g;ctx.lineWidth=rr*2;ctx.lineCap='round';ctx.stroke();}});}
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#101e2b';ctx.fillRect(0,0,w,h);
+ // ground grid
+ for(let x=-1.5;x<=1.51;x+=.25)line([x,0,-1.75],[x,0,1.75],'#314557',1);
+ for(let z=-1.75;z<=1.76;z+=.25)line([-1.5,0,z],[1.5,0,z],'#314557',1);
+ // table near half + net at z=1.85
+ if($('tableOn').checked){let g=M.geometry.table,[x0,x1,z,Z]=g.bounds,y=g.height,n=g.netZ,h=g.netHeight;polygon([[x0,y,z],[x1,y,z],[x1,y,Z],[x0,y,Z]],'#246079','#8bb7c8',2);line([(x0+x1)/2,y+.001,z],[(x0+x1)/2,y+.001,Z],'#b4d2dc',1);polygon([[x0,y,n],[x1,y,n],[x1,y+h,n],[x0,y+h,n]],'#86aebc44','#b4d2dc',1);for(let a of [x0+.1,x1-.1])line([a,y,z+.13],[a,0,z+.13],'#526677',4);}
+ const p=M.pose(t);
+ if($('trail').checked){for(let i=1;i<samples.length;i++){let a=samples[i-1],b=samples[i];line(a.p,b.p,b.t<=t?'#f7be69':'#b4d6eb46',b.t<=t?2.8:1.5,true);}if(contact)ball(contact,.025,'#fff4c2',true);}
+ for(const s of p.seg){if($('body').checked)capsule(s);if($('skeleton').checked){line(s.a,s.b,'#e7eefa',2.4,true);ball(s.a,.019,'#eeaa54',true);}}
+ const r=p.racket,local=v=>math.add(r.center,math.apply(r.mat,v));
+ line(r.grip,r.center,'#c6a575',Math.max(3,scale*.023));let rim=Array.from({length:40},(_,i)=>{let a=i*2*Math.PI/40;return local([M.geometry.racketRadii[0]*Math.cos(a),M.geometry.racketRadii[1]*Math.sin(a),0])});
+ polygon(rim,math.dot(math.apply(r.mat,[0,0,1]),out)>0?'#d85b53':'#293642','#f0c099',2);
+ // Marker identifies the modeled racket face normal.
+ if($('skeleton').checked)line(r.center,local([0,0,.13]),'#60dfd0',3,true);
+ for(const side of ['R','L']){let s=p.support[side];if(s?.planted){let a=s.ankle;polygon([[a[0]-.06,.004,a[2]-.07],[a[0]+.06,.004,a[2]-.07],[a[0]+.06,.004,a[2]+.21],[a[0]-.06,.004,a[2]+.21]],'#32aa8670','#39ca9a',1);}}
+ if($('ballOn').checked&&p.ball)ball(p.ball.p,M.geometry.ballRadius,'#fff9e6');
+ draw.sort((a,b)=>a.depth-b.depth).forEach(o=>o.f());lines.forEach(o=>o.f());
+ // world axis indicator
+ const origin=[-1.03,.03,-.9];for(const [v,col,name] of [[[.25,0,0],'#f08b85','X'],[[0,.25,0],'#97e4ad','Y'],[[0,0,.25],'#8dc6ff','Z']]){let a=project(origin),b=project(math.add(origin,v));ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=col;ctx.font=12*Math.min(devicePixelRatio,2)+'px sans-serif';ctx.fillText(name,b[0]+2,b[1]-2);}
+ $('time').textContent=t.toFixed(3)+' с';$('scrub').value=String(t);$('speedVal').textContent=M.speed(t).toFixed(2)+' м/с';$('phaseName').textContent=(p.phase+1)+'. '+M.phases[p.phase][2];$('phaseDesc').textContent=M.phases[p.phase][3];$('supportText').textContent='Опора: '+(p.support.R===null?'?':p.support.R.planted?'П':'—')+' / '+(p.support.L===null?'?':p.support.L.planted?'Л':'—');
+ document.querySelectorAll('.phase').forEach((b,i)=>{b.classList.toggle('active',p.phase===i);b.setAttribute('aria-pressed',String(p.phase===i));});$('play').textContent=playing?'Ⅱ':'▶';$('play').setAttribute('aria-label',playing?'Пауза':'Воспроизвести');renderChart();
+}
+function renderChart(){let [w,h]=resize(chart),d=Math.min(devicePixelRatio,2),pad=34*d,top=12*d,bottom=h-22*d,max=Math.max(1,Math.ceil(peak)),x=v=>pad+v/M.duration*(w-pad-10*d),y=v=>bottom-v/max*(bottom-top);cc.clearRect(0,0,w,h);cc.font=11*d+'px sans-serif';for(let j=0;j<=4;j++){let v=max*j/4;cc.strokeStyle='#304452';cc.beginPath();cc.moveTo(pad,y(v));cc.lineTo(w-10*d,y(v));cc.stroke();cc.fillStyle='#9fb5c7';cc.fillText(v.toFixed(1),2*d,y(v)+3*d);}for(let a of M.phases){cc.fillStyle=a===M.phases[M.phaseIndex(t)]?'#eebe6130':'#ffffff05';cc.fillRect(x(a[0]),top,x(a[1])-x(a[0]),bottom-top);}cc.strokeStyle='#e7b668';cc.lineWidth=2*d;cc.beginPath();samples.forEach((a,i)=>i?cc.lineTo(x(a.t),y(a.s)):cc.moveTo(x(a.t),y(a.s)));cc.stroke();cc.strokeStyle='#f2e7d0';cc.lineWidth=d;cc.beginPath();cc.moveTo(x(t),top);cc.lineTo(x(t),bottom);cc.stroke();cc.fillStyle='#9fb5c7';for(let i=0;i<=4;i++){let v=M.duration*i/4;cc.fillText(v.toFixed(1),x(v)-9*d,h-5*d);}}
+function setTime(v){if(!M)return;t=math.clamp(v,0,M.duration);render();}
+$('scrub').addEventListener('input',e=>{playing=false;setTime(+e.target.value);});
+$('play').onclick=()=>{if(!M)return;if(t>=M.duration)t=0;playing=!playing;render();};
+$('back').onclick=()=>{playing=false;if(M)setTime(M.step(t,-1))};$('next').onclick=()=>{playing=false;if(M)setTime(M.step(t,1));};$('reset').onclick=()=>{playing=false;setTime(0)};
+$('rate').onchange=e=>rate=+e.target.value;
+$('view').onchange=e=>{let a={iso:[38,19],front:[0,5],side:[90,5],top:[0,89]}[e.target.value];az=a[0]*Math.PI/180;el=a[1]*Math.PI/180;render();};
+for(const id of ['body','skeleton','trail','tableOn','ballOn'])$(id).onchange=render;
+$('zoom').oninput=e=>{zoom=+e.target.value;render()};
+function mount(d){
+ const next=Motion.reader(d); M=next; samples=M.samples;peak=samples.reduce((n,x)=>Math.max(n,x.s),1);contact=M.contact;
+ playing=false;t=0;$('scrub').max=M.duration;$('datasetTitle').textContent=M.title;$('warning').textContent=M.provenance.kind+' · '+M.provenance.note;
+ $('phases').replaceChildren();M.phases.forEach((p,i)=>{let b=document.createElement('button');b.className='phase';b.textContent=(i+1)+'. '+p[2];b.onclick=()=>{playing=false;let ev=M.events.find(e=>e.kind==='contact'&&e.t>=p[0]&&e.t<p[1]);setTime(ev?ev.t:(p[0]+p[1])/2);};$('phases').append(b);});
+ $('loadStatus').textContent='Загружено: '+samples.length+' отсчётов · '+M.duration.toFixed(2)+' с';render();
+}
+async function loadBuiltin(name){const id=++loadId;$('loadStatus').textContent='Загрузка…';try{let r=await fetch(name,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let text=await r.text();if(id!==loadId)return;mount(Motion.parse(text));}catch(e){if(id===loadId)$('loadStatus').textContent='Не загружено: '+e.message+'; предыдущая запись сохранена.'}}
+$('dataset').onchange=e=>loadBuiltin(e.target.value);
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const id=++loadId;try{if(f.size>Motion.maxBytes)throw Error('Файл больше 5 МБ');let text=await f.text();if(id!==loadId)return;mount(Motion.parse(text));}catch(e){if(id===loadId)$('loadStatus').textContent='Не загружено: '+e.message+'; предыдущая запись сохранена.'}finally{e.target.value=''}};
+scene.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',e=>{if(!drag)return;az+=(e.clientX-drag[0])*.009;el=math.clamp(el+(e.clientY-drag[1])*.009,-.15,1.555);drag=[e.clientX,e.clientY];render();});
+scene.addEventListener('pointerup',()=>drag=null);scene.addEventListener('pointercancel',()=>drag=null);
+chart.addEventListener('pointerdown',e=>{if(!M)return;let r=chart.getBoundingClientRect();playing=false;setTime((e.clientX-r.left-34)/(r.width-44)*M.duration)});
+function loop(now){if(playing){t+=Math.min(.05,(now-last)/1000)*rate;if(t>=M.duration){if($('loop').checked)t%=M.duration;else{t=M.duration;playing=false;}}render();}last=now;requestAnimationFrame(loop)}
+window.addEventListener('resize',render);window.addEventListener('keydown',e=>{if(e.target.matches('input,button,select'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('back').click();});
+loadBuiltin('legacy.json');requestAnimationFrame(loop);
+})();
+</script></body></html>

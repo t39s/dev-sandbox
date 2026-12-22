@@ -1,0 +1,24 @@
+{
+  "source_archive_name": "ttLab_Handoff_S04_2026-12-21(1).zip",
+  "source_archive_sha256": "c39e66bde72d863dad2a73f24a7121908d4b8e7ed62e7c730f3dcf122fe72f88",
+  "source_file_count": 90,
+  "source_manifest_verified": 88,
+  "source_checksums_verified": 89,
+  "source_zip_crc_ok": true,
+  "nested_zip_members_crc_ok": {
+    "prototypes/ttLab_topspin_0.1.0.zip": 11,
+    "research/session-03/three_points/output/three_points_A4_job.zip": 8,
+    "research/session-03/ttLab_S03_RHY_5.1-5.2.zip": 2,
+    "tools/tt_schemes_dual_0.3.5-rc.4.zip": 524
+  },
+  "prior_files_preserved_byte_for_byte": 90,
+  "historical_control_docs_relocated": 5,
+  "research_log_original_prefix_preserved": true,
+  "formulation_sha256": "c87cc022bf9bc6d77072b403b4aa4d30f2be6173d8a105c1714e2031cd4314f1",
+  "prior_formulation_sha256": "a1bb7c46cb2508a29a9374c78f8727f784797173d85b6b143108dfcc1058da71",
+  "new_physical_or_biomechanical_validation": false,
+  "numerical_experiments": false,
+  "criteria_approval_recorded": false,
+  "ITTF_studied": false,
+  "github_sites_changed": false
+}

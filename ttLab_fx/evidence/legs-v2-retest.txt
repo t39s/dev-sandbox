@@ -1,0 +1,2 @@
+81 states; length error 1.11e-16 m; knee flexion 57.09..79.03 deg; shift/support-axis angle 5.06 deg
+Contact (forward/right, cm): [(np.float64(54.0), np.float64(30.0)), (np.float64(45.2), np.float64(42.1)), (np.float64(7.56), np.float64(61.3))]

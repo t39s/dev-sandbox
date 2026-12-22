@@ -1,0 +1,48 @@
+{
+  "repository": "t39s/dev-sandbox",
+  "branch": "main",
+  "checked": [
+    {
+      "remote": "ttLab/topspin/index.html",
+      "git_blob_sha": "d07c7231f6a2bd87dc6014ce2b1348e24cc26228",
+      "archive_path": "prototypes/0.1.0/index.html",
+      "matches": true
+    },
+    {
+      "remote": "ttLab/player/index.html",
+      "git_blob_sha": "d9ff1f301d15e7568624091773f189a06c3229e9",
+      "archive_path": "prototypes/0.2.0-player/index.html",
+      "matches": true
+    },
+    {
+      "remote": "ttLab/player/contract.js",
+      "git_blob_sha": "8193dd839c3be72e9cc60dd2a720e7207b4dac24",
+      "archive_path": "prototypes/0.2.0-player/contract.js",
+      "matches": true
+    },
+    {
+      "remote": "ttLab/player/CONTRACT.md",
+      "git_blob_sha": "e7ac2b22ae012f520429344cc09e0bfdbd977d34",
+      "archive_path": "prototypes/0.2.0-player/CONTRACT.md",
+      "matches": true
+    },
+    {
+      "remote": "ttLab/player/legacy.json",
+      "git_blob_sha": "73e9b8859bf4bed898361d5ecca5ea582e3376d9",
+      "archive_path": "prototypes/0.2.0-player/legacy.json",
+      "matches": true
+    },
+    {
+      "remote": "ttLab/player/control.json",
+      "git_blob_sha": "9499c09c12f8ddea9c1af37d3b7a7795e728c415",
+      "archive_path": "prototypes/0.2.0-player/control.json",
+      "matches": true
+    }
+  ],
+  "ttVideo_method_handoff": {
+    "path": "ttVideo/HANDOFF.md",
+    "blob": "a263f24b21503eeb80dd90b994324c558bd60c32",
+    "method_excerpt": "Применять FPF Library до выводов: исследовать проблему, самостоятельно выбирать и читать релевантные паттерны и примеры, применять системную мантру, различать сущности и контексты, проверять гипотезы и evidence, указывать ограничения. Безопасность — сквозной приоритет. Не публиковать частные данные."
+  },
+  "limitations": "Source blob verification only. No live Pages browser/Safari test. ttLab/topspin/model.js fetch unsuccessful; full local source retained."
+}

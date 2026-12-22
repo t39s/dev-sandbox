@@ -1,0 +1,427 @@
+{
+  "project": "ttLab",
+  "date": "2026-12-21",
+  "closed_session": 2,
+  "next_session": 3,
+  "status": "session 2 closed; method design agreed; no implementation or experimental validation",
+  "source_archive": {
+    "name": "ttLab_Handoff_2026-12-21(1).zip",
+    "library_file_id": "libfile_477dab5bbc94819192330b6d28a29ea1",
+    "sha256": "1b6235e073acd7cbf6735fe5ff25eab0f16232f312c5bea349c02d750b27a0f5",
+    "file_count": 55,
+    "manifest_entries": 53,
+    "sha256_entries": 54
+  },
+  "fpf": {
+    "snapshot": "20261221T022026Z-0b03fc7c5f8aa35e",
+    "commit": "d3212970e4c6348277db705d37a2d7ec3b9ef787"
+  },
+  "entry_count": 58,
+  "entries": [
+    {
+      "path": "HANDOFF.md",
+      "bytes": 23558,
+      "sha256": "1dddda492b813bb7fe46d4add8d4901d8bd0ceea5b283752333a197caaab27bf",
+      "source_note": "Session 2 closure, updated inside new archive."
+    },
+    {
+      "path": "OPEN_NEXT_SESSION.txt",
+      "bytes": 2039,
+      "sha256": "69e7d33bafbd7ce52e0dfa035e8dc830291c4ebcfc7932951add756f424b5991",
+      "source_note": "Session 2 closure, updated inside new archive."
+    },
+    {
+      "path": "RESEARCH_LOG.md",
+      "bytes": 56511,
+      "sha256": "05c996092918728e24ef638a1a8971224eb80bf98c419be56334773f05c5d3a1",
+      "source_note": "Session 2 closure, updated inside new archive."
+    },
+    {
+      "path": "evidence/0.1.0-model-retest.json",
+      "bytes": 257,
+      "sha256": "9d5ce7522265b2bc97a5f3838b80ccf18c171f4443ea37459f9dc06fa565bc7d"
+    },
+    {
+      "path": "evidence/0.1.0-ui-retest.json",
+      "bytes": 241,
+      "sha256": "3b30439483427c40ef529bad633dbb6f5b915993904693a115cfcc90bc865546"
+    },
+    {
+      "path": "evidence/0.2.0-model-retest.json",
+      "bytes": 349,
+      "sha256": "3c03cee66b51866b2ea4dfc85c0e6c223cf30188f275e7c4b17a6c92ba096f97"
+    },
+    {
+      "path": "evidence/0.2.0-ui-retest.json",
+      "bytes": 297,
+      "sha256": "81de10719215c75efe72c8c7378087f8ed7afa7559287b3dd2d3bae51fdaca6d"
+    },
+    {
+      "path": "evidence/REPRODUCE.md",
+      "bytes": 2086,
+      "sha256": "6f4f00862b2f7d2daa94df13ee3b53511d507300fc6a5869e5557e60526bc70f"
+    },
+    {
+      "path": "evidence/contact-diagnostic.json",
+      "bytes": 1173,
+      "sha256": "47f19fb2dae424a3165c3460fda30cf8a4a7673ebf66e61b642786011b150d21"
+    },
+    {
+      "path": "evidence/legs-v2-retest.txt",
+      "bytes": 245,
+      "sha256": "ea27144da64689d6cd72edb2479a841b25f7a9da64c771f86d6210c0241b25b8"
+    },
+    {
+      "path": "evidence/library-source-receipts.json",
+      "bytes": 2715,
+      "sha256": "60a7beb6dc505bbbe780f13c8d792d9aa1dba42873570cfb079c92f476115973"
+    },
+    {
+      "path": "evidence/repository-check.json",
+      "bytes": 2151,
+      "sha256": "2cd50a9f0a449eec26c38c317338ba289780070d193c6896c1d52ed9bdfa080e"
+    },
+    {
+      "path": "figures/3D-модель топспина в настольном теннисе.png",
+      "bytes": 1853916,
+      "sha256": "1f71ae6c51683bcd0c1194d88705e3d6478c66c54583af6b257976261ab0fddd",
+      "source_library_file_id": "libfile_824f75bc2cac8191b208fc52523bc547",
+      "source_file_id": "file_0000000033c0821083fb995a2820df46",
+      "source_version": 0,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "frames": 1
+    },
+    {
+      "path": "figures/stance_reconstruction.svg",
+      "bytes": 2824,
+      "sha256": "fa4724e960e0b7a2ac0d075d0b0c2040404c5a2a08f8b3edd4d7f904e9c08bff"
+    },
+    {
+      "path": "history/session-01/HANDOFF.md",
+      "bytes": 18970,
+      "sha256": "ad85faa2659e96a0a17da03189e23efac726e6adf536e03fbd49f572acf57f0c",
+      "source_note": "Unmodified original session-01 control document from the supplied archive."
+    },
+    {
+      "path": "history/session-01/MANIFEST.json",
+      "bytes": 13070,
+      "sha256": "04bfa5be9cd68a64b1abf767ff4cec68ed750e32c23762e0229fc4370db521b1",
+      "source_note": "Unmodified original session-01 control document from the supplied archive."
+    },
+    {
+      "path": "history/session-01/OPEN_NEXT_SESSION.txt",
+      "bytes": 1810,
+      "sha256": "3002bd05c58d7adf260db542f64ec610da5ffbe77da4544b12762375407596cc",
+      "source_note": "Unmodified original session-01 control document from the supplied archive."
+    },
+    {
+      "path": "history/session-01/RESEARCH_LOG.md",
+      "bytes": 36494,
+      "sha256": "6533c10f21ce5a99afaa345a1b676ebdfe5629ad2c9d5e10ad1a33a04f6a3d3c",
+      "source_note": "Unmodified original session-01 control document from the supplied archive."
+    },
+    {
+      "path": "history/session-01/SHA256SUMS.txt",
+      "bytes": 5433,
+      "sha256": "773fdc2caf3c337663c86c9009fe096ab5ac768c916e0a08edabbc8ba0584783",
+      "source_note": "Unmodified original session-01 control document from the supplied archive."
+    },
+    {
+      "path": "kinematics/current/orthogonal_legs_v2.gif",
+      "bytes": 3062874,
+      "sha256": "1b291e4e3690cc6e9d1daf0f68cf9a44ee7cd904a6c710171247aec2206d2b87",
+      "source_library_file_id": "libfile_4768aff2b76c81918abaef3b41f82cbb",
+      "source_file_id": "file_00000000b5a48210b545dddde613ffbf",
+      "source_version": 0,
+      "image_size": [
+        860,
+        842
+      ],
+      "frames": 80
+    },
+    {
+      "path": "kinematics/current/orthogonal_legs_v2.py",
+      "bytes": 8168,
+      "sha256": "3bcee6e79dca0fddf5cf27d6091f7f7f674ff568839f7022c849a15bbbe7f998",
+      "source_library_file_id": "libfile_4a6956c82144819184b5ac087a994f10",
+      "source_file_id": "file_00000000ec9c81f4a652d7e56a8d85be",
+      "source_version": 0
+    },
+    {
+      "path": "kinematics/history/connected_legs(1).gif",
+      "bytes": 621050,
+      "sha256": "8951a1ab3e3ea1daa0df74101fbdaeccaa2f7de092fa60f3033ce4de6d65633e",
+      "source_library_file_id": "libfile_10cadbc627148191b7ea8591ac74b66c",
+      "source_file_id": "file_0000000054bc8210a96b761dd2514685",
+      "source_version": 0,
+      "image_size": [
+        880,
+        505
+      ],
+      "frames": 42
+    },
+    {
+      "path": "kinematics/history/connected_legs.gif",
+      "bytes": 621050,
+      "sha256": "8951a1ab3e3ea1daa0df74101fbdaeccaa2f7de092fa60f3033ce4de6d65633e",
+      "source_library_file_id": "libfile_2bfd619fd33c819184d0f72e40855ac8",
+      "source_file_id": "file_00000000525c8210912c71970adb3c8d",
+      "source_version": 0,
+      "image_size": [
+        880,
+        505
+      ],
+      "frames": 42
+    },
+    {
+      "path": "kinematics/history/connected_legs_eskd.gif",
+      "bytes": 1521545,
+      "sha256": "c8800346a274bc2a20af6686272e81da215ff41c67bc0d6e10358841a2458334",
+      "source_library_file_id": "libfile_27b80760fefc8191af9f5d01bf39680d",
+      "source_file_id": "file_00000000fad8821082240e4e63af736e",
+      "source_version": 0,
+      "image_size": [
+        880,
+        880
+      ],
+      "frames": 42
+    },
+    {
+      "path": "kinematics/history/connected_legs_three_views.gif",
+      "bytes": 1382408,
+      "sha256": "270662d18c94e88aef2f984c7b4552de7b099ef4dadf13d223edec4ce9733180",
+      "source_library_file_id": "libfile_c1d904864c3c8191ba8f41bb3ec55cd5",
+      "source_file_id": "file_0000000023288210b2f28531c57da1d1",
+      "source_version": 0,
+      "image_size": [
+        880,
+        820
+      ],
+      "frames": 42
+    },
+    {
+      "path": "kinematics/history/contact_geometry(1).gif",
+      "bytes": 266366,
+      "sha256": "f3a09dcf2c930b1576f9043f2d70d92666cafa84bc0bbe136d2ef591ca00eb6e",
+      "source_library_file_id": "libfile_e6e1419fc29881919c5cb92e736475c9",
+      "source_file_id": "file_00000000e6a08210bfe24710bd612d07",
+      "source_version": 0,
+      "image_size": [
+        640,
+        540
+      ],
+      "frames": 51
+    },
+    {
+      "path": "kinematics/history/contact_geometry.gif",
+      "bytes": 266366,
+      "sha256": "f3a09dcf2c930b1576f9043f2d70d92666cafa84bc0bbe136d2ef591ca00eb6e",
+      "source_library_file_id": "libfile_7fe89a86b5e881919ba3db1400df14e2",
+      "source_file_id": "file_0000000049cc8210b08bc077199f67d7",
+      "source_version": 0,
+      "image_size": [
+        640,
+        540
+      ],
+      "frames": 51
+    },
+    {
+      "path": "kinematics/history/orthogonal_legs(1).gif",
+      "bytes": 955892,
+      "sha256": "f82e37f1a8ec2dfb903a04b87990e22cb58f054aa8d7175837641512ca772da8",
+      "source_library_file_id": "libfile_abd3d60333008191b20050a709074226",
+      "source_file_id": "file_0000000087008210a581493825580205",
+      "source_version": 0,
+      "image_size": [
+        960,
+        820
+      ],
+      "frames": 158
+    },
+    {
+      "path": "kinematics/history/orthogonal_legs.gif",
+      "bytes": 955892,
+      "sha256": "f82e37f1a8ec2dfb903a04b87990e22cb58f054aa8d7175837641512ca772da8",
+      "source_library_file_id": "libfile_45bd3993c1d481919b512c1ebbb043bd",
+      "source_file_id": "file_00000000aadc8210b1d61a88f9a4dc06",
+      "source_version": 0,
+      "image_size": [
+        960,
+        820
+      ],
+      "frames": 158
+    },
+    {
+      "path": "kinematics/history/orthogonal_legs.png",
+      "bytes": 34106,
+      "sha256": "ed74659659ddd633ec3d0a16bd6e0432fb2acddad7bbca8d13bbd2c18f73f49e",
+      "source_library_file_id": null,
+      "source_file_id": "file_000000001a108210afcd9b8b331ec21b",
+      "source_version": null,
+      "image_size": [
+        960,
+        820
+      ],
+      "frames": 1
+    },
+    {
+      "path": "kinematics/history/orthogonal_legs.py",
+      "bytes": 3905,
+      "sha256": "8ebda96501581d55dd9496f6b31a10a855bb211f14d15fba0750acd2244852e6",
+      "source_library_file_id": "libfile_776fbd438cfc819188c8b720d6915c85",
+      "source_file_id": "file_0000000022c4821085ea7e04d1dee159",
+      "source_version": 1
+    },
+    {
+      "path": "prototypes/0.1.0/README.md",
+      "bytes": 4200,
+      "sha256": "e650dba0d3b2c0833000d84e26fda20476a811a4856797b4d850a7cc8e69f289"
+    },
+    {
+      "path": "prototypes/0.1.0/RESEARCH.md",
+      "bytes": 16900,
+      "sha256": "aa57f7893fcd42dbc9c7a77e759b3a7ff915e7da8fb786b4970cddbe92796381"
+    },
+    {
+      "path": "prototypes/0.1.0/build.py",
+      "bytes": 274,
+      "sha256": "67538d2ddcc7a8fdb85201cfc0b45ebb212aa3d64cbefbdd35d28bc0bd78f60b"
+    },
+    {
+      "path": "prototypes/0.1.0/index.html",
+      "bytes": 22263,
+      "sha256": "47a57343bb03fa6a175a27bebe3e51e278fcb442f1d04dfc307f8be6b7fbe7e3"
+    },
+    {
+      "path": "prototypes/0.1.0/model.js",
+      "bytes": 7867,
+      "sha256": "64d3fcc512a6bcd8731af6291456c241bd00e43e14d3280c4faf60520474358d"
+    },
+    {
+      "path": "prototypes/0.1.0/template.html",
+      "bytes": 5877,
+      "sha256": "c801de63b0c14165f623fb5f7098dc682accdd1272f8e2ef2f487e811eca3c96"
+    },
+    {
+      "path": "prototypes/0.1.0/test-results.json",
+      "bytes": 257,
+      "sha256": "9d5ce7522265b2bc97a5f3838b80ccf18c171f4443ea37459f9dc06fa565bc7d"
+    },
+    {
+      "path": "prototypes/0.1.0/test.js",
+      "bytes": 1970,
+      "sha256": "9af75d772778b8ed1244c9742155acbe8568689cdea4aa382bfa4b9e220c3e37"
+    },
+    {
+      "path": "prototypes/0.1.0/test_ui.js",
+      "bytes": 2897,
+      "sha256": "09d6eb65cc7225a50c1422d387074ef7bab7f8b60cf21e16df47922163cda74e"
+    },
+    {
+      "path": "prototypes/0.1.0/ui-test-results.json",
+      "bytes": 241,
+      "sha256": "3b30439483427c40ef529bad633dbb6f5b915993904693a115cfcc90bc865546"
+    },
+    {
+      "path": "prototypes/0.1.0/view.js",
+      "bytes": 8540,
+      "sha256": "303091d7c4859a2991103eda04ed32e254a85ccedfa2e8d47c2ac0b96ae82e51"
+    },
+    {
+      "path": "prototypes/0.2.0-player/CONTRACT.md",
+      "bytes": 11622,
+      "sha256": "b3a01c3a5f6d220b8da4952529ebd29c397909869573eb9716206227583fbfc9"
+    },
+    {
+      "path": "prototypes/0.2.0-player/contract.js",
+      "bytes": 7058,
+      "sha256": "f67b7811163dde5e0f83f43de3f0e2681084240c63fe3d8e768f8206be46d7b8"
+    },
+    {
+      "path": "prototypes/0.2.0-player/control.json",
+      "bytes": 127302,
+      "sha256": "ba6a079ca1650a6f84bd10e04253bb408cb3a08fdd1bd24d22134d49b7e1b76d"
+    },
+    {
+      "path": "prototypes/0.2.0-player/export-legacy.js",
+      "bytes": 2527,
+      "sha256": "84f445769eeb3107de4e316892521efd0ddef78b3ced5192396a03fdfc08d48c"
+    },
+    {
+      "path": "prototypes/0.2.0-player/index.html",
+      "bytes": 23420,
+      "sha256": "b8f4629c86982f429973d7199ec262f1627b10566c4dc3c6ea33d2812753f627"
+    },
+    {
+      "path": "prototypes/0.2.0-player/legacy-model.js",
+      "bytes": 7867,
+      "sha256": "64d3fcc512a6bcd8731af6291456c241bd00e43e14d3280c4faf60520474358d"
+    },
+    {
+      "path": "prototypes/0.2.0-player/legacy.json",
+      "bytes": 249202,
+      "sha256": "86b53d0f2635bb1c2dd4b8e409adc3b29c7af239d97cf05cde73c807bf335759"
+    },
+    {
+      "path": "prototypes/0.2.0-player/rebuild.py",
+      "bytes": 298,
+      "sha256": "ade8e0ccdc40a65dca8182c734975740747cfb64fd276cafae542f1b83a7a399"
+    },
+    {
+      "path": "prototypes/0.2.0-player/test-results.json",
+      "bytes": 349,
+      "sha256": "3c03cee66b51866b2ea4dfc85c0e6c223cf30188f275e7c4b17a6c92ba096f97"
+    },
+    {
+      "path": "prototypes/0.2.0-player/test.js",
+      "bytes": 2416,
+      "sha256": "ed1951a2293036a7e9955da6d0ee671dc7d3a24bc02e4a316d20030d94a39d5a"
+    },
+    {
+      "path": "prototypes/0.2.0-player/test_ui.js",
+      "bytes": 3833,
+      "sha256": "133173aa2bbd206d5f1989c986a626175c9de43d78b8020658bef345f1b4cbac"
+    },
+    {
+      "path": "prototypes/0.2.0-player/ui-test-results.json",
+      "bytes": 297,
+      "sha256": "81de10719215c75efe72c8c7378087f8ed7afa7559287b3dd2d3bae51fdaca6d"
+    },
+    {
+      "path": "prototypes/0.2.0-player/view.js",
+      "bytes": 9933,
+      "sha256": "bed7493a561a7ef80d5e6f6202627fcbccbba40ad8468618834d93337e0b502e"
+    },
+    {
+      "path": "prototypes/ttLab_topspin_0.1.0.html",
+      "bytes": 22263,
+      "sha256": "47a57343bb03fa6a175a27bebe3e51e278fcb442f1d04dfc307f8be6b7fbe7e3",
+      "source_library_file_id": "libfile_e9653ba3717c8191bab67d76256ebc0a",
+      "source_note": "local workspace copy; library identifier known from earlier creation, not compared to fresh Library bytes"
+    },
+    {
+      "path": "prototypes/ttLab_topspin_0.1.0.zip",
+      "bytes": 31277,
+      "sha256": "10e33baab6ea76ebcef16ef07c7e4ac085df9a099cf3f021530f8756aae59ce4",
+      "source_library_file_id": "libfile_80cdd80cf7d08191b7b36ebf761304a9",
+      "source_note": "local workspace copy; library identifier known from earlier creation, not compared to fresh Library bytes"
+    },
+    {
+      "path": "prototypes/ttLab_topspin_research_0.1.0.md",
+      "bytes": 16900,
+      "sha256": "aa57f7893fcd42dbc9c7a77e759b3a7ff915e7da8fb786b4970cddbe92796381",
+      "source_library_file_id": "libfile_626db4a5db5c8191af16ae3f959975ef",
+      "source_note": "local workspace copy; library identifier known from earlier creation, not compared to fresh Library bytes"
+    }
+  ],
+  "notes": [
+    "All known saved project artifacts recovered; duplicate media kept by exact name. Earlier raster GIF authoring code and raw inline chat SVGs not all recoverable. Stance SVG reconstructed, not original.",
+    "Prior session control documents retained verbatim under history/session-01; previous manifest and sums refer to the prior archive layout.",
+    "All 50 remaining original files retained byte-for-byte at original relative paths. No new prototype or biomechanical tests executed.",
+    "Current HANDOFF takes precedence over historical project documents. Research is derived from the dance Three Points as operating context; no automatic expansion of implementation scope.",
+    "MANIFEST excludes itself and SHA256SUMS; SHA256SUMS covers MANIFEST and all payloads except itself."
+  ]
+}

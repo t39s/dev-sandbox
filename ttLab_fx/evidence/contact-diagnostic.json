@@ -1,0 +1,53 @@
+{
+  "kind": "synthetic smooth moving-plane direction diagnostic; not topspin physics",
+  "source": "0.1.0 model.js and incoming illustration in 0.2.0 export-legacy.js",
+  "t": 1.71,
+  "center": [
+    0.0749140265290672,
+    1.1905259693957162,
+    0.29865891844640147
+  ],
+  "velocity": [
+    -2.500330961197809,
+    3.7769509033236113,
+    -0.3956085657997202
+  ],
+  "normal": [
+    -0.46066862771128503,
+    0.7258358602730732,
+    -0.5108294425581296
+  ],
+  "incoming": [
+    0.22,
+    -0.2,
+    -2.5
+  ],
+  "relativeNormalSpeed": -3.0647996077365534,
+  "restitutionCases": [
+    {
+      "e": 0,
+      "outgoing": [
+        -1.1918570295060826,
+        2.0245414598460383,
+        -4.065589875172438
+      ]
+    },
+    {
+      "e": 0.5,
+      "outgoing": [
+        -1.897785544259124,
+        3.1368121897690577,
+        -4.848384812758656
+      ]
+    },
+    {
+      "e": 1,
+      "outgoing": [
+        -2.603714059012165,
+        4.249082919692077,
+        -5.6311797503448755
+      ]
+    }
+  ],
+  "limitations": "No friction or tangential impulse, spin, rubber deformation, drag, bounce or validation. New recalculation at handoff, not exact historical transcript."
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="570" viewBox="0 0 720 570">
+<rect width="720" height="570" fill="#fafbfc"/>
+<g font-family="Arial,sans-serif" fill="#253442">
+<text x="20" y="28" font-size="21" font-weight="bold">Две игровые ситуации — реконструкция схем</text>
+<text x="20" y="51" font-size="13">Вид сверху. ФХ правши. БХ-стойка — гипотеза, не эталон.</text>
+<defs><marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#45b779"/></marker><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#d89f3c"/></marker><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#4a5967"/></marker><g id="court"><rect width="190.625" height="342.5" fill="#28736c"/><rect x="3" y="3" width="184.625" height="336.5" fill="none" stroke="#fff"/><path d="M95.3125 3V339.5M-4 171.25H195" stroke="#fff" fill="none"/></g></defs>
+<text x="180" y="80" text-anchor="middle" font-size="17">ФХ-диагональ</text>
+<text x="540" y="80" text-anchor="middle" font-size="17">БХ-диагональ с захода</text>
+<use href="#court" x="85" y="95"/><use href="#court" x="475" y="95"/>
+<g stroke="#d89f3c" stroke-dasharray="6 5" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M111 121L267 457"/><path d="M640 121L487.5 460"/></g>
+<g stroke="#45b779" stroke-width="3" fill="none" marker-end="url(#g)"><path d="M267 457L99 117"/><path d="M487.5 460L652.5 118.75"/></g>
+<g fill="#e8b54a" stroke="#fff"><circle cx="267" cy="457" r="6"/><circle cx="487.5" cy="460" r="6"/></g>
+<g fill="#729dc9" stroke="#fff"><rect x="-9" y="-17" width="18" height="34" rx="8" transform="translate(193 487) rotate(-12)"/><rect x="-9" y="-17" width="18" height="34" rx="8" transform="translate(430 404.375) rotate(70)"/></g>
+<g fill="#c58c67" stroke="#fff"><rect x="-9" y="-17" width="18" height="34" rx="8" transform="translate(240 507) rotate(25)"/><rect x="-9" y="-17" width="18" height="34" rx="8" transform="translate(400 465.625) rotate(92)"/></g>
+<g font-size="15" font-weight="bold"><text x="174" y="489">Л</text><text x="251" y="509">П</text><text x="404" y="395">Л</text><text x="379" y="485">П</text></g>
+<circle cx="415" cy="435" r="4" fill="#253442"/><path d="M415 435L453 428" stroke="#4a5967" stroke-width="2" marker-end="url(#b)"/><path d="M400 465.625L430 404.375" fill="none" stroke="#d89f3c" stroke-width="2" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<text x="20" y="550" font-size="13">Л/П — стопы; зелёная — цель; пунктир — приходящий мяч/условный перенос опоры.</text>
+</g></svg>

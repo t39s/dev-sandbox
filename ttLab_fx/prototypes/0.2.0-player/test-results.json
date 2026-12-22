@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "samplesCompared": 2801,
+  "baselineFrames": 281,
+  "controlFrames": 142,
+  "maxEndpointErrorM": 0.0014743610983203354,
+  "maxLengthErrorM": 0.000325737934343151,
+  "maxRacketErrorM": 0.00170469845217161,
+  "maxOrientationMatrixError": 0.0016549921805975032,
+  "maxSpeedErrorMps": 0.05432290597638323,
+  "invalidCases": 15
+}

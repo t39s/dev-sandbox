@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "type": "DOM/Canvas test double, no actual browser",
+  "canvasOperations": 26727,
+  "phaseButtons": 9,
+  "controls": "play, pause, rate, frame, scrub, chart, phase, layer toggles, camera presets, drag, zoom, reset, dataset switch, local import, invalid import retention"
+}

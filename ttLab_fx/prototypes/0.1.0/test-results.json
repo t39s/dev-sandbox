@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "frames": 2801,
+  "segments": 18,
+  "maxBoneError": 3.885780586188048e-16,
+  "minKneeFlex": 15.947572950090773,
+  "maxKneeFlex": 78.26675574555584,
+  "maxSpeed": 7.107623057265453,
+  "impactSpeed": 4.546814179068187,
+  "phases": 9
+}

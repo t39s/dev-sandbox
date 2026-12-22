@@ -1,0 +1,9 @@
+{
+  "adapter_version": "0.2.2-rc.1",
+  "core_version": "0.3.5-rc.4",
+  "request_schema": "a4.v1",
+  "status": "PASS",
+  "stem": "three_points",
+  "frame": "table_center_sony_xyz_v1",
+  "purpose": "instruction"
+}

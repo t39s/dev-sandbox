@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "visibility": {
+    "coordinate_grid": true,
+    "coordinate_labels": true,
+    "title": true,
+    "shot_labels": true,
+    "shot_numbers": true
+  },
+  "a4_options": {
+    "a4_bounce_circles": true,
+    "strikes_per_panel": 2,
+    "panel_strike_counts": [
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "panels_per_row": 3,
+    "title_position": "top",
+    "coach_hand": "Правша",
+    "player_hand": "Правша"
+  }
+}

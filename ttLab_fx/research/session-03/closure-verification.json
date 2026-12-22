@@ -1,0 +1,12 @@
+{
+  "session_02_input_sha256": "316bccb3e129e9eeabbeda5fb717154ee32b10009fb9385e445a9743e10d6d24",
+  "session_02_files_preserved": 60,
+  "session_02_manifest_verified": 58,
+  "session_02_checksums_verified": 59,
+  "native_job_members_verified": 8,
+  "native_job_sha_entries_verified": 7,
+  "tool_source_manifest_entries_verified_each": 522,
+  "rhy_archive_members_verified": 2,
+  "prior_3d_tests_rerun": false,
+  "new_physical_or_biomechanical_validation": false
+}
