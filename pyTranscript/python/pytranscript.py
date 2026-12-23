@@ -12,7 +12,7 @@ import re
 import sys
 import zipfile
 
-VERSION = "0.1.0-rc2"
+VERSION = "0.1.0-rc3"
 # ChatGPT exports postdate the last Samara offset change (2016).
 SAMARA = timezone(timedelta(hours=4), "Europe/Samara")
 MEMBER = re.compile(r"conversations(?:-\d+)?\.json\Z")
@@ -46,7 +46,7 @@ def stamp(value):
 def display_stamp(value):
     """Explicit human-readable date and time for the Markdown report."""
     value = get_time(value)
-    return value.strftime("%d.%m.%Y, %H:%M:%S") + " (UTC+4)" if value else "неизвестно"
+    return value.strftime("%d.%m.%Y, %H:%M:%S") if value else "неизвестно"
 
 
 def safe_meta(value):
@@ -246,24 +246,49 @@ def make_transcript(c):
     spans = []
     def add(text):
         out.extend(text.encode("utf-8"))
-    add("# Стенограмма ChatGPT\n\n")
-    add(f"**Название:** {safe_meta(c.get('title'))}\n\n")
-    add(f"**Дата и время создания:** {display_stamp(c.get('create_time'))}\n\n")
-    add(f"**Дата и время завершения (последняя текстовая реплика):** {display_stamp(last)}\n\n")
-    add(f"- pyTranscript: {VERSION}\n- Часовой пояс: Europe/Samara (UTC+4)\n")
-    add(f"- Текстовых реплик: {report['messages']}; частей: {report['text_parts']}\n")
-    add(f"- Точек ветвления: {report['branch_points']}; альтернативных конечных ветвей: {report['alternative_branches']}\n")
-    add("- Анализируются текстовые части активной ветви; альтернативное содержимое не анализируется.\n")
-    add("- Ссылки и вложения не реконструируются; исходная текстовая разметка сохраняется.\n")
-    add("- Особенности и исключения" + (":\n" if issues else ": не обнаружены.\n"))
-    for name, count in sorted(issues.items()):
-        add(f"  - {name}: {count}\n")
-    add("\n---\n\n")
-    for key, parts, role, note, t in entries:
-        if note:
-            add("> Отметка pyTranscript: " + "; ".join(f"{n}: {v}" for n, v in sorted(note.items())) + ".\n\n")
+    # Number only exported replies; service records never consume a number.
+    # An assistant prefix before the first user belongs to cycle 0.
+    cycle = response = 0
+    numbered = {}
+    fork_locations = []
+    previous = None
+    for position, (key, parts, role, _, _) in enumerate(entries):
         if parts and role:
-            add(f"## {VISIBLE_ROLES[role]}\n\n**Дата и время:** {display_stamp(t)}\n\n")
+            if role == "user":
+                cycle += 1
+                response = 0
+                number = str(cycle)
+            else:
+                response += 1
+                number = f"{cycle}.{response}"
+            numbered[key] = number
+            previous = number
+        if key in forks:
+            where = (f"после реплики {previous}" if previous else "до первой реплики")
+            if key not in numbered:
+                where += f", узел активной цепочки {position + 1}"
+            fork_locations.append((where, forks[key]))
+    add("# Стенограмма беседы ChatGPT\n\n")
+    title = c.get("title")
+    add(f"## {safe_meta(title)[1:-1] if isinstance(title, str) else 'Без названия'}\n\n")
+    add(f"**Создание:**\n\n{display_stamp(c.get('create_time'))}\n\n")
+    add(f"**Завершение:**\n\n{display_stamp(last)}\n\n")
+    add("**Часовой пояс:**\n\n**Europe/Samara (UTC+4)**\n\n")
+    add(f"pyTranscript {VERSION}\n\n")
+    add(f"Текстовых реплик: {report['messages']}; частей: {report['text_parts']}.\n\n")
+    add(f"Точек ветвления: {report['branch_points']}; альтернативных конечных ветвей: {report['alternative_branches']}.\n\n")
+    add("Завершение — время последней текстовой реплики в архиве. Содержимое альтернативных ветвей не включено; ссылки и вложения не реконструируются.\n\n")
+    if issues or fork_locations:
+        add("**Предупреждения:**\n\n")
+        for name, count in sorted(issues.items()):
+            add(f"- {name}: {count}\n")
+        for where, count in fork_locations:
+            add(f"- Ветвление {where}: {count} альтернативных конечных ветвей (не включены).\n")
+        add("\n")
+    for key, parts, role, _, t in entries:
+        if parts and role:
+            add("---\n\n")
+            add(f"## {numbered[key]}. {VISIBLE_ROLES[role]}\n\n{display_stamp(t)}\n\n")
             for i, part in enumerate(parts):
                 if len(parts) > 1:
                     add(f"> Текстовая часть {i + 1} из {len(parts)}\n\n")
@@ -272,8 +297,6 @@ def make_transcript(c):
                 out.extend(raw)
                 spans.append((start, len(out), raw))
                 add("\n\n")
-        if key in forks:
-            add(f"> Отметка pyTranscript: здесь {forks[key]} альтернативных конечных ветвей (не включены).\n\n")
     data = bytes(out)
     if any(data[start:end] != original for start, end, original in spans):
         raise TranscriptError("Ошибка проверки текста.")

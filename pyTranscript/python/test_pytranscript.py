@@ -55,8 +55,8 @@ class Tests(unittest.TestCase):
             pos = idx + len(value)
         self.assertEqual(report["messages"], 4)
         self.assertEqual(report["text_parts"], 5)
-        self.assertIn("## Пользователь\n\n**Дата и время:** 15.11.2023, 02:13:20 (UTC+4)".encode(), data)
-        self.assertIn("## Ассистент\n\n**Дата и время:** неизвестно".encode(), data)
+        self.assertIn("## 1. Пользователь\n\n15.11.2023, 02:13:20".encode(), data)
+        self.assertIn("## 2.1. Ассистент\n\nнеизвестно".encode(), data)
         for omitted in (b"NOT-EXPORTED", b"ALTERNATIVE", b"BRANCH END", b"ANOTHER END", b"HIDDEN", b"PRIVATE"):
             self.assertNotIn(omitted, data)
         self.assertIn(p.VERSION.encode(), data)
@@ -64,10 +64,40 @@ class Tests(unittest.TestCase):
     def test_header_and_each_reply_explicit_time(self):
         data, _ = p.make_transcript(fixture())
         header, body = data.decode("utf-8").split("\n---\n\n", 1)
-        self.assertIn("**Дата и время создания:** 15.11.2023, 02:13:20 (UTC+4)\n\n", header)
-        self.assertIn("**Дата и время завершения (последняя текстовая реплика):** неизвестно\n\n", header)
-        self.assertEqual(body.count("**Дата и время:** "), 4)
-        self.assertEqual(body.count("**Дата и время:** неизвестно"), 1)
+        self.assertTrue(header.startswith("# Стенограмма беседы ChatGPT\n\n## одинаковое имя\n\n"))
+        self.assertIn("**Создание:**\n\n15.11.2023, 02:13:20\n\n", header)
+        self.assertIn("**Завершение:**\n\nнеизвестно\n\n", header)
+        self.assertIn("**Часовой пояс:**\n\n**Europe/Samara (UTC+4)**", header)
+        self.assertEqual(data.count(b"UTC+4"), 1)
+        self.assertNotIn("Дата и время:", body)
+        self.assertEqual(body.count("15.11.2023, 02:13:20"), 3)
+        self.assertEqual(body.count("неизвестно"), 1)
+        self.assertEqual(body.count("\n---\n\n"), 3)
+        self.assertNotIn("Отметка pyTranscript", body)
+        self.assertNotIn("служебное или скрытое сообщение", body)
+        self.assertIn("служебное или скрытое сообщение: 2", header)
+        self.assertIn("Ветвление после реплики 1:", header)
+        self.assertNotIn("Ветвление", body)
+
+    def test_hierarchical_numbers(self):
+        c = fixture()
+        data, _ = p.make_transcript(c)
+        import re
+        def labels(data):
+            return re.findall(r"^## (\d+(?:\.\d+)?)\. (Пользователь|Ассистент)$", data.decode(), re.M)
+        self.assertEqual(labels(data), [("1", "Пользователь"), ("1.1", "Ассистент"), ("2", "Пользователь"), ("2.1", "Ассистент")])
+        # Two visible consecutive assistant messages; hidden records don't count.
+        c["mapping"]["v"]["message"]["author"]["role"] = "assistant"
+        data, _ = p.make_transcript(c)
+        self.assertEqual(labels(data), [("1", "Пользователь"), ("1.1", "Ассистент"), ("1.2", "Ассистент"), ("1.3", "Ассистент")])
+        # No user at the beginning: explicit cycle zero rather than inventing a user.
+        c["mapping"]["u"]["message"]["author"]["role"] = "assistant"
+        data, _ = p.make_transcript(c)
+        self.assertEqual(labels(data), [("0.1", "Ассистент"), ("0.2", "Ассистент"), ("0.3", "Ассистент"), ("0.4", "Ассистент")])
+        c["mapping"]["a"]["message"]["author"]["role"] = "user"
+        c["mapping"]["v"]["message"]["author"]["role"] = "user"
+        data, _ = p.make_transcript(c)
+        self.assertEqual(labels(data), [("0.1", "Ассистент"), ("1", "Пользователь"), ("2", "Пользователь"), ("2.1", "Ассистент")])
 
     def test_branches_and_features(self):
         data, r = p.make_transcript(fixture())
