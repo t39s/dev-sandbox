@@ -51,7 +51,8 @@ export async function inspectZip(blob) {
     let packed = cd.getUint32(pos+20,true), original = cd.getUint32(pos+24,true);
     const start = pos+46, extra = start+nameLen, next = extra+extraLen+commentLen;
     if (next > size || !nameLen || cd.getUint16(pos+34,true) !== 0) fail('Не удалось прочитать запись каталога ZIP.');
-    if (original === U32_MAX || packed === U32_MAX) {
+    let localOffset = cd.getUint32(pos+42,true);
+    if (original === U32_MAX || packed === U32_MAX || localOffset === U32_MAX) {
       let e = extra, found = false;
       while (e+4 <= extra+extraLen) {
         const type = cd.getUint16(e,true), len = cd.getUint16(e+2,true); e+=4;
@@ -59,7 +60,8 @@ export async function inspectZip(blob) {
         if (type === 1) {
           let q=e;
           if (original === U32_MAX) { if(q+8>e+len) fail('Нет размера ZIP64.'); original=num64(cd,q); q+=8; }
-          if (packed === U32_MAX) { if(q+8>e+len) fail('Нет размера ZIP64.'); packed=num64(cd,q); }
+          if (packed === U32_MAX) { if(q+8>e+len) fail('Нет размера ZIP64.'); packed=num64(cd,q); q+=8; }
+          if (localOffset === U32_MAX) { if(q+8>e+len) fail('Нет смещения ZIP64.'); localOffset=num64(cd,q); }
           found=true; break;
         }
         e+=len;
@@ -74,9 +76,54 @@ export async function inspectZip(blob) {
       total+=original; compressedTotal+=packed;
       if(!Number.isSafeInteger(total)||!Number.isSafeInteger(compressedTotal)) fail('Суммарный размер слишком велик.');
     }
-    entries.push({name,packed,original,directory,encrypted:!!(flags&1)});
+    entries.push({name,packed,original,directory,encrypted:!!(flags&1),localOffset,flags,method:cd.getUint16(pos+10,true),crc:cd.getUint32(pos+16,true),time:cd.getUint16(pos+12,true),date:cd.getUint16(pos+14,true),needed:cd.getUint16(pos+6,true)});
     pos=next;
   }
   if (pos !== size) fail('В каталоге обнаружены неподдерживаемые дополнительные записи.');
-  return {entries,total,compressedTotal,legacyNames,zip64:is64};
+  return {entries,total,compressedTotal,legacyNames,zip64:is64,directoryOffset:offset};
+}
+
+// Only root-level conversation JSON names from the known ChatGPT export format.
+export const isConversationJSON = e => !e.directory && /^conversations(?:-\d+)?\.json$/i.test(e.name);
+
+// Copy compressed bytes as Blob slices. Rebuild ordinary ZIP headers, with sizes
+// and CRC from the central directory; no decompression or recompression.
+export async function makeConversationZip(blob, catalog) {
+  const selected = catalog.entries.filter(isConversationJSON);
+  if (!selected.length) fail('Файлы conversations*.json не найдены.');
+  if (selected.length >= U16_MAX) fail('Слишком много файлов для нового ZIP.');
+  const parts = [], directory = [], names = new Set();
+  const encode = new TextEncoder();
+  let offset = 0, centralSize = 0;
+  for (const e of selected) {
+    if (names.has(e.name.toLowerCase())) fail('Повторяющееся имя файла бесед.');
+    names.add(e.name.toLowerCase());
+    if ((e.flags & ~0x080e) || ![0,8].includes(e.method)) fail('Неподдерживаемое сжатие или шифрование файла бесед.');
+    if (e.method === 0 && e.packed !== e.original) fail('Некорректный размер несжатого файла.');
+    if (e.packed >= U32_MAX || e.original >= U32_MAX) fail('Файл слишком большой для нового ZIP32.');
+    if (e.localOffset > catalog.directoryOffset - 30) fail('Некорректное смещение файла.');
+    const local = await read(blob,e.localOffset,30);
+    if(local.getUint32(0,true)!==0x04034b50 || local.getUint16(6,true)!==e.flags || local.getUint16(8,true)!==e.method) fail('Локальный заголовок не совпадает с каталогом.');
+    if(!(e.flags & 8) && (local.getUint32(14,true)!==e.crc || ![e.packed,U32_MAX].includes(local.getUint32(18,true)) || ![e.original,U32_MAX].includes(local.getUint32(22,true)))) fail('Размер или CRC заголовка не совпадает с каталогом.');
+    const name=encode.encode(e.name), nameLen=local.getUint16(26,true);
+    const start=e.localOffset+30+nameLen+local.getUint16(28,true);
+    if(nameLen!==name.length || start>catalog.directoryOffset || e.packed>catalog.directoryOffset-start) fail('Некорректные границы файла.');
+    const raw=await read(blob,e.localOffset+30,nameLen);
+    if(name.some((b,i)=>raw.getUint8(i)!==b)) fail('Имя в локальном заголовке не совпадает с каталогом.');
+    const flags=(e.flags & 6)|0x800;
+    const h=new Uint8Array(30+name.length), v=new DataView(h.buffer);
+    v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,flags,true);v.setUint16(8,e.method,true);
+    v.setUint16(10,e.time,true);v.setUint16(12,e.date,true);v.setUint32(14,e.crc,true);v.setUint32(18,e.packed,true);v.setUint32(22,e.original,true);
+    v.setUint16(26,name.length,true);h.set(name,30);
+    const c=new Uint8Array(46+name.length), cv=new DataView(c.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,flags,true);cv.setUint16(10,e.method,true);
+    cv.setUint16(12,e.time,true);cv.setUint16(14,e.date,true);cv.setUint32(16,e.crc,true);cv.setUint32(20,e.packed,true);cv.setUint32(24,e.original,true);
+    cv.setUint16(28,name.length,true);cv.setUint32(42,offset,true);c.set(name,46);
+    parts.push(h,blob.slice(start,start+e.packed));directory.push(c);
+    offset+=h.length+e.packed;centralSize+=c.length;
+    if(offset+centralSize+22>=U32_MAX) fail('Новый ZIP превышает предел ZIP32.');
+  }
+  const end=new Uint8Array(22), v=new DataView(end.buffer);
+  v.setUint32(0,0x06054b50,true);v.setUint16(8,selected.length,true);v.setUint16(10,selected.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);
+  return new Blob([...parts,...directory,end],{type:'application/zip'});
 }
