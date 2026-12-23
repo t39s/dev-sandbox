@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>pyTranscript — ZIP</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f7;--fg:#1a222b;--muted:#5e6975;--surface:#fff;--line:#dce1e6;--accent:#126c66;--button:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#161b20;--fg:#edf1f3;--muted:#a8b2ba;--surface:#202830;--line:#37434d;--accent:#8bd8c9;--button:#152520}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}main{max-width:640px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}h1{font-size:27px;line-height:1.2;margin:0 0 8px;letter-spacing:-.7px}p{margin:0 0 16px;color:var(--muted)}button,input,select{font:inherit}button{border:0;background:var(--accent);color:var(--button);border-radius:11px;font-weight:650;min-height:48px;padding:12px 16px;width:100%;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button.secondary{color:var(--fg);background:var(--surface);border:1px solid var(--line);margin-top:12px}#status{margin-top:14px;min-height:1.45em}section{margin-top:20px}dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0;padding:14px;border:1px solid var(--line);background:var(--surface);border-radius:12px}dt{color:var(--muted)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}h2{font-size:18px;margin:18px 0 10px}input[type=search],select{width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;margin:0 0 8px}ul{list-style:none;padding:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}li{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}li:last-child{border-bottom:0}li small{display:block;color:var(--muted);font-size:12px;margin-top:3px}#warning{font-size:13px;margin:10px 0}#count{font-size:13px;margin:6px 0 8px}[hidden]{display:none!important}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body><main>
+<h1>pyTranscript</h1>
+<p>Просмотр ZIP-архива на устройстве. Файл не отправляется на сервер.</p>
+<input type="file" id="archive" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+<button type="button" id="open">Открыть архив</button>
+<p id="status" role="status" aria-live="polite">Выберите ZIP в приложении «Файлы».</p>
+<section id="result" hidden>
+<h2 id="filename"></h2>
+<dl><dt>Архив</dt><dd id="size"></dd><dt>Файлы</dt><dd id="files"></dd><dt>Суммарный размер после распаковки</dt><dd id="expanded"></dd></dl>
+<p id="warning" hidden></p>
+<h2>Содержимое</h2>
+<label class="visually-hidden" for="search">Поиск по имени</label><input id="search" type="search" placeholder="Поиск по имени файла" autocomplete="off">
+<label class="visually-hidden" for="filter">Тип файлов</label><select id="filter"><option value="all">Все записи</option><option value="json">JSON-файлы</option><option value="chat">Файлы бесед (по имени)</option></select>
+<p id="count" aria-live="polite"></p>
+<ul id="list"></ul>
+<button type="button" class="secondary" id="more" hidden>Показать ещё</button>
+</section>
+</main><script type="module" src="./app.js"></script></body></html>
