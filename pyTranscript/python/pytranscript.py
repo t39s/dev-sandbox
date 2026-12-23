@@ -12,7 +12,7 @@ import re
 import sys
 import zipfile
 
-VERSION = "0.1.0-rc1"
+VERSION = "0.1.0-rc2"
 # ChatGPT exports postdate the last Samara offset change (2016).
 SAMARA = timezone(timedelta(hours=4), "Europe/Samara")
 MEMBER = re.compile(r"conversations(?:-\d+)?\.json\Z")
@@ -41,6 +41,12 @@ def get_time(value):
 def stamp(value):
     value = get_time(value)
     return value.isoformat(timespec="seconds") if value else "неизвестно"
+
+
+def display_stamp(value):
+    """Explicit human-readable date and time for the Markdown report."""
+    value = get_time(value)
+    return value.strftime("%d.%m.%Y, %H:%M:%S") + " (UTC+4)" if value else "неизвестно"
 
 
 def safe_meta(value):
@@ -241,8 +247,9 @@ def make_transcript(c):
     def add(text):
         out.extend(text.encode("utf-8"))
     add("# Стенограмма ChatGPT\n\n")
-    add(f"- Название: {safe_meta(c.get('title'))}\n- Создана: {stamp(c.get('create_time'))}\n")
-    add(f"- Последняя текстовая реплика активной ветви: {stamp(last)}\n")
+    add(f"**Название:** {safe_meta(c.get('title'))}\n\n")
+    add(f"**Дата и время создания:** {display_stamp(c.get('create_time'))}\n\n")
+    add(f"**Дата и время завершения (последняя текстовая реплика):** {display_stamp(last)}\n\n")
     add(f"- pyTranscript: {VERSION}\n- Часовой пояс: Europe/Samara (UTC+4)\n")
     add(f"- Текстовых реплик: {report['messages']}; частей: {report['text_parts']}\n")
     add(f"- Точек ветвления: {report['branch_points']}; альтернативных конечных ветвей: {report['alternative_branches']}\n")
@@ -256,7 +263,7 @@ def make_transcript(c):
         if note:
             add("> Отметка pyTranscript: " + "; ".join(f"{n}: {v}" for n, v in sorted(note.items())) + ".\n\n")
         if parts and role:
-            add(f"## {VISIBLE_ROLES[role]} — {stamp(t)}\n\n")
+            add(f"## {VISIBLE_ROLES[role]}\n\n**Дата и время:** {display_stamp(t)}\n\n")
             for i, part in enumerate(parts):
                 if len(parts) > 1:
                     add(f"> Текстовая часть {i + 1} из {len(parts)}\n\n")

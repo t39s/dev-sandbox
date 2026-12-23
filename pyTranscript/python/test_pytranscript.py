@@ -55,11 +55,19 @@ class Tests(unittest.TestCase):
             pos = idx + len(value)
         self.assertEqual(report["messages"], 4)
         self.assertEqual(report["text_parts"], 5)
-        self.assertIn("Пользователь — 2023-11-15T02:13:20+04:00".encode(), data)
-        self.assertIn("Ассистент — неизвестно".encode(), data)
+        self.assertIn("## Пользователь\n\n**Дата и время:** 15.11.2023, 02:13:20 (UTC+4)".encode(), data)
+        self.assertIn("## Ассистент\n\n**Дата и время:** неизвестно".encode(), data)
         for omitted in (b"NOT-EXPORTED", b"ALTERNATIVE", b"BRANCH END", b"ANOTHER END", b"HIDDEN", b"PRIVATE"):
             self.assertNotIn(omitted, data)
         self.assertIn(p.VERSION.encode(), data)
+
+    def test_header_and_each_reply_explicit_time(self):
+        data, _ = p.make_transcript(fixture())
+        header, body = data.decode("utf-8").split("\n---\n\n", 1)
+        self.assertIn("**Дата и время создания:** 15.11.2023, 02:13:20 (UTC+4)\n\n", header)
+        self.assertIn("**Дата и время завершения (последняя текстовая реплика):** неизвестно\n\n", header)
+        self.assertEqual(body.count("**Дата и время:** "), 4)
+        self.assertEqual(body.count("**Дата и время:** неизвестно"), 1)
 
     def test_branches_and_features(self):
         data, r = p.make_transcript(fixture())
