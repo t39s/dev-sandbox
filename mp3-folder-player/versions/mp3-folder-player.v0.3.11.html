@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MP3 Folder Player</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: #111;
+      color: #ddd;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    main {
+      width: min(860px, 100%);
+      text-align: center;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 650;
+    }
+
+    .panel {
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .message {
+      opacity: 0.9;
+    }
+
+    .track {
+      margin-top: 14px;
+      font-size: 13px;
+      opacity: 0.74;
+      word-break: break-word;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+      margin-top: 20px;
+    }
+
+    .track-nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .drop-zone {
+      width: min(620px, 100%);
+      aspect-ratio: 2 / 1;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+      border: 1px dashed rgba(255, 255, 255, 0.32);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(255, 255, 255, 0.72);
+      user-select: none;
+    }
+
+    .drop-zone.dragover {
+      border-color: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.085);
+    }
+
+    .drop-zone-content {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .drop-zone-title {
+      font-size: 18px;
+      font-weight: 650;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .drop-zone-subtitle {
+      max-width: 360px;
+      font-size: 13px;
+      opacity: 0.72;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      background: #eee;
+      color: #111;
+    }
+
+    button.secondary {
+      background: #2d2d2d;
+      color: #eee;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    button[hidden] {
+      display: none;
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      opacity: 0.62;
+    }
+
+    .debug-details {
+      margin-top: 18px;
+      text-align: left;
+      font-size: 12px;
+      opacity: 0.78;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+    }
+
+    .debug-details summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .version-label {
+      margin-left: auto;
+      opacity: 0.72;
+      white-space: nowrap;
+    }
+
+    .debug,
+    .list {
+      margin-top: 18px;
+      max-height: 240px;
+      overflow: auto;
+      text-align: left;
+      font-size: 12px;
+      opacity: 0.78;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .debug-details .debug {
+      margin-top: 12px;
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .list ol {
+      margin: 0;
+      padding-left: 24px;
+    }
+
+    .list li {
+      margin: 3px 0;
+      word-break: break-word;
+    }
+
+    audio {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>Локальный mp3-player</h1>
+
+      <div id="message" class="message">
+        Перетащите папку с mp3-файлами в область ниже.
+      </div>
+
+      <div id="track" class="track"></div>
+
+      <div class="controls">
+        <div id="dropZone" class="drop-zone">
+          <div class="drop-zone-content">
+            <div class="drop-zone-title">Перетащите папку сюда</div>
+            <div class="drop-zone-subtitle">
+              MP3-файлы из папки будут добавлены в плейлист в алфавитном порядке.
+            </div>
+          </div>
+        </div>
+
+        <div class="track-nav">
+          <button id="previousButton" class="secondary" hidden>← Предыдущий</button>
+          <button id="startButton" class="secondary" hidden>Запустить плейлист</button>
+          <button id="nextButton" class="secondary" hidden>Следующий →</button>
+        </div>
+      </div>
+
+      <div id="hint" class="hint">
+        Для смены плейлиста перетащите другую папку.
+      </div>
+
+      <div id="list" class="list" hidden></div>
+
+      <details class="debug-details">
+        <summary><span>Диагностика</span><span class="version-label">Версия 0.3.11</span></summary>
+        <div id="debug" class="debug"></div>
+      </details>
+    </section>
+  </main>
+
+  <audio id="audio" preload="auto"></audio>
+
+  <script>
+    const audio = document.getElementById("audio");
+    const message = document.getElementById("message");
+    const track = document.getElementById("track");
+    const debug = document.getElementById("debug");
+    const list = document.getElementById("list");
+
+    const dropZone = document.getElementById("dropZone");
+    const previousButton = document.getElementById("previousButton");
+    const nextButton = document.getElementById("nextButton");
+    const startButton = document.getElementById("startButton");
+
+    let tracks = [];
+    let currentIndex = 0;
+    let hasStartedCurrentPlaylist = false;
+
+    function renderNoPlaylistControls() {
+      previousButton.hidden = true;
+      nextButton.hidden = true;
+      startButton.hidden = true;
+      startButton.textContent = "Запустить плейлист";
+    }
+
+    function renderReadyControls() {
+      previousButton.hidden = true;
+      nextButton.hidden = true;
+      startButton.hidden = false;
+      startButton.textContent = "Запустить плейлист";
+    }
+
+    function renderPlayingControls() {
+      previousButton.hidden = false;
+      nextButton.hidden = false;
+      startButton.hidden = false;
+      startButton.textContent = "Пауза";
+    }
+
+    function renderPausedControls() {
+      previousButton.hidden = false;
+      nextButton.hidden = false;
+      startButton.hidden = false;
+      startButton.textContent = "Пуск";
+    }
+
+    function isMp3FileName(name) {
+      return typeof name === "string" && name.toLowerCase().endsWith(".mp3");
+    }
+
+    function getRelativePath(file) {
+      return file.webkitRelativePath || file.relativePath || file.name;
+    }
+
+    function getVisibleName(file) {
+      const path = getRelativePath(file);
+      const parts = path.split("/").filter(Boolean);
+      return parts[parts.length - 1] || file.name;
+    }
+
+    function isDirectChildOfSelectedFolder(file) {
+      const path = getRelativePath(file);
+
+      if (path.includes("/")) {
+        return path.split("/").filter(Boolean).length === 2;
+      }
+
+      return true;
+    }
+
+    function sortTracksByName(a, b) {
+      return a.name.localeCompare(b.name, "ru");
+    }
+
+    function revokeObjectUrls() {
+      for (const item of tracks) {
+        URL.revokeObjectURL(item.url);
+      }
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderTrackList() {
+      if (tracks.length === 0) {
+        list.hidden = true;
+        list.innerHTML = "";
+        return;
+      }
+
+      const items = tracks
+        .map(item => `<li>${escapeHtml(item.name)}</li>`)
+        .join("");
+
+      list.innerHTML = `<strong>Плейлист:</strong><ol>${items}</ol>`;
+      list.hidden = false;
+    }
+
+    function renderDebug(sourceLabel, rawCount, selectedCount, previewLines) {
+      debug.textContent =
+        `Источник: ${sourceLabel}\n` +
+        `Всего файлов получено: ${rawCount}\n` +
+        `MP3 в плейлисте: ${selectedCount}` +
+        (previewLines ? `\n\nПервые файлы:\n${previewLines}` : "");
+    }
+
+    function filesToTracks(files, sourceLabel) {
+      const listOfFiles = Array.from(files);
+
+      const selectedTracks = listOfFiles
+        .filter(file => isMp3FileName(file.name))
+        .filter(isDirectChildOfSelectedFolder)
+        .map(file => ({
+          name: getVisibleName(file),
+          url: URL.createObjectURL(file)
+        }))
+        .sort(sortTracksByName);
+
+      const preview = listOfFiles
+        .slice(0, 12)
+        .map(file => `- ${getRelativePath(file)}`)
+        .join("\n");
+
+      renderDebug(sourceLabel, listOfFiles.length, selectedTracks.length, preview);
+
+      return selectedTracks;
+    }
+
+    function setPlaylist(nextTracks) {
+      revokeObjectUrls();
+
+      tracks = nextTracks;
+      currentIndex = 0;
+      hasStartedCurrentPlaylist = false;
+
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+
+      renderTrackList();
+
+      if (tracks.length === 0) {
+        message.textContent = "В перетащенной папке не найдено mp3-файлов.";
+        track.textContent = "";
+        renderNoPlaylistControls();
+        return false;
+      }
+
+      message.textContent = `Найдено mp3-файлов: ${tracks.length}.`;
+      track.textContent = "Плейлист готов к запуску.";
+      renderReadyControls();
+
+      return true;
+    }
+
+    function setCurrentTrack(index) {
+      currentIndex = index;
+
+      const item = tracks[currentIndex];
+      audio.src = item.url;
+
+      track.textContent = `Сейчас играет: [${currentIndex + 1}/${tracks.length}] ${item.name}`;
+    }
+
+    async function playCurrentTrack() {
+      if (tracks.length === 0) return;
+
+      setCurrentTrack(currentIndex);
+
+      try {
+        await audio.play();
+
+        hasStartedCurrentPlaylist = true;
+        message.textContent = "Плейлист воспроизводится.";
+        renderPlayingControls();
+      } catch (error) {
+        if (hasStartedCurrentPlaylist) {
+          message.textContent =
+            "Браузер заблокировал запуск. Нажмите «Пуск» ещё раз.";
+          renderPausedControls();
+        } else {
+          message.textContent =
+            "Браузер заблокировал запуск. Нажмите «Запустить плейлист» ещё раз.";
+          renderReadyControls();
+        }
+        console.warn("Playback failed:", error);
+      }
+    }
+
+    async function resumeCurrentTrack() {
+      if (tracks.length === 0) return;
+
+      try {
+        await audio.play();
+
+        hasStartedCurrentPlaylist = true;
+        message.textContent = "Плейлист воспроизводится.";
+        renderPlayingControls();
+      } catch (error) {
+        message.textContent =
+          "Браузер заблокировал запуск. Нажмите «Пуск» ещё раз.";
+        renderPausedControls();
+        console.warn("Playback resume failed:", error);
+      }
+    }
+
+    function pauseCurrentTrack() {
+      if (tracks.length === 0) return;
+
+      audio.pause();
+      message.textContent = "Плейлист на паузе.";
+
+      if (hasStartedCurrentPlaylist) {
+        renderPausedControls();
+      } else {
+        renderReadyControls();
+      }
+    }
+
+    function playPreviousTrack() {
+      if (tracks.length === 0) return;
+
+      currentIndex -= 1;
+
+      if (currentIndex < 0) {
+        currentIndex = tracks.length - 1;
+      }
+
+      playCurrentTrack();
+    }
+
+    function playNextTrack() {
+      if (tracks.length === 0) return;
+
+      currentIndex += 1;
+
+      if (currentIndex >= tracks.length) {
+        currentIndex = 0;
+      }
+
+      playCurrentTrack();
+    }
+
+    async function readEntry(entry, output) {
+      if (entry.isFile) {
+        await new Promise(resolve => {
+          entry.file(file => {
+            file.relativePath = file.name;
+            output.push(file);
+            resolve();
+          }, () => resolve());
+        });
+        return;
+      }
+
+      if (entry.isDirectory) {
+        const reader = entry.createReader();
+
+        const entries = await new Promise(resolve => {
+          reader.readEntries(resolve, () => resolve([]));
+        });
+
+        for (const child of entries) {
+          if (child.isFile) {
+            await new Promise(resolve => {
+              child.file(file => {
+                file.relativePath = `${entry.name}/${file.name}`;
+                output.push(file);
+                resolve();
+              }, () => resolve());
+            });
+          }
+
+          // Вложенные папки намеренно не читаются.
+        }
+      }
+    }
+
+    async function readDroppedFiles(dataTransferItems) {
+      const output = [];
+      const items = Array.from(dataTransferItems || []);
+
+      for (const item of items) {
+        const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+
+        if (entry) {
+          await readEntry(entry, output);
+          continue;
+        }
+
+        const file = item.getAsFile ? item.getAsFile() : null;
+        if (file) output.push(file);
+      }
+
+      return output;
+    }
+
+    dropZone.addEventListener("dragover", event => {
+      event.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("dragover");
+    });
+
+    dropZone.addEventListener("drop", async event => {
+      event.preventDefault();
+      dropZone.classList.remove("dragover");
+
+      message.textContent = "Читаю перетащенную папку…";
+      track.textContent = "";
+
+      const droppedFiles = await readDroppedFiles(event.dataTransfer.items);
+      const selectedTracks = filesToTracks(droppedFiles, "drag-and-drop folder");
+
+      setPlaylist(selectedTracks);
+    });
+
+    previousButton.addEventListener("click", playPreviousTrack);
+    nextButton.addEventListener("click", playNextTrack);
+
+    startButton.addEventListener("click", () => {
+      if (tracks.length === 0) return;
+
+      if (audio.paused) {
+        if (hasStartedCurrentPlaylist) {
+          resumeCurrentTrack();
+        } else {
+          playCurrentTrack();
+        }
+      } else {
+        pauseCurrentTrack();
+      }
+    });
+
+    audio.addEventListener("ended", playNextTrack);
+
+    audio.addEventListener("error", () => {
+      const failedTrack = tracks[currentIndex];
+
+      console.warn("Не удалось воспроизвести файл:", failedTrack?.name, audio.error);
+
+      if (tracks.length <= 1) {
+        message.textContent = "Не удалось воспроизвести трек из плейлиста.";
+        if (hasStartedCurrentPlaylist) {
+          renderPausedControls();
+        } else {
+          renderReadyControls();
+        }
+        return;
+      }
+
+      playNextTrack();
+    });
+
+    window.addEventListener("beforeunload", revokeObjectUrls);
+
+    renderNoPlaylistControls();
+    renderDebug("startup", 0, 0, "");
+  </script>
+</body>
+</html>

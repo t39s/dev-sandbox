@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Фоновая музыка из папки</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: #111;
+      color: #ddd;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    main {
+      width: min(760px, 100%);
+      text-align: center;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 650;
+    }
+
+    .panel {
+      padding: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .message {
+      opacity: 0.88;
+    }
+
+    .track {
+      margin-top: 14px;
+      font-size: 13px;
+      opacity: 0.72;
+      word-break: break-word;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      background: #eee;
+      color: #111;
+    }
+
+    button.secondary {
+      background: #2d2d2d;
+      color: #eee;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    button[hidden] {
+      display: none;
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      opacity: 0.58;
+    }
+
+    .list {
+      margin-top: 18px;
+      max-height: 180px;
+      overflow: auto;
+      text-align: left;
+      font-size: 12px;
+      opacity: 0.72;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 12px;
+    }
+
+    .list ol {
+      margin: 0;
+      padding-left: 24px;
+    }
+
+    .list li {
+      margin: 3px 0;
+      word-break: break-word;
+    }
+
+    audio {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>Фоновая музыка</h1>
+
+      <div id="message" class="message">
+        Выберите папку с mp3-файлами.
+      </div>
+
+      <div id="track" class="track"></div>
+
+      <div class="controls">
+        <button id="chooseFolderButton">Выбрать папку</button>
+        <button id="startButton" class="secondary" hidden>Запустить музыку</button>
+        <button id="pauseButton" class="secondary" hidden>Пауза</button>
+      </div>
+
+      <div id="hint" class="hint">
+        Приложение читает только выбранную вами папку. Вложенные папки игнорируются.
+      </div>
+
+      <div id="list" class="list" hidden></div>
+    </section>
+  </main>
+
+  <audio id="audio" preload="auto"></audio>
+
+  <script>
+    const audio = document.getElementById("audio");
+    const message = document.getElementById("message");
+    const track = document.getElementById("track");
+    const hint = document.getElementById("hint");
+    const list = document.getElementById("list");
+
+    const chooseFolderButton = document.getElementById("chooseFolderButton");
+    const startButton = document.getElementById("startButton");
+    const pauseButton = document.getElementById("pauseButton");
+
+    let tracks = [];
+    let currentIndex = 0;
+
+    function supportsFolderPicker() {
+      return "showDirectoryPicker" in window;
+    }
+
+    function isMp3FileName(name) {
+      return typeof name === "string" && name.toLowerCase().endsWith(".mp3");
+    }
+
+    function sortTracksByName(a, b) {
+      return a.name.localeCompare(b.name, "ru");
+    }
+
+    function revokeObjectUrls() {
+      for (const item of tracks) {
+        URL.revokeObjectURL(item.url);
+      }
+    }
+
+    function renderTrackList() {
+      if (tracks.length === 0) {
+        list.hidden = true;
+        list.innerHTML = "";
+        return;
+      }
+
+      const items = tracks
+        .map(item => `<li>${escapeHtml(item.name)}</li>`)
+        .join("");
+
+      list.innerHTML = `<ol>${items}</ol>`;
+      list.hidden = false;
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function getMp3FilesFromFolder() {
+      const directoryHandle = await window.showDirectoryPicker({
+        mode: "read"
+      });
+
+      const result = [];
+
+      for await (const [name, handle] of directoryHandle.entries()) {
+        if (handle.kind !== "file") continue;
+        if (!isMp3FileName(name)) continue;
+
+        const file = await handle.getFile();
+
+        result.push({
+          name,
+          file,
+          url: URL.createObjectURL(file)
+        });
+      }
+
+      return result.sort(sortTracksByName);
+    }
+
+    function setPlaylist(nextTracks) {
+      revokeObjectUrls();
+
+      tracks = nextTracks;
+      currentIndex = 0;
+      audio.removeAttribute("src");
+      audio.load();
+
+      renderTrackList();
+
+      if (tracks.length === 0) {
+        message.textContent = "В выбранной папке не найдено mp3-файлов.";
+        track.textContent = "";
+        startButton.hidden = true;
+        pauseButton.hidden = true;
+        return false;
+      }
+
+      message.textContent = `Найдено mp3-файлов: ${tracks.length}.`;
+      track.textContent = "Готово к воспроизведению.";
+      startButton.hidden = false;
+      pauseButton.hidden = true;
+
+      return true;
+    }
+
+    function setCurrentTrack(index) {
+      currentIndex = index;
+
+      const item = tracks[currentIndex];
+      audio.src = item.url;
+
+      track.textContent = `Сейчас играет: ${item.name}`;
+    }
+
+    async function playCurrentTrack() {
+      if (tracks.length === 0) return;
+
+      setCurrentTrack(currentIndex);
+
+      try {
+        await audio.play();
+
+        message.textContent = "Фоновая музыка воспроизводится.";
+        startButton.hidden = true;
+        pauseButton.hidden = false;
+      } catch (error) {
+        message.textContent =
+          "Браузер заблокировал автозапуск. Нажмите «Запустить музыку».";
+        startButton.hidden = false;
+        pauseButton.hidden = true;
+        console.warn("Playback failed:", error);
+      }
+    }
+
+    function playNextTrack() {
+      if (tracks.length === 0) return;
+
+      currentIndex += 1;
+
+      if (currentIndex >= tracks.length) {
+        currentIndex = 0;
+      }
+
+      playCurrentTrack();
+    }
+
+    chooseFolderButton.addEventListener("click", async () => {
+      if (!supportsFolderPicker()) {
+        message.textContent =
+          "Этот браузер не поддерживает выбор папки через File System Access API.";
+        hint.textContent =
+          "Откройте приложение в Chrome, Edge или Chromium-based preview Coder.";
+        return;
+      }
+
+      try {
+        message.textContent = "Читаю выбранную папку…";
+        track.textContent = "";
+        list.hidden = true;
+        list.innerHTML = "";
+
+        const selectedTracks = await getMp3FilesFromFolder();
+
+        if (setPlaylist(selectedTracks)) {
+          await playCurrentTrack();
+        }
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          message.textContent = "Выбор папки отменён.";
+        } else {
+          message.textContent = "Не удалось прочитать выбранную папку.";
+          console.error(error);
+        }
+
+        startButton.hidden = true;
+        pauseButton.hidden = true;
+      }
+    });
+
+    startButton.addEventListener("click", playCurrentTrack);
+
+    pauseButton.addEventListener("click", () => {
+      audio.pause();
+      message.textContent = "Воспроизведение на паузе.";
+      startButton.hidden = false;
+      pauseButton.hidden = true;
+    });
+
+    audio.addEventListener("ended", playNextTrack);
+
+    audio.addEventListener("error", () => {
+      const failedTrack = tracks[currentIndex];
+
+      console.warn("Не удалось воспроизвести файл:", failedTrack?.name, audio.error);
+
+      if (tracks.length <= 1) {
+        message.textContent = "Не удалось воспроизвести выбранный mp3-файл.";
+        startButton.hidden = false;
+        pauseButton.hidden = true;
+        return;
+      }
+
+      playNextTrack();
+    });
+
+    window.addEventListener("beforeunload", revokeObjectUrls);
+
+    if (!supportsFolderPicker()) {
+      message.textContent =
+        "Ваш браузер не поддерживает выбор папки.";
+      hint.textContent =
+        "Нужен Chrome, Edge или Chromium-based preview Coder.";
+      chooseFolderButton.disabled = true;
+    }
+  </script>
+</body>
+</html>

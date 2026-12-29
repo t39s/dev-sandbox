@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Фоновая музыка</title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #111;
+      color: #ddd;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .status {
+      max-width: 720px;
+      line-height: 1.5;
+      opacity: 0.8;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .track {
+      margin-top: 12px;
+      font-size: 13px;
+      opacity: 0.65;
+      word-break: break-word;
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    button[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="status">
+    <div id="message">Загрузка списка mp3-файлов…</div>
+    <div id="track" class="track"></div>
+    <button id="startButton" hidden>Запустить музыку</button>
+  </main>
+
+  <audio id="audio" preload="auto"></audio>
+
+  <script>
+    const audio = document.getElementById("audio");
+    const message = document.getElementById("message");
+    const trackLabel = document.getElementById("track");
+    const startButton = document.getElementById("startButton");
+
+    let tracks = [];
+    let currentIndex = 0;
+
+    function decodeFileName(value) {
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value;
+      }
+    }
+
+    function isMp3Path(path) {
+      return /\.mp3(?:$|\?)/i.test(path);
+    }
+
+    function normalizePath(path) {
+      return path
+        .replace(/^\.?\//, "")
+        .split("#")[0]
+        .split("?")[0];
+    }
+
+    function isSameFolderMp3(path) {
+      const cleanPath = normalizePath(decodeFileName(path));
+
+      if (!isMp3Path(cleanPath)) return false;
+      if (cleanPath.includes("/")) return false;
+      if (cleanPath === "index.html") return false;
+
+      return true;
+    }
+
+    async function loadDirectoryMp3List() {
+      const response = await fetch("./", { cache: "no-store" });
+
+      if (!response.ok) {
+        throw new Error("Не удалось получить список файлов из текущей папки.");
+      }
+
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+
+      const links = Array.from(doc.querySelectorAll("a[href]"))
+        .map(link => link.getAttribute("href"))
+        .filter(Boolean)
+        .map(decodeFileName)
+        .filter(isSameFolderMp3)
+        .map(normalizePath);
+
+      return Array.from(new Set(links)).sort((a, b) => a.localeCompare(b, "ru"));
+    }
+
+    function setCurrentTrack(index) {
+      currentIndex = index;
+      const fileName = tracks[currentIndex];
+
+      audio.src = encodeURI(fileName);
+      trackLabel.textContent = `Сейчас играет: ${fileName}`;
+    }
+
+    async function playCurrentTrack() {
+      setCurrentTrack(currentIndex);
+
+      try {
+        await audio.play();
+        message.textContent = "Фоновая музыка воспроизводится.";
+        startButton.hidden = true;
+      } catch {
+        message.textContent =
+          "Браузер заблокировал автозапуск. Нажмите кнопку, чтобы запустить музыку.";
+        startButton.hidden = false;
+      }
+    }
+
+    audio.addEventListener("ended", () => {
+      currentIndex += 1;
+
+      if (currentIndex >= tracks.length) {
+        currentIndex = 0;
+      }
+
+      playCurrentTrack();
+    });
+
+    audio.addEventListener("error", () => {
+      console.warn("Не удалось воспроизвести файл:", tracks[currentIndex]);
+
+      currentIndex += 1;
+
+      if (currentIndex >= tracks.length) {
+        currentIndex = 0;
+      }
+
+      playCurrentTrack();
+    });
+
+    startButton.addEventListener("click", () => {
+      playCurrentTrack();
+    });
+
+    async function init() {
+      try {
+        tracks = await loadDirectoryMp3List();
+
+        if (tracks.length === 0) {
+          message.textContent =
+            "В текущей папке не найдено mp3-файлов. Убедитесь, что они лежат рядом с index.html.";
+          return;
+        }
+
+        message.textContent = `Найдено mp3-файлов: ${tracks.length}.`;
+        await playCurrentTrack();
+      } catch (error) {
+        message.textContent =
+          "Не удалось автоматически получить список mp3-файлов. Вероятно, локальный сервер не отдаёт список содержимого папки.";
+        trackLabel.textContent =
+          "Нужен directory listing для текущей папки или серверный endpoint со списком файлов.";
+        console.error(error);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
