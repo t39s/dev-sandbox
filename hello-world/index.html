@@ -15,6 +15,17 @@
       font-family: system-ui, sans-serif;
     }
 
+    main {
+      width: min(94vw, 960px);
+      padding-block: 1rem;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      background: #20232a;
+    }
+
     h1 {
       margin: 0;
       padding: 1rem;
@@ -27,6 +38,10 @@
 <body>
   <main>
     <h1>Hello World</h1>
+    <video controls playsinline preload="metadata" aria-label="Bird flying over a city">
+      <source src="bird-over-city.mp4" type="video/mp4">
+      <a href="bird-over-city.mp4">Download the video</a>
+    </video>
   </main>
 </body>
 </html>
