@@ -59,6 +59,7 @@ button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;s
 #speed i::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:100%;box-shadow:0 1px 3px #241c192b}
 #speed[aria-pressed=true] i{background:var(--action)}
 #speed[aria-pressed=true] i::before{transform:translateX(18px)}
+.version{margin-top:8px;font-size:11px;line-height:14px;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -92,6 +93,7 @@ button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;s
     </button>
   </div>
   <button id="speed" aria-pressed="false">Ускорение ×60<i aria-hidden="true"></i></button>
+  <small class="version">Версия 0.2.0</small>
 </main>
 <script>
 'use strict';
