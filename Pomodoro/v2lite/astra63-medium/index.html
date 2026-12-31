@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Pomodoro</title>
+<style>
+*{box-sizing:border-box}
+:root{--surface:#fff;--ink:#131315;--secondary:#626267;--button:#f2f2f7;--track:#e9e9ee;--work:#ff9500;--rest:#28b85a;--start:#087939;--go:#ddf7e5;--pause:#a54c00;--hold:#ffeed9}
+@media(prefers-color-scheme:dark){
+:root{--surface:#000;--ink:#fff;--secondary:#b1b1b7;--button:#1c1c1e;--track:#262628;--work:#ff9f0a;--rest:#30d158;--start:#30d158;--go:#082b14;--pause:#ff9f0a;--hold:#352204}
+}
+body{margin:0;background:var(--surface);color:var(--ink);font:17px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:100%;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+main{--accent:var(--work);display:flex;flex-direction:column;align-items:center;width:min(100%,410px);gap:clamp(14px,calc(10svh - 40px),38px)}
+main.rest{--accent:var(--rest)}
+button{appearance:none;display:grid;place-items:center;font:inherit;font-weight:500;cursor:pointer;background:var(--button);color:var(--ink);padding:0;border:0;border-radius:999px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:active{opacity:.68;transform:scale(.96)}
+button:focus-visible{outline:3px solid #007aff;outline-offset:3px}
+#series{display:grid;grid-template-columns:repeat(9,28px);grid-template-rows:44px 44px;row-gap:10px;justify-items:center}
+#series button{width:44px;height:44px;color:var(--secondary);font-variant-numeric:tabular-nums}
+#series [aria-pressed=true]{background:var(--accent);color:#161000;font-weight:650}
+.dial{width:min(100%,clamp(226px,calc(65svh - 70px),374px));aspect-ratio:1;position:relative}
+.dial svg{width:100%;height:100%;display:block}
+#arc{stroke:var(--accent)}
+.face{position:absolute;inset:0;display:grid;place-items:center;container-type:inline-size}
+#time{font-size:64px;font-size:23cqi;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.047em;padding-right:.047em}
+#phase{position:absolute;top:66%;font-size:17px;font-size:5.7cqi;color:var(--secondary);font-weight:500}
+.controls{width:min(100%,324px);display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;justify-items:center}
+.controls button{width:min(100%,68px);aspect-ratio:1}
+#toggle{grid-column:2;width:clamp(76px,13svh,94px);color:var(--start);background:var(--go)}
+#toggle.running{color:var(--pause);background:var(--hold)}
+#toggle:not(.running) .pause,.running .play,#demo[aria-pressed=true] .mode-slash,[hidden]{display:none}
+#demo{width:68px;height:48px;color:var(--secondary)}
+#demo svg{width:54px}
+@media(max-height:560px){main{gap:10px}#series{row-gap:4px}.dial{width:min(100%,40svh)}}
+</style>
+</head>
+<body>
+<main aria-label="Pomodoro">
+<div id="series" role="group" aria-label="Интервалы"></div>
+<div class="dial">
+<svg viewBox="0 0 260 260" aria-hidden="true" fill="none" stroke-width="6">
+<circle cx="130" cy="130" r="118" stroke="var(--track)"/>
+<circle id="arc" cx="130" cy="130" r="118" stroke-linecap="round" stroke-dasharray="741.42" transform="rotate(-90 130 130)"/>
+</svg>
+<div class="face"><span id="time" role="timer">25:00</span><span id="phase" aria-live="polite">Работа</span></div>
+</div>
+<div class="controls">
+<button hidden id="reset" aria-label="Сбросить интервал">
+<svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3.54 15.08 A9 9 0 1 0 3.54 8.92"/><path d="M3.54 3.92 V8.92 H8.54"/></svg></button>
+<button id="toggle" aria-label="Запустить">
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<polygon class="play" points="6 3 20 12 6 21 6 3"/>
+<g class="pause"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></g></svg></button>
+<button hidden id="next" aria-label="Следующий интервал">
+<svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
+</div>
+<button id="demo" aria-label="Демонстрационный режим" aria-pressed="false">
+<svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true">
+<g transform="translate(16 8) scale(1.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/>
+<path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
+</g><line class="mode-slash" x1="54" y1="6" x2="10" y2="42" stroke="#D95C4D" stroke-width="3" stroke-linecap="round"/>
+</svg></button>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const lengths=[25,5,25,5,25,5,25,15];
+let demo=false, index=0, deadline=null, ticker=null, audio;
+const unit=()=>demo?1000:60000;
+const duration=()=>lengths[index]*unit();
+let remaining=duration();
+const keys=lengths.map((n,i)=>{
+  const b=document.createElement('button');
+  b.textContent=n;
+  b.style.gridColumn=(i+1)+' / span 2';
+  b.style.gridRow=1+i%2;
+  b.onclick=()=>select(i);
+  $('series').append(b);
+  return b;
+});
+function unlock(){
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!audio||audio.state==='closed') audio=new C();
+    if(audio.state!=='running') audio.resume().catch(()=>{});
+  }catch{}
+}
+function signal(work){
+  if(!audio||audio.state!=='running') return;
+  try{
+    const start=audio.currentTime+.01;
+    function beep(t,hz,d){
+      const o=audio.createOscillator(), g=audio.createGain();
+      o.type='sine'; o.frequency.value=hz;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(.25,t+.015);
+      g.gain.setValueAtTime(.25,t+d-.05);
+      g.gain.linearRampToValueAtTime(0,t+d);
+      o.connect(g);g.connect(audio.destination);
+      o.onended=()=>{o.disconnect();g.disconnect()};
+      o.start(t);o.stop(t+d);
+    }
+    if(work){beep(start,880,.18);beep(start+.32,880,.18)}
+    else beep(start,660,.8);
+  }catch{}
+}
+function paint(){
+  const s=Math.ceil(remaining/1000);
+  const label=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  if($('time').textContent!==label) $('time').textContent=label;
+  $('arc').style.strokeDashoffset=741.42*(1-remaining/duration());
+}
+function refresh(){
+  const rest=index%2===1, running=deadline!==null;
+  document.querySelector('main').classList.toggle('rest',rest);
+  $('phase').textContent=rest?'Перерыв':'Работа';
+  keys.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(i===index));
+    b.setAttribute('aria-label',(i%2?'Перерыв':'Работа')+' '+(1+(i>>1))+' из 4, '+lengths[i]+(demo?' секунд':' минут'));
+  });
+  $('toggle').classList.toggle('running',running);
+  $('toggle').setAttribute('aria-label',running?'Приостановить':remaining===duration()?'Запустить':'Продолжить');
+  $('reset').hidden=$('next').hidden=!demo;
+  $('demo').setAttribute('aria-pressed',String(demo));
+  paint();
+}
+function select(i){
+  clearInterval(ticker);
+  deadline=null;index=i%8;remaining=duration();
+  refresh();
+}
+function update(audible=true){
+  if(deadline===null)return;
+  const now=Date.now(), late=now-deadline;
+  if(late>=0){
+    const cycle=130*unit();
+    deadline+=Math.floor(late/cycle)*cycle;
+    if(audible && late<1000)signal(index%2===0);
+    do{index=(index+1)%8;deadline+=duration()}while(now>=deadline);
+    remaining=deadline-now;
+    refresh();
+  }else{
+    remaining=Math.min(duration(),-late);
+    paint();
+  }
+}
+$('toggle').onclick=()=>{
+  unlock();
+  if(deadline===null){
+    deadline=Date.now()+remaining;
+    ticker=setInterval(update,100);
+  }else{
+    update(false);clearInterval(ticker);deadline=null;
+  }
+  refresh();
+};
+$('next').onclick=()=>{update(false);select(index+1)};
+$('reset').onclick=()=>{update(false);select(index)};
+$('demo').onclick=()=>{demo=!demo;select(0)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+window.addEventListener('pageshow',()=>update());
+refresh();
+</script>
+</body>
+</html>

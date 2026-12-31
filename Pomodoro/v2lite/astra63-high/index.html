@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Pomodoro</title>
+<style>
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  --page: #fff;
+  --ink: #000;
+  --secondary: #f2f2f7;
+  --label: rgba(60,60,67,.72);
+  --work: #D95C4D;
+  --rest: #35A477;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #000;
+    --ink: #fff;
+    --secondary: #2c2c2e;
+    --label: rgba(235,235,245,.74);
+  }
+}
+body {
+  box-sizing: border-box;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+           max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  display: flex;
+  background: var(--page);
+  color: var(--ink);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px 16px;
+  border: 1px solid rgba(128,128,128,.22);
+  border-radius: 24px;
+  background: rgba(128,128,128,.055);
+  font-family: inherit;
+  margin: auto;
+  max-width: 430px;
+}
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  background: var(--secondary,rgba(128,128,128,.12));
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: opacity .12s ease-out;
+}
+button:active { opacity: .63; }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+[hidden] { display: none !important; }
+svg { display: block; pointer-events: none; }
+.intervals {
+  width: 236px;
+  display: grid;
+  grid-template-rows: 40px 40px;
+  grid-auto-columns: 40px;
+  grid-auto-flow: column;
+  gap: 16px;
+}
+.intervals button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--label,#888888);
+  --tone: var(--work);
+  position: relative;
+}
+.intervals button::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
+.intervals button:nth-child(even) { transform: translateX(28px); --tone: var(--rest); }
+.intervals [aria-pressed="true"] { background: var(--tone); color: white; }
+#dial { background: transparent; border: 0; outline: none; box-shadow: none; }
+#time { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
+.controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; width: 100%; }
+.controls button { height: 96px; border-radius: 16px; }
+#reset { grid-column: 1; }
+#toggle { grid-column: 2; background: #303030; color: white; }
+#next { grid-column: 3; }
+#mode { width: 64px; height: 48px; border-radius: 12px; }
+#mode[aria-pressed="true"] .mode-slash { display: none; }
+</style>
+</head>
+<body>
+<main aria-label="Pomodoro">
+  <div class="intervals" role="group" aria-label="Интервалы">
+    <button type="button" aria-pressed="true">25</button>
+    <button type="button" aria-pressed="false">5</button>
+    <button type="button" aria-pressed="false">25</button>
+    <button type="button" aria-pressed="false">5</button>
+    <button type="button" aria-pressed="false">25</button>
+    <button type="button" aria-pressed="false">5</button>
+    <button type="button" aria-pressed="false">25</button>
+    <button type="button" aria-pressed="false">15</button>
+  </div>
+  <svg id="dial" width="260" height="260" viewBox="0 0 260 260" role="timer" aria-labelledby="phase time">
+    <circle cx="130" cy="130" r="118" fill="none" stroke="#888888" opacity=".12" stroke-width="6"/>
+    <circle id="ring" cx="130" cy="130" r="118" fill="none" stroke="#D95C4D" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="741.42" stroke-dashoffset="0" transform="rotate(-90 130 130)"/>
+    <text id="time" x="130" y="137" text-anchor="middle" fill="currentColor" font-size="58" font-weight="500">25:00</text>
+    <text id="phase" x="130" y="164" text-anchor="middle" fill="currentColor" font-size="15" opacity=".55">Работа</text>
+  </svg>
+  <div class="controls">
+    <button id="reset" type="button" aria-label="Сбросить интервал" hidden>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.54 15.08 A9 9 0 1 0 3.54 8.92"/>
+        <path d="M3.54 3.92 V8.92 H8.54"/>
+      </svg>
+    </button>
+    <button id="toggle" type="button" aria-label="Запустить">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon id="play" points="6 3 20 12 6 21 6 3"/>
+        <g id="pause" display="none">
+          <rect x="6" y="4" width="4" height="16" rx="1"/>
+          <rect x="14" y="4" width="4" height="16" rx="1"/>
+        </g>
+      </svg>
+    </button>
+    <button id="next" type="button" aria-label="Следующий интервал" hidden>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="5 4 15 12 5 20 5 4"/>
+        <line x1="19" x2="19" y1="5" y2="19"/>
+      </svg>
+    </button>
+  </div>
+  <button id="mode" type="button" aria-label="Демонстрационный режим" aria-pressed="false">
+    <svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true">
+      <g transform="translate(16 8) scale(1.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 18h8"/>
+        <path d="M3 22h18"/>
+        <path d="M14 22a7 7 0 1 0 0-14h-1"/>
+        <path d="M9 14h2"/>
+        <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/>
+        <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
+      </g>
+      <line class="mode-slash" x1="54" y1="6" x2="10" y2="42" stroke="#D95C4D" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </button>
+</main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const steps = Array.from(document.querySelectorAll('.intervals button'));
+  const units = steps.map(button => Number(button.textContent));
+  const cycle = units.reduce((sum, n) => sum + n, 0);
+  const mode = byId('mode'), toggle = byId('toggle');
+  const reset = byId('reset'), next = byId('next');
+  const ring = byId('ring'), time = byId('time'), phase = byId('phase');
+  const unit = () => demo ? 1000 : 60000;
+  const duration = () => units[index] * unit();
+  const following = () => (index + 1) % units.length;
+  const two = n => String(n).padStart(2, '0');
+  let demo = false, index = 0, remaining = duration();
+  let deadline = 0, ticker = null, audio = null;
+
+  function enableAudio() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      if (!audio || audio.state === 'closed') audio = new Context();
+      if (audio.state !== 'running') audio.resume().catch(() => {});
+    } catch { audio = null; }
+  }
+
+  function tone(start, hz, length) {
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
+    const end = start + length;
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(hz, start);
+    volume.gain.setValueAtTime(0, start);
+    volume.gain.linearRampToValueAtTime(.25, start + .015);
+    volume.gain.setValueAtTime(.25, end - .05);
+    volume.gain.linearRampToValueAtTime(0, end);
+    oscillator.connect(volume);
+    volume.connect(audio.destination);
+    oscillator.onended = () => { oscillator.disconnect(); volume.disconnect(); };
+    oscillator.start(start);
+    oscillator.stop(end);
+  }
+
+  function signal(workEnded) {
+    if (!audio || audio.state !== 'running') return;
+    try {
+      const start = audio.currentTime;
+      if (workEnded) {
+        tone(start, 880, .18);
+        tone(start + .32, 880, .18);
+      } else {
+        tone(start, 660, .8);
+      }
+    } catch { /* Отсчёт продолжается и при недоступном звуке. */ }
+  }
+
+  function showTime() {
+    const seconds = Math.ceil(remaining / 1000);
+    const value = two(Math.floor(seconds / 60)) + ':' + two(seconds % 60);
+    if (time.textContent !== value) time.textContent = value;
+    ring.setAttribute('stroke-dashoffset', 741.42 * (1 - remaining / duration()));
+  }
+
+  function showPhase() {
+    steps.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+    phase.textContent = index % 2 ? 'Перерыв' : 'Работа';
+    ring.setAttribute('stroke', index % 2 ? '#35A477' : '#D95C4D');
+  }
+
+  function showControls() {
+    const running = ticker !== null;
+    byId('play').setAttribute('display', running ? 'none' : 'inline');
+    byId('pause').setAttribute('display', running ? 'inline' : 'none');
+    toggle.setAttribute('aria-label', running ? 'Пауза' :
+      remaining < duration() ? 'Продолжить' : 'Запустить');
+    reset.hidden = next.hidden = !demo;
+    mode.setAttribute('aria-pressed', demo);
+  }
+
+  function tick() {
+    if (ticker === null) return;
+    const now = Date.now();
+    if (now >= deadline) {
+      // Целые серии не меняют номер фазы. Отсчёт сохраняет исходную шкалу времени.
+      const period = cycle * unit();
+      const elapsed = now - deadline;
+      deadline += Math.floor(elapsed / period) * period;
+      do {
+        index = following();
+        deadline += duration();
+      } while (now >= deadline);
+      showPhase();
+      if (elapsed < 1000) signal(index % 2 === 1);
+    }
+    remaining = Math.min(duration(), deadline - now);
+    showTime();
+  }
+
+  function stop() {
+    clearInterval(ticker);
+    ticker = null;
+  }
+
+  function select(i) {
+    stop();
+    index = i;
+    remaining = duration();
+    showPhase();
+    showTime();
+    showControls();
+  }
+
+  toggle.addEventListener('click', () => {
+    enableAudio();
+    if (ticker === null) {
+      deadline = Date.now() + remaining;
+      ticker = setInterval(tick, 100);
+    } else {
+      tick();
+      stop();
+    }
+    showControls();
+  });
+
+  steps.forEach((button, i) => button.addEventListener('click', () => select(i)));
+  reset.addEventListener('click', () => select(index));
+  next.addEventListener('click', () => select(following()));
+  mode.addEventListener('click', () => {
+    demo = !demo;
+    select(0);
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  window.addEventListener('pageshow', tick);
+  select(0);
+})();
+</script>
+</body>
+</html>
