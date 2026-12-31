@@ -43,19 +43,24 @@ p{color:#acbdd2;font-size:13px;margin:6px 0 12px}section{display:flex;justify-co
 aside{height:26px;line-height:26px}
 body:has(#panel:not([hidden])) #bar{margin:0 0 5px}
 body:has(#panel:not([hidden])) #go{width:54px;height:54px}
+h1{flex:none;margin:0;padding:14px 0 0;text-align:center;font-size:20px;line-height:26px;font-weight:600}
+body:has(#panel:not([hidden])) h1{display:none}
+#version{display:block;text-align:right;font-size:12px;line-height:16px;color:#99a9bd;margin-top:10px}
 </style>
+<h1>Двойной маятник</h1>
 <main><canvas id="view" aria-label="Перетащите голубой или бирюзовый груз"></canvas></main>
 <aside><span id="guide"></span><span id="hint" hidden></span></aside>
 <nav id="bar"><button id="reset" aria-label="Повторить"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg></button><button id="go"></button><button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="panel">•••</button></nav>
 <div id="panel" hidden><header>Управление<button id="done">Готово</button></header>
 <nav><label><input id="tail" type="checkbox" checked>След</label><label><input id="dual" type="checkbox">Второй маятник</label><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option></select></nav>
-<footer><button id="setup">Углы и параметры</button><button id="stats">Измерения</button></footer>
+<footer><button id="setup">Параметры</button><button id="stats">Измерения</button></footer>
 <p id="help">Потяните груз и отпустите. На паузе можно по очереди установить оба груза.</p><div id="settings" hidden>
 <p>Углы от вертикали вниз по часовой стрелке. Изменение параметра сбрасывает движение.</p><div id="fields"></div><button id="original">Вернуть исходные значения</button></div>
 <div id="data" hidden>
 <header><span id="clock"></span><span id="a1"></span> · <span id="a2"></span></header>
 <section>Кинетическая<b id="kin"></b></section><section>Потенциальная<b id="pot"></b></section><section>Полная энергия<b id="total"></b></section><section>Отклонение<b id="err"></b></section>
-<p>Второй маятник стартует с разницей в 0,01° по первому углу.</p><section>Расстояние грузов №2<b id="distance"></b></section></div></div>
+<p>Второй маятник стартует с разницей в 0,01° по первому углу.</p><section>Расстояние грузов №2<b id="distance"></b></section></div>
+<small id="version">Версия 0.1.1-rc.1</small></div>
 <script id="physics">
 const rad=Math.PI/180, g=9.81, h=.001;
 const defaults={a:150,b:90,L:1,R:1,m:1,n:1};
