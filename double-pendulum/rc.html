@@ -60,7 +60,7 @@ body:has(#panel:not([hidden])) h1{display:none}
 <header><span id="clock"></span><span id="a1"></span> · <span id="a2"></span></header>
 <section>Кинетическая<b id="kin"></b></section><section>Потенциальная<b id="pot"></b></section><section>Полная энергия<b id="total"></b></section><section>Отклонение<b id="err"></b></section>
 <p>Второй маятник стартует с разницей в 0,01° по первому углу.</p><section>Расстояние грузов №2<b id="distance"></b></section></div>
-<small id="version">Версия 0.1.1-rc.1</small></div>
+<small id="version">Версия 0.1.2-rc.1</small></div>
 <script id="physics">
 const rad=Math.PI/180, g=9.81, h=.001;
 const defaults={a:150,b:90,L:1,R:1,m:1,n:1};
@@ -145,7 +145,7 @@ function tab(id){
  }
  $('help').hidden=!!id;
  $('help').textContent=$('dual').checked?'Оранжевый маятник стартует с разницей 0,01° по первому углу.':'Потяните груз и отпустите. На паузе можно по очереди установить оба груза.';
- refresh();$('panel').scrollTop=0
+ refresh();$('panel').scrollTop=0;draw()
 }
 $('menu').onclick=$('done').onclick=()=>{
  $('panel').hidden=!$('panel').hidden;$('menu').setAttribute('aria-expanded',!$('panel').hidden);tab('');resize()
@@ -237,6 +237,16 @@ function draw(){
   ctx.setLineDash([]);disk(x,y,i?10:13,i?'#ffc078':'#80aaff');disk(X,Y,i?11:14,i?'#ff805e':'#64efcf')
  }
  disk(0,0,5,'#fff');
+ if(!$('panel').hidden&&!$('settings').hidden){
+  const [x,y,X,Y]=pts[0];
+  ctx.save();
+  ctx.fillStyle='#081727';
+  ctx.font='bold 16px system-ui, sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('1',x*k,y*k);
+  ctx.fillText('2',X*k,Y*k);
+  ctx.restore()
+ }
  if(drag){
   const v=pts[0],j=drag.j;
   ctx.beginPath();ctx.arc(j?v[0]*k:0,j?v[1]*k:0,(j?p.R:p.L)*k,0,Math.PI*2);
