@@ -1,0 +1,222 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Двойной маятник</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:560px;background:#080e18;color:#f2f6ff;font:15px system-ui;font-variant-numeric:tabular-nums;color-scheme:dark}
+main{height:100dvh;display:flex;flex-direction:column;padding:0 12px 10px;gap:6px}
+header,footer,.row,section{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{height:44px;font-size:18px;font-weight:650}time{color:#82eed9;font-size:16px}
+canvas{touch-action:none;flex:1;min-height:0;width:calc(100% + 24px);margin:0 -12px;background:radial-gradient(closest-side,#142739,#080e18);user-select:none;-webkit-touch-callout:none}
+button,select,.toggle{font:inherit;font-weight:550;color:inherit;background:#192638;border:0;border-radius:15px;height:46px;touch-action:manipulation;display:grid;place-items:center;flex:1;padding:0 7px}
+button:active{opacity:.7}select{flex:none}.toggle{position:relative}.toggle input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.toggle:has(:checked){background:#143835;color:#80f4dc}.orange:has(:checked){background:#462921;color:#ffad89}
+#go{background:#80f4dc;color:#09221e;flex:2;font-size:18px;height:54px}
+section{justify-content:center;gap:25px;font-size:17px}#a1{color:#91baff}#a2{color:#80f4dc}
+aside{text-align:center;color:#b1c2d6;font-size:13px;min-height:20px}#hint{color:#ffb897}
+dialog{background:#101b2a;color:inherit;width:min(100%,520px);border:0;border-radius:24px 24px 0 0;margin:auto auto 0;padding:14px 18px 24px;max-height:88dvh}
+dialog::backdrop{background:#0007}dialog header{position:sticky;top:-14px;background:#101b2a;height:56px}dialog button{flex:none;color:#80f4dc;padding:0 15px}
+#fields label{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:8px}input[type=range]{grid-column:span 2;width:100%;height:30px;accent-color:#80f4dc}output{color:#80f4dc}
+article{display:flex;align-items:center;gap:10px}article button{width:44px;font-size:20px;padding:0}article output{width:68px;text-align:center}
+p{color:#afbed3}b{float:right;color:white}small{color:#b4c6db}
+@media(max-height:610px){main{gap:2px}header{height:34px}#go{height:46px}}
+</style>
+<main><header>Двойной маятник<time id="clock"></time></header>
+<section><span>① <strong id="a1"></strong></span><span>② <strong id="a2"></strong></span></section>
+<canvas id="view"></canvas>
+<aside><span id="tip">Потяните любой груз, чтобы задать угол</span><span id="hint"></span></aside>
+<div class="row"><label class="toggle"><input id="tail" type="checkbox" checked>След</label><label class="toggle orange" style="flex:1.55"><input id="dual" type="checkbox">+ Маятник</label><select aria-label="Скорость" id="speed"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+<footer><button id="reset">Сброс</button><button id="go"></button><button id="tune">Углы</button></footer>
+<div class="row"><button id="config">Длины и массы</button><button id="data">Энергия ↗</button></div></main>
+<dialog id="sheet"><header><span id="title"></span><button id="close">Готово</button></header>
+<div id="fields"><div id="angles"></div><div id="lengths"></div></div>
+<div id="stats"><p>Кинетическая <b id="kin"></b></p><p>Потенциальная <b id="pot"></b></p><p>Полная <b id="total"></b></p><p>Отклонение <b id="err"></b></p></div></dialog>
+<script id="physics">
+const rad=Math.PI/180, g=9.81, h=.001;
+const defaults={a:150,b:90,L:1,R:1,m:1,n:1};
+function initial(p,offset=0){return [(p.a+offset)*rad,p.b*rad,0,0]}
+function position([a,b],{L,R}){
+ const x=-L*Math.sin(a),y=L*Math.cos(a);
+ return [x,y,x-R*Math.sin(b),y+R*Math.cos(b)]
+}
+function energy([a,b,u,v],{L,R,m,n}){
+ const K=.5*(m+n)*(L*u)**2+.5*n*(R*v)**2+n*L*R*u*v*Math.cos(a-b);
+ const U=2*g*((m+n)*L*Math.sin(a/2)**2+n*R*Math.sin(b/2)**2);
+ return [K,U,K+U]
+}
+function drift(e,e0){return e0===0?null:100*(e-e0)/e0}
+function rate([a,b,u,v],{L,R,m,n}){
+ const s=Math.sin(a-b),c=Math.cos(a-b),M=m+n;
+ // Solve the coupled equations for L*a'' and R*b''.
+ const f=-M*g*Math.sin(a)-n*R*v*v*s;
+ const q=L*u*u*s-g*Math.sin(b);
+ const z=(f-n*c*q)/(m+n*s*s);
+ return [u,v,z/L,(q-c*z)/R]
+}
+function shift(y,k,t){return [y[0]+t*k[0],y[1]+t*k[1],y[2]+t*k[2],y[3]+t*k[3]]}
+function step(y,p){
+ const a=rate(y,p),b=rate(shift(y,a,h/2),p),c=rate(shift(y,b,h/2),p),d=rate(shift(y,c,h),p);
+ for(let i=0;i<4;i++) y[i]+=h/6*(a[i]+2*b[i]+2*c[i]+d[i])
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('view'),ctx=cv.getContext('2d'),p={...defaults};
+const fmt=(x,k=2)=>x.toFixed(k).replace('.',',');
+
+const controls={}
+function sync(){
+ for(const key of ['a','b']){
+ const [r,o]=controls[key];r.value=p[key];o.textContent=fmt(p[key],1)+'°'
+ }
+}
+for(const [id,target,name] of [['tune','angles','Начальные углы'],['config','lengths','Длины и массы'],['data','stats','Энергия первого маятника']]){
+ $(id).onclick=()=>{for(const t of ['angles','lengths','stats'])$(t).hidden=t!==target
+ $('title').textContent=name;$('sheet').showModal()}
+}
+$('close').onclick=()=>$('sheet').close()
+let drag=null
+function scale(){return (Math.min(W,H)/2-19)/(p.L+p.R)}
+function pointer(e){
+ const rect=cv.getBoundingClientRect()
+ return [e.clientX-rect.left-W/2,e.clientY-rect.top-H/2]
+}
+function degrees(t){return Math.atan2(Math.sin(t),Math.cos(t))/rad}
+cv.onpointerdown=e=>{
+ if(drag||e.button!==0)return
+ const [x,y]=pointer(e),s=systems[0].y,q=position(s,p).map(v=>v*scale())
+ const d=[0,2].map(i=>Math.hypot(x-q[i],y-q[i+1]))
+ if(Math.min(...d)>29)return
+ const i=d[0]<=d[1]?0:2
+ e.preventDefault();cv.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,i,dx:q[i]-x,dy:q[i+1]-y}
+ p.a=degrees(s[0]);p.b=degrees(s[1]);cancelAnimationFrame(request);sync();reset()
+}
+cv.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ const [x,y]=pointer(e),q=position(systems[0].y,p),{i,dx,dy}=drag
+ const X=x+dx-(i?q[0]*scale():0),Y=y+dy-(i?q[1]*scale():0)
+ if(Math.hypot(X,Y)<4)return
+ p[i?'b':'a']=Math.round(Math.atan2(-X,Y)/rad*10)/10
+ sync();reset()
+}
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
+ if(drag&&drag.id===e.pointerId){drag=null;draw()}
+}
+
+let systems,ticks,e0,running=false,last,rest=0,speed=1,W,H;
+function system(offset){
+ const y=initial(p,offset);
+ return {y,path:[position(y,p)]}
+}
+function reset(){
+ running=false;rest=ticks=0;systems=[system(0)];
+ if($('dual').checked)systems.push(system(.01));
+ $('hint').hidden=systems.length===1;
+ e0=energy(systems[0].y,p)[2];$('go').textContent='▶ Запуск';draw()
+}
+function advance(now){
+ rest+=(now-last)*speed;last=now;
+ while(rest>=1){
+  ticks++;rest--;
+  for(const s of systems){
+   step(s.y,p);
+   if(ticks%10===0){
+    s.path.push(position(s.y,p));
+    if(s.path.length>1001)s.path.shift()
+   }
+  }
+ }
+}
+let request;
+function loop(){
+ if(!running)return;
+ advance(performance.now());draw();request=requestAnimationFrame(loop)
+}
+function pause(){
+ if(running)advance(performance.now());
+ running=false;cancelAnimationFrame(request);$('go').textContent='▶ Запуск';draw()
+}
+$('go').onclick=()=>{
+ if(drag)return;if(running)return pause();
+ running=true;last=performance.now();$('go').textContent='Ⅱ Пауза';loop()
+};
+$('speed').onchange=()=>{if(running)advance(performance.now());speed=+$('speed').value};
+$('tail').onchange=draw;
+$('reset').onclick=$('dual').onchange=()=>{cancelAnimationFrame(request);reset()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+for(const [key,name,min,max,inc,unit] of [
+ ['a','Угол 1',-180,180,.1,'°'],['b','Угол 2',-180,180,.1,'°'],
+ ['L','Длина 1',.5,2,.05,' м'],['R','Длина 2',.5,2,.05,' м'],
+ ['m','Масса 1',.5,5,.1,' кг'],['n','Масса 2',.5,5,.1,' кг']]){
+ const label=document.createElement('label'),o=document.createElement('output'),r=document.createElement('input');
+ Object.assign(r,{type:'range',min,max,step:inc,value:p[key]});
+ const show=()=>o.textContent=fmt(p[key],inc===1?0:inc===.1?1:2)+unit;
+ r.oninput=()=>{p[key]=+r.value;show();cancelAnimationFrame(request);reset()};
+ show();label.append(name,o,r);
+ if(unit==='°'){
+ controls[key]=[r,o];const bar=document.createElement('article')
+ for(const sign of [-1,1]){
+ const btn=document.createElement('button');btn.textContent=sign<0?'−':'+'
+ btn.onclick=e=>{e.preventDefault();r.value=(+r.value+sign*.1).toFixed(1);r.oninput()}
+ bar.append(btn);if(sign<0)bar.append(o)
+ }
+ label.insertBefore(bar,r);$('angles').append(label)
+ }else $('lengths').append(label)
+}
+function line(x,y,X,Y,color,width){
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+}
+function disk(x,y,r,color){
+ ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#09121d';ctx.stroke()
+}
+function draw(){
+ const radius=Math.min(W,H)/2-19,k=radius/(p.L+p.R);
+ ctx.clearRect(-W/2,-H/2,W,H);ctx.lineCap='round';
+ ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.strokeStyle='#29394b';ctx.lineWidth=1;ctx.stroke();
+ ctx.setLineDash([3,6]);line(0,0,0,radius,'#506177',1);ctx.setLineDash([]);
+ const pts=systems.map(s=>position(s.y,p));
+ if($('tail').checked)systems.forEach(({path},j)=>{
+  ctx.strokeStyle=j?'#ff8b67':'#5eead4';ctx.lineWidth=1.7;ctx.lineJoin='round';
+  for(let i=0;i<path.length;i+=10){
+   ctx.globalAlpha=.78*Math.max(0,1-((path.length-1-i)*10+ticks%10)/10000);
+   ctx.beginPath();ctx.moveTo(path[i][2]*k,path[i][3]*k);
+   for(let t=i+1;t<=Math.min(i+10,path.length-1);t++)ctx.lineTo(path[t][2]*k,path[t][3]*k);
+   if(i+10>=path.length)ctx.lineTo(pts[j][2]*k,pts[j][3]*k);
+   ctx.stroke()
+  }
+  ctx.globalAlpha=1
+ });
+ for(let i=pts.length-1;i>=0;i--){
+  const [x,y,X,Y]=pts[i].map(v=>v*k);
+  line(0,0,x,y,i?'#ffbf86':'#91baff',i?3:4);
+  line(x,y,X,Y,i?'#ff8968':'#87e6d6',i?3:4);
+  disk(x,y,i?16:12,i?'#ffc078':'#80aaff');disk(X,Y,i?17:13,i?'#ff805e':'#64efcf')
+ }
+ disk(0,0,4,'#fff');
+ const q=pts[0].map(v=>v*k)
+ ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+ for(const i of [0,2]){
+ const x=q[i],y=q[i+1];ctx.fillStyle='#061725';ctx.fillText(i?'2':'1',x,y)
+ if(drag&&drag.i===i){
+ ctx.beginPath();ctx.arc(i?q[0]:0,i?q[1]:0,k*(i?p.R:p.L),0,Math.PI*2);ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;ctx.stroke()
+ ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()
+ }
+ }
+ $('tip').hidden=!!drag||pts.length>1
+ $('tip').textContent=running?'Коснитесь груза, чтобы остановить его':'Потяните любой груз, чтобы задать угол'
+ if(drag){$('tip').hidden=false;$('tip').textContent='Груз '+(drag.i?2:1)+' · '+fmt(p[drag.i?'b':'a'],1)+'°'}
+ $('hint').hidden=!!drag||pts.length===1;
+ if(pts.length>1)$('hint').textContent='+0,01° · Между грузами №2 — '+fmt(Math.hypot(pts[0][2]-pts[1][2],pts[0][3]-pts[1][3]),5)+' м';
+ const y=systems[0].y,[K,U,E]=energy(y,p),d=drift(E,e0);
+ $('clock').textContent=fmt(ticks/1000,3)+' с';
+ for(let i=0;i<2;i++)$('a'+(i+1)).textContent=fmt(Math.atan2(Math.sin(y[i]),Math.cos(y[i]))/rad)+'°';
+ for(const [id,v] of [['kin',K],['pot',U],['total',E]])$(id).textContent=fmt(v,4)+' Дж';
+ $('err').textContent=d===null?'— (E₀ = 0)':(d===0?'0':Math.abs(d)<.0001?d.toExponential(3).replace('.',','):fmt(d,6))+' %'
+}
+function resize(){
+ W=cv.clientWidth;H=cv.clientHeight;
+ const d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
+ ctx.setTransform(d,0,0,d,cv.width/2,cv.height/2);if(systems)draw()
+}
+$('angles').insertAdjacentHTML('beforeend','<small>Шаг ±0,1°. От вертикали вниз по часовой стрелке. Изменения сбрасывают время.</small>')
+window.addEventListener('resize',resize);resize();reset()
+</script></html>
+
