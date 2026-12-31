@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pomodoro Lite</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#fff9f3; --ink:#302725; --sub:#695d57; --soft:#f4eae1;
+  --track:#f3e5da; --switch:#c7bbb2; --accent:#ed5b43; --action:#ca422e;
+  --leaf:#52805b; --face:#fffcf8;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body.rest{--accent:#43997d;--action:#24745f;--track:#dfebe2;--bg:#f6faf4;--soft:#e6efe7}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1a1b; --ink:#fff5ee; --sub:#cdbfb8; --soft:#343031;
+    --track:#403332; --switch:#665c5b; --accent:#ff8069; --action:#ff8069;
+    --leaf:#9fcda2; --face:#211e1f;
+  }
+  body.rest{--accent:#7ed4b3;--action:#7ed4b3;--track:#2d4039;--bg:#171e1c;--soft:#2a3531}
+}
+*{box-sizing:border-box}
+body{
+  margin:0;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  display:grid;place-items:center;overflow:hidden;
+}
+main{width:min(88vw,380px);text-align:center;display:flex;align-items:center;flex-direction:column}
+#indicators{display:flex;gap:9px;justify-content:center;align-items:center;height:14px}
+#indicators span{width:24px;height:7px;border-radius:8px;background:var(--switch);opacity:.48}
+#indicators .done{background:var(--accent);opacity:.6}
+#indicators .current{opacity:1;background:var(--accent);width:38px}
+h1{font-size:min(7.5vw,32px,5vh);line-height:1.25;letter-spacing:-.7px;margin:2.6vh 0 4.7vh;font-weight:650}
+.dial{
+  width:min(80vw,40vh,350px);aspect-ratio:1;position:relative;
+  border-radius:50%;background:var(--face);display:grid;place-items:center;
+}
+.ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:11;stroke:var(--track)}
+#progress{stroke:var(--accent);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+#time{font-size:min(17vw,8.5vh,74px);font-weight:600;letter-spacing:-.055em;font-variant-numeric:tabular-nums;line-height:1;transform:translateY(12%)}
+.tomato{width:12%;position:absolute;top:21%;color:var(--accent)}
+.controls{display:grid;grid-template-columns:1fr 2fr 1fr;width:100%;gap:10px;margin:6.5vh 0 3.4vh}
+button{
+  display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;
+  border:0;background:var(--soft);border-radius:100px;height:min(64px,9vh);
+  color:var(--ink);font:inherit;font-weight:650;font-size:18px;padding:0;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#toggle{background:var(--action);color:var(--bg)}
+#toggle svg{fill:currentColor;stroke:none;width:20px;height:20px}
+#toggle[aria-pressed=false] .pause,#toggle[aria-pressed=true] .start{display:none}
+#speed{background:transparent;color:var(--sub);height:min(48px,7vh);font-size:15px;gap:12px;padding:0 12px;font-weight:550}
+#speed i{width:44px;height:26px;border-radius:16px;background:var(--switch);padding:3px}
+#speed i::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:100%;box-shadow:0 1px 3px #241c192b}
+#speed[aria-pressed=true] i{background:var(--action)}
+#speed[aria-pressed=true] i::before{transform:translateX(18px)}
+.sounds{display:flex;align-items:center;gap:6px;margin-top:4px}
+.sounds select,.sounds button{background:var(--soft);color:var(--ink);font:500 14px system-ui;border:0;border-radius:20px;height:40px;padding:0 10px}
+@media(max-height:680px){body{overflow:auto} .controls{margin:3vh 0 1vh}}
+.version{margin-top:8px;font-size:11px;line-height:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+  <div id="indicators" data-interval="1" role="img" aria-label="Интервал 1 из 4">
+    <span class="current"></span><span></span><span></span><span></span>
+  </div>
+  <h1 id="phase" aria-live="polite">Работа</h1>
+  <div class="dial">
+    <svg class="ring" viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="150" r="143"/>
+      <circle id="progress" cx="150" cy="150" r="143" pathLength="1" stroke-dasharray="1 1" data-remaining="1"/>
+    </svg>
+    <svg class="tomato" viewBox="0 0 40 40" aria-hidden="true">
+      <path fill="currentColor" d="M20 11C7 6 1 16 4 26c2 7 9 11 16 10 8 1 15-4 16-12 2-10-6-17-16-13Z"/>
+      <path fill="var(--leaf)" d="M20 10Q19 5 24 2l2 3q-4 2-4 5 6-3 10 1l-9 2 3 5-7-4-7 3 4-5-8-2q5-3 12 0"/>
+      <path d="M10 19q-2 2-1 5" stroke="white" opacity=".65" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div id="time" role="timer">25:00</div>
+  </div>
+  <div class="controls">
+    <button id="reset" aria-label="Сброс">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 1.4 6"/></svg>
+    </button>
+    <button id="toggle" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="start" d="M5 4q0-3 3-1l13 8q2 1 0 2L8 21q-3 2-3-1Z"/><path class="pause" d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg>
+      <span>Старт</span>
+    </button>
+    <button id="next" aria-label="Следующий интервал">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l11 7-11 7Z"/><path d="M19 5v14"/></svg>
+    </button>
+  </div>
+  <button id="speed" aria-pressed="false">Ускорение ×60<i aria-hidden="true"></i></button>
+  <div class="sounds" role="group" aria-label="Прослушать сигнал окончания этапа">
+    <select id="tone" aria-label="Звук">
+      <option value="classic">Стандарт</option><option value="bell">Колокольчик</option>
+      <option value="tap">Стук</option><option value="off">Без звука</option>
+    </select>
+    <button id="workSound" aria-label="Прослушать окончание работы">▷ Работа</button>
+    <button id="restSound" aria-label="Прослушать окончание перерыва">▷ Перерыв</button>
+  </div>
+  <small class="version">Версия 0.2.1-rc.1</small>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const time = byId('time'), phase = byId('phase'), progress = byId('progress');
+const indicators = byId('indicators'), toggle = byId('toggle'), speed = byId('speed');
+const durations = [25,5,25,5,25,5,25,15].map(m => m * 60000);
+const cycle = durations.reduce((sum, duration) => sum + duration, 0);
+let index = 0, elapsed = 0, running = false, rate = 1, stamp = 0;
+let frame;
+const tone=byId('tone');
+let audio;
+async function enableSound(){
+  try{
+    if(tone.value==='off')return;
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!audio||audio.state==='closed')audio=new Context();
+    if(audio.state!=='running')await audio.resume();
+  }catch{}
+}
+function signal(work){
+  if(tone.value==='off'||!audio||audio.state!=='running') return;
+  try{
+    const start=audio.currentTime+.01;
+    function beep(t,hz,d){
+      const o=audio.createOscillator(), g=audio.createGain();
+      o.type='sine'; o.frequency.value=hz;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(.25,t+.015);
+      g.gain.setValueAtTime(.25,t+d-.05);
+      g.gain.linearRampToValueAtTime(0,t+d);
+      o.connect(g);g.connect(audio.destination);
+      o.onended=()=>{o.disconnect();g.disconnect()};
+      o.start(t);o.stop(t+d);
+    }
+    if(tone.value!=='classic'){
+      const bell=tone.value==='bell';
+      const hz=bell?(work?780:540):(work?490:330);
+      const duration=bell?(work ? .58:1.15):(work ? .09:.21);
+      for(const offset of work?[0,bell ? .38:.19]:[0]){
+        const t=start+offset;
+        for(const harmonic of [1,bell?2.71:1.53]){
+          const o=audio.createOscillator(), g=audio.createGain();
+          o.frequency.value=hz*harmonic;
+          if(!bell)o.frequency.exponentialRampToValueAtTime(hz*harmonic*.55,t+duration);
+          g.gain.setValueAtTime(0,t);
+          g.gain.linearRampToValueAtTime(harmonic===1 ? .23:.065,t+.004);
+          g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+          o.connect(g);g.connect(audio.destination);
+          o.onended=()=>{o.disconnect();g.disconnect()};
+          o.start(t);o.stop(t+duration);
+        }
+      }
+      return;
+    }
+    if(work){beep(start,880,.18);beep(start+.32,880,.18)}
+    else beep(start,660,.8);
+  }catch{}
+}
+byId('workSound').onclick=async()=>{await enableSound();signal(true)};
+byId('restSound').onclick=async()=>{await enableSound();signal(false)};
+tone.onchange=()=>{
+  byId('workSound').disabled=byId('restSound').disabled=tone.value==='off';
+  enableSound();
+};
+function sync() {
+  const now = performance.now();
+  if (running) {
+    const total = elapsed + (now - stamp) * rate;
+    const late = (total - durations[index]) / rate;
+    if (late >= 0 && late < 1000 && !document.hidden) signal(index % 2 === 0);
+    elapsed = total % cycle;
+    while (elapsed >= durations[index]) {
+      elapsed -= durations[index];
+      index = (index + 1) % durations.length;
+    }
+  }
+  stamp = now;
+}
+function draw() {
+  const interval = Math.floor(index / 2) + 1;
+  const rest = index % 2 === 1;
+  const title = rest ? (interval === 4 ? 'Длинный перерыв' : 'Короткий перерыв') : 'Работа';
+  if (phase.textContent !== title) phase.textContent = title;
+  document.body.classList.toggle('rest', rest);
+  if (+indicators.dataset.interval !== interval) {
+    indicators.dataset.interval = interval;
+    indicators.setAttribute('aria-label', 'Интервал ' + interval + ' из 4');
+    Array.from(indicators.children).forEach((item, i) => {
+      item.className = i + 1 === interval ? 'current' : i + 1 < interval ? 'done' : '';
+    });
+  }
+  const left = durations[index] - elapsed;
+  const fraction = left / durations[index];
+  progress.dataset.remaining = fraction;
+  progress.style.strokeDashoffset = 1 - fraction;
+  const seconds = Math.ceil(left / 1000);
+  const two = n => String(n).padStart(2, '0');
+  const label = two(Math.floor(seconds / 60)) + ':' + two(seconds % 60);
+  if (time.textContent !== label) time.textContent = label;
+}
+function update() {
+  sync();
+  draw();
+  if (running) frame = requestAnimationFrame(update);
+}
+function change(action) {
+  cancelAnimationFrame(frame);
+  sync();
+  action();
+  toggle.setAttribute('aria-pressed', String(running));
+  toggle.querySelector('span').textContent = running ? 'Пауза' : 'Старт';
+  speed.setAttribute('aria-pressed', String(rate === 60));
+  draw();
+  if (running) frame = requestAnimationFrame(update);
+}
+byId('reset').onclick = () => change(() => { index = 0; elapsed = 0; running = false; });
+byId('next').onclick = () => change(() => { index = (index + 1) % durations.length; elapsed = 0; });
+toggle.onclick = () => change(() => { running = !running; if(running) enableSound(); });
+speed.onclick = () => change(() => { rate = rate === 1 ? 60 : 1; });
+</script>
+</body>
+</html>
