@@ -1,366 +1,322 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Pomodoro</title>
-<style>
-:root {
-  color-scheme: light dark;
-  --page: #f2f2f7;
-  --surface: #ffffff;
-  --control: #f2f2f7;
-  --text: #1c1c1e;
-  --secondary: #64646a;
-  --border: rgba(60,60,67,.12);
-  --work: #c56b00;
-  --rest: #21865b;
-  --primary: #252528;
-  --slash: #d95c4d;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #000000;
-    --surface: #1c1c1e;
-    --control: #2c2c2e;
-    --text: #f5f5f7;
-    --secondary: #b0b0b7;
-    --border: rgba(235,235,245,.14);
-    --work: #ff9f0a;
-    --rest: #30d158;
-    --primary: #eeeeef;
-  }
-}
-* { box-sizing: border-box; }
-html, body { min-height: 100%; }
-body {
-  margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  background: var(--page);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  -webkit-tap-highlight-color: transparent;
-}
-.pomodoro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  max-width: 420px;
-  padding: 24px 16px;
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  background: var(--surface);
-  --accent: var(--work);
-}
-.pomodoro[data-kind="rest"] { --accent: var(--rest); }
-button {
-  font: inherit;
-  color: inherit;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  background: var(--control);
-  touch-action: manipulation;
-  -webkit-appearance: none;
-  appearance: none;
-  display: grid;
-  place-items: center;
-}
-button:active { opacity: .8; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.intervals { width: 236px; display: grid; gap: 16px; }
-.phase-row { display: flex; gap: 16px; }
-.phase-row + .phase-row { margin-left: 28px; }
-.phase {
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--secondary);
-  font-variant-numeric: tabular-nums;
-}
-.phase[aria-pressed="true"] { background: var(--accent); color: #fff; }
-@media (prefers-color-scheme: dark) {
-  .phase[aria-pressed="true"] { color: #111; }
-}
-.dial {
-  display: block;
-  width: 260px;
-  height: 260px;
-  max-width: 100%;
-  background: transparent;
-  border: 0;
-  outline: none;
-  box-shadow: none;
-  overflow: visible;
-}
-.track { stroke: #888888; opacity: .12; }
-.progress { stroke: var(--accent); }
-.time {
-  font-size: 58px;
-  font-weight: 500;
-  letter-spacing: -2px;
-  font-variant-numeric: tabular-nums;
-  fill: currentColor;
-}
-.kind { font-size: 15px; fill: currentColor; opacity: .55; }
-.controls {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  gap: 8px;
-  width: 100%;
-}
-.control {
-  height: 96px;
-  border-radius: 16px;
-}
-.primary { background: var(--primary); color: #fff; grid-column: 2; }
-@media (prefers-color-scheme: dark) { .primary { color: #1c1c1e; } }
-.side { color: var(--text); visibility: hidden; }
-#reset { grid-column: 1; grid-row: 1; }
-#skip { grid-column: 3; grid-row: 1; }
-#toggle { grid-column: 2; grid-row: 1; }
-.pomodoro[data-demo="true"] .side { visibility: visible; }
-.demo { width: 64px; height: 48px; border-radius: 12px; }
-.demo[aria-pressed="true"] .mode-slash { display: none; }
-.mode-slash { stroke: var(--slash); }
-[hidden] { display: none !important; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pomodoro Lite</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      color-scheme: light dark;
+      --background: #faf6f0;
+      --surface: #fffaf5;
+      --text: #2e231f;
+      --muted: #68534b;
+      --border: #e6d9ce;
+      --track: #ecdcd0;
+      --accent: #a63e2c;
+      --accent-text: #fff9f3;
+      --complete: #d78c76;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #1d1716;
+        --surface: #29201e;
+        --text: #fff3e9;
+        --muted: #d6bfb4;
+        --border: #493731;
+        --track: #48322d;
+        --accent: #ff9a80;
+        --accent-text: #321b16;
+        --complete: #9f5347;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+    }
+
+    main {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      width: min(100%, 400px);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin-inline: auto;
+      padding: 18px 24px;
+    }
+
+    #indicators {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      width: 124px;
+    }
+
+    #indicators span {
+      height: 6px;
+      border-radius: 100px;
+      background: var(--track);
+    }
+
+    #indicators .complete { background: var(--complete); }
+    #indicators .current { background: var(--accent); }
+
+    #phase {
+      margin: clamp(14px, 3.2svh, 28px) 0 clamp(14px, 3.4svh, 29px);
+      font-size: clamp(24px, 7vw, 29px);
+      line-height: 1.15;
+      font-weight: 650;
+      letter-spacing: -.035em;
+      text-align: center;
+    }
+
+    #progress {
+      --remaining: 1;
+      position: relative;
+      width: clamp(120px, 27svh, 218px);
+      max-width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) calc(var(--remaining) * 1turn), var(--track) 0);
+    }
+
+    #progress::before {
+      position: absolute;
+      inset: 9px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--background) 48%, var(--surface));
+      content: "";
+    }
+
+    #time {
+      display: block;
+      margin-top: clamp(8px, 2.2svh, 18px);
+      color: var(--text);
+      font-size: clamp(48px, 18vw, 68px);
+      font-weight: 670;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      letter-spacing: -.06em;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: clamp(14px, 4.1svh, 34px);
+    }
+
+    button {
+      min-height: 48px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 620;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    #toggle {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    #speed {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: clamp(10px, 2.4svh, 20px);
+      padding-inline: 14px;
+      color: var(--muted);
+    }
+
+    .switch {
+      display: flex;
+      align-items: center;
+      width: 38px;
+      height: 22px;
+      padding: 3px;
+      border-radius: 100px;
+      background: var(--track);
+    }
+
+    .switch::after {
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface);
+      content: "";
+    }
+
+    #speed[aria-pressed="true"] .switch { background: var(--accent); }
+    #speed[aria-pressed="true"] .switch::after {
+      margin-left: auto;
+      border-color: var(--accent-text);
+      background: var(--accent-text);
+    }
+  </style>
 </head>
 <body>
-<main id="pomodoro" class="pomodoro" data-kind="work" data-demo="false" aria-label="Pomodoro">
-  <div class="intervals" role="group" aria-label="Интервалы">
-    <div class="phase-row">
-      <button type="button" class="phase" data-phase="0" aria-label="Работа, первый интервал, 25 минут" aria-pressed="true">25</button>
-      <button type="button" class="phase" data-phase="2" aria-label="Работа, второй интервал, 25 минут" aria-pressed="false">25</button>
-      <button type="button" class="phase" data-phase="4" aria-label="Работа, третий интервал, 25 минут" aria-pressed="false">25</button>
-      <button type="button" class="phase" data-phase="6" aria-label="Работа, четвёртый интервал, 25 минут" aria-pressed="false">25</button>
+  <main>
+    <div id="indicators" data-interval="1" role="group" aria-label="Рабочий интервал 1 из 4">
+      <span class="current" aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
     </div>
-    <div class="phase-row">
-      <button type="button" class="phase" data-phase="1" aria-label="Первый короткий перерыв, 5 минут" aria-pressed="false">5</button>
-      <button type="button" class="phase" data-phase="3" aria-label="Второй короткий перерыв, 5 минут" aria-pressed="false">5</button>
-      <button type="button" class="phase" data-phase="5" aria-label="Третий короткий перерыв, 5 минут" aria-pressed="false">5</button>
-      <button type="button" class="phase" data-phase="7" aria-label="Длинный перерыв, 15 минут" aria-pressed="false">15</button>
+    <h1 id="phase" aria-live="polite">Работа</h1>
+    <div id="progress" data-remaining="1" role="progressbar" aria-label="Оставшееся время" aria-valuenow="100"></div>
+    <output id="time" role="timer">25:00</output>
+    <div class="controls">
+      <button id="reset" type="button">Сброс</button>
+      <button id="toggle" type="button" aria-pressed="false">Старт</button>
+      <button id="next" type="button">Далее</button>
     </div>
-  </div>
-  <svg class="dial" width="260" height="260" viewBox="0 0 260 260" role="img" aria-labelledby="time kind">
-    <circle class="track" cx="130" cy="130" r="118" fill="none" stroke-width="6"/>
-    <circle id="progress" class="progress" cx="130" cy="130" r="118" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="741.42" stroke-dashoffset="0" transform="rotate(-90 130 130)"/>
-    <text id="time" class="time" x="130" y="137" text-anchor="middle">25:00</text>
-    <text id="kind" class="kind" x="130" y="164" text-anchor="middle">Работа</text>
-  </svg>
-  <div class="controls" role="group" aria-label="Управление таймером">
-    <button id="reset" type="button" class="control side" aria-label="Сбросить интервал" aria-hidden="true" disabled>
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3.54 15.08 A9 9 0 1 0 3.54 8.92"/><path d="M3.54 3.92 V8.92 H8.54"/>
-      </svg>
+    <button id="speed" type="button" aria-pressed="false">
+      <span>Ускорение ×60</span>
+      <span class="switch" aria-hidden="true"></span>
     </button>
-    <button id="toggle" type="button" class="control primary" aria-label="Запустить таймер">
-      <svg id="playIcon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="6 3 20 12 6 21 6 3"/>
-      </svg>
-      <svg id="pauseIcon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-        <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
-      </svg>
-    </button>
-    <button id="skip" type="button" class="control side" aria-label="Следующий интервал" aria-hidden="true" disabled>
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>
-      </svg>
-    </button>
-  </div>
-  <button id="demo" class="demo" type="button" aria-label="Демонстрационный режим" aria-pressed="false">
-    <svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true">
-      <g transform="translate(16 8) scale(1.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/>
-        <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
-      </g>
-      <line class="mode-slash" x1="54" y1="6" x2="10" y2="42" stroke="#D95C4D" stroke-width="3" stroke-linecap="round"/>
-    </svg>
-  </button>
-</main>
-<script>
-(() => {
-  'use strict';
+  </main>
+  <script>
+    const minute = 60_000;
+    const work = { name: 'Работа', duration: 25 * minute };
+    const shortBreak = { name: 'Короткий перерыв', duration: 5 * minute };
+    const longBreak = { name: 'Длинный перерыв', duration: 15 * minute };
+    const cycle = [work, shortBreak, work, shortBreak, work, shortBreak, work, longBreak];
+    const cycleDuration = cycle.reduce((total, phase) => total + phase.duration, 0);
 
-  const MINUTES = [25, 5, 25, 5, 25, 5, 25, 15];
-  const RING = 741.42;
-  const MAX_SOUND_DELAY = 1000;
-  const $ = id => document.getElementById(id);
-  const phaseButtons = Array.from(document.querySelectorAll('[data-phase]'));
-  const app = $('pomodoro');
-  const timeLabel = $('time');
-  const kindLabel = $('kind');
-  const progress = $('progress');
-  const toggleButton = $('toggle');
-  const resetButton = $('reset');
-  const skipButton = $('skip');
-  const demoButton = $('demo');
-  const playIcon = $('playIcon');
-  const pauseIcon = $('pauseIcon');
+    const phaseLabel = document.getElementById('phase');
+    const timeLabel = document.getElementById('time');
+    const progress = document.getElementById('progress');
+    const indicators = document.getElementById('indicators');
+    const resetButton = document.getElementById('reset');
+    const toggleButton = document.getElementById('toggle');
+    const nextButton = document.getElementById('next');
+    const speedButton = document.getElementById('speed');
 
-  let demo = false;
-  let index = 0;
-  let remaining = 25 * 60 * 1000;
-  let deadline = null;
-  let running = false;
-  let startedBefore = false;
-  let audioContext = null;
+    let phaseIndex = 0;
+    let remaining = work.duration;
+    let speed = 1;
+    let deadline = null;
+    let frameId;
 
-  const duration = i => MINUTES[i] * (demo ? 1000 : 60000);
-  const cycleDuration = () => 130 * (demo ? 1000 : 60000);
-  const isWork = i => i % 2 === 0;
-  const formatTime = ms => {
-    const seconds = Math.max(0, Math.ceil(ms / 1000));
-    return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
-  };
+    function updateClock(now) {
+      if (deadline === null) return;
 
-  function unlockAudio() {
-    try {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return;
-      if (!audioContext || audioContext.state === 'closed') audioContext = new Context();
-      if (audioContext.state !== 'running') {
-        Promise.resolve(audioContext.resume()).catch(() => {});
+      if (now >= deadline) {
+        const cycleLength = cycleDuration / speed;
+        deadline += Math.floor((now - deadline) / cycleLength) * cycleLength;
+
+        do {
+          phaseIndex = (phaseIndex + 1) % cycle.length;
+          deadline += cycle[phaseIndex].duration / speed;
+        } while (now >= deadline);
       }
-    } catch (_) { /* The timer remains usable without sound. */ }
-  }
 
-  function tone(frequency, start, length) {
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(frequency, start);
-    gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(.25, start + .015);
-    gain.gain.setValueAtTime(.25, start + length - .05);
-    gain.gain.linearRampToValueAtTime(0, start + length);
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
-    osc.start(start);
-    osc.stop(start + length);
-  }
-
-  function sound(completedIndex) {
-    if (!audioContext || audioContext.state !== 'running') return;
-    try {
-      const start = audioContext.currentTime;
-      if (isWork(completedIndex)) {
-        tone(880, start, .18);
-        tone(880, start + .32, .18);
-      } else {
-        tone(660, start, .8);
-      }
-    } catch (_) { /* Audio API errors do not affect the timer. */ }
-  }
-
-  function render() {
-    const work = isWork(index);
-    const value = formatTime(remaining);
-    if (timeLabel.textContent !== value) timeLabel.textContent = value;
-    const label = work ? 'Работа' : 'Перерыв';
-    if (kindLabel.textContent !== label) kindLabel.textContent = label;
-    const fraction = Math.max(0, Math.min(1, remaining / duration(index)));
-    progress.setAttribute('stroke-dashoffset', String(RING * (1 - fraction)));
-    app.dataset.kind = work ? 'work' : 'rest';
-    app.dataset.demo = String(demo);
-    for (const button of phaseButtons) {
-      button.setAttribute('aria-pressed', String(Number(button.dataset.phase) === index));
+      remaining = (deadline - now) * speed;
     }
-    demoButton.setAttribute('aria-pressed', String(demo));
-    resetButton.disabled = skipButton.disabled = !demo;
-    resetButton.setAttribute('aria-hidden', String(!demo));
-    skipButton.setAttribute('aria-hidden', String(!demo));
-    playIcon.hidden = running;
-    pauseIcon.hidden = !running;
-    // SVG elements do not consistently reflect the HTML hidden property.
-    if (running) {
-      playIcon.setAttribute('hidden', '');
-      pauseIcon.removeAttribute('hidden');
-    } else {
-      playIcon.removeAttribute('hidden');
-      pauseIcon.setAttribute('hidden', '');
-    }
-    toggleButton.setAttribute('aria-label', running ? 'Приостановить таймер' : startedBefore ? 'Продолжить таймер' : 'Запустить таймер');
-  }
 
-  function sync(now, allowSound = true) {
-    if (!running) return;
-    if (now >= deadline) {
-      const firstBoundary = deadline;
-      const completedIndex = index;
-      // Skip whole cycles arithmetically, then cross at most eight boundaries.
-      const wholeCycles = Math.floor((now - deadline) / cycleDuration());
-      let transitions = wholeCycles * MINUTES.length;
-      deadline += wholeCycles * cycleDuration();
-      while (now >= deadline) {
-        index = (index + 1) % MINUTES.length;
-        deadline += duration(index);
-        transitions++;
-      }
-      if (allowSound && transitions === 1 && now - firstBoundary <= MAX_SOUND_DELAY) {
-        sound(completedIndex);
+    function render() {
+      const phase = cycle[phaseIndex];
+      const interval = Math.floor(phaseIndex / 2) + 1;
+      const fraction = Math.min(1, remaining / phase.duration);
+      const seconds = Math.ceil(remaining / 1000);
+      const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const secondsText = String(seconds % 60).padStart(2, '0');
+      const timeText = `${minutesText}:${secondsText}`;
+
+      if (phaseLabel.textContent !== phase.name) phaseLabel.textContent = phase.name;
+      if (timeLabel.textContent !== timeText) timeLabel.textContent = timeText;
+
+      progress.dataset.remaining = fraction;
+      progress.style.setProperty('--remaining', fraction);
+      progress.setAttribute('aria-valuenow', Math.round(fraction * 100));
+
+      if (Number(indicators.dataset.interval) !== interval) {
+        indicators.dataset.interval = interval;
+        indicators.setAttribute('aria-label', `Рабочий интервал ${interval} из 4`);
+        Array.from(indicators.children).forEach((indicator, index) => {
+          indicator.classList.toggle('complete', index + 1 < interval);
+          indicator.classList.toggle('current', index + 1 === interval);
+        });
       }
     }
-    remaining = Math.max(0, deadline - now);
-  }
 
-  function selectPhase(i) {
-    running = false;
-    startedBefore = false;
-    deadline = null;
-    index = i;
-    remaining = duration(index);
-    render();
-  }
+    function tick() {
+      updateClock(performance.now());
+      render();
+      frameId = requestAnimationFrame(tick);
+    }
 
-  function tick() {
-    if (!running) return;
-    sync(Date.now());
-    render();
-  }
+    function updateControls() {
+      const running = deadline !== null;
+      toggleButton.textContent = running ? 'Пауза' : 'Старт';
+      toggleButton.setAttribute('aria-pressed', running);
+      speedButton.setAttribute('aria-pressed', speed === 60);
+    }
 
-  toggleButton.addEventListener('click', () => {
-    unlockAudio();
-    const now = Date.now();
-    if (running) {
-      sync(now);
-      running = false;
+    resetButton.addEventListener('click', () => {
+      cancelAnimationFrame(frameId);
+      phaseIndex = 0;
+      remaining = work.duration;
       deadline = null;
-    } else {
-      deadline = now + remaining;
-      running = true;
-      startedBefore = true;
-    }
-    render();
-  });
+      updateControls();
+      render();
+    });
 
-  for (const button of phaseButtons) {
-    button.addEventListener('click', () => selectPhase(Number(button.dataset.phase)));
-  }
-  resetButton.addEventListener('click', () => { if (demo) selectPhase(index); });
-  skipButton.addEventListener('click', () => { if (demo) selectPhase((index + 1) % MINUTES.length); });
-  demoButton.addEventListener('click', () => {
-    demo = !demo;
-    selectPhase(0);
-  });
+    toggleButton.addEventListener('click', () => {
+      const now = performance.now();
+      if (deadline === null) {
+        deadline = now + remaining / speed;
+        frameId = requestAnimationFrame(tick);
+      } else {
+        updateClock(now);
+        deadline = null;
+        cancelAnimationFrame(frameId);
+      }
+      updateControls();
+      render();
+    });
 
-  // Refresh from absolute time after background throttling or page restoration.
-  document.addEventListener('visibilitychange', tick);
-  window.addEventListener('pageshow', tick);
-  setInterval(tick, 100);
-  render();
-})();
-</script>
+    nextButton.addEventListener('click', () => {
+      const now = performance.now();
+      updateClock(now);
+      phaseIndex = (phaseIndex + 1) % cycle.length;
+      remaining = cycle[phaseIndex].duration;
+      if (deadline !== null) deadline = now + remaining / speed;
+      render();
+    });
+
+    speedButton.addEventListener('click', () => {
+      const now = performance.now();
+      updateClock(now);
+      speed = speed === 1 ? 60 : 1;
+      if (deadline !== null) deadline = now + remaining / speed;
+      updateControls();
+      render();
+    });
+  </script>
 </body>
 </html>

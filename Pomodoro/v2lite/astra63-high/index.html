@@ -1,306 +1,323 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="data:,">
-<title>Pomodoro</title>
-<style>
-:root {
-  color-scheme: light dark;
-  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  -webkit-text-size-adjust: 100%;
-  --page: #fff;
-  --ink: #000;
-  --secondary: #f2f2f7;
-  --label: rgba(60,60,67,.72);
-  --work: #D95C4D;
-  --rest: #35A477;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #000;
-    --ink: #fff;
-    --secondary: #2c2c2e;
-    --label: rgba(235,235,245,.74);
-  }
-}
-body {
-  box-sizing: border-box;
-  margin: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
-           max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
-  display: flex;
-  background: var(--page);
-  color: var(--ink);
-}
-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 24px 16px;
-  border: 1px solid rgba(128,128,128,.22);
-  border-radius: 24px;
-  background: rgba(128,128,128,.055);
-  font-family: inherit;
-  margin: auto;
-  max-width: 430px;
-}
-button {
-  -webkit-appearance: none;
-  appearance: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-  display: grid;
-  place-items: center;
-  background: var(--secondary,rgba(128,128,128,.12));
-  color: inherit;
-  font: inherit;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  cursor: pointer;
-  -webkit-user-select: none;
-  user-select: none;
-  transition: opacity .12s ease-out;
-}
-button:active { opacity: .63; }
-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-[hidden] { display: none !important; }
-svg { display: block; pointer-events: none; }
-.intervals {
-  width: 236px;
-  display: grid;
-  grid-template-rows: 40px 40px;
-  grid-auto-columns: 40px;
-  grid-auto-flow: column;
-  gap: 16px;
-}
-.intervals button {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--label,#888888);
-  --tone: var(--work);
-  position: relative;
-}
-.intervals button::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
-.intervals button:nth-child(even) { transform: translateX(28px); --tone: var(--rest); }
-.intervals [aria-pressed="true"] { background: var(--tone); color: white; }
-#dial { background: transparent; border: 0; outline: none; box-shadow: none; }
-#time { font-variant-numeric: tabular-nums; font-optical-sizing: auto; }
-.controls { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; width: 100%; }
-.controls button { height: 96px; border-radius: 16px; }
-#reset { grid-column: 1; }
-#toggle { grid-column: 2; background: #303030; color: white; }
-#next { grid-column: 3; }
-#mode { width: 64px; height: 48px; border-radius: 12px; }
-#mode[aria-pressed="true"] .mode-slash { display: none; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf9f5">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#18191b">
+  <title>Pomodoro Lite</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #faf9f5;
+      --ink: #232426;
+      --secondary: #525452;
+      --button: #edede8;
+      --track: #e4e3dc;
+      --tick: #b6b6ad;
+      --accent: #ed563c;
+      --rest: #178775;
+      --switch: #b0b1ad;
+      --on: #ce432b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #18191b;
+        --ink: #f7f6f1;
+        --secondary: #c8c8c4;
+        --button: #2c2d30;
+        --track: #353639;
+        --tick: #66676a;
+        --accent: #ff765e;
+        --rest: #4fc4ae;
+        --switch: #626368;
+        --on: #db5037;
+      }
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    main {
+      width: min(88vw, 390px);
+      height: min(100%, 890px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      --color: var(--accent);
+    }
+    main.rest { --color: var(--rest) }
+    #indicators {
+      display: flex;
+      gap: 8px;
+      margin-bottom: min(3.6dvh, 32px);
+    }
+    #indicators span {
+      width: min(10vw, 43px);
+      height: 7px;
+      border-radius: 20px;
+      background: var(--track);
+    }
+    #indicators .done { background: var(--accent); opacity: .48 }
+    #indicators [aria-current] { background: var(--color) }
+    h1 {
+      font-size: min(8.4vw, 4.5dvh, 37px);
+      font-weight: 650;
+      letter-spacing: -.035em;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .clock {
+      width: min(84vw, 40dvh, 356px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      position: relative;
+      margin-block: min(5.3dvh, 48px) min(7.5dvh, 68px);
+    }
+    .clock svg {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      fill: none;
+    }
+    #progress { stroke: var(--color) }
+    #time {
+      font-size: min(19.8vw, 9.43dvh, 84px);
+      font-weight: 600;
+      letter-spacing: -.055em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      padding-right: .055em;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: min(3vw, 14px);
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50px;
+      background: var(--button);
+      height: min(17vw, 8.6dvh, 72px);
+    }
+    button:focus-visible { outline: 3px solid var(--color); outline-offset: 4px }
+    button:active { transform: scale(.96) }
+    .controls svg { width: 25px; height: 25px }
+    #toggle {
+      background: var(--ink);
+      color: var(--paper);
+      font-size: min(5vw, 20px);
+      font-weight: 600;
+      gap: 8px;
+    }
+    #toggle svg { width: 20px; height: 20px }
+    #toggle[aria-pressed="false"] .pause,
+    #toggle[aria-pressed="true"] .play { display: none }
+    #speed {
+      background: transparent;
+      margin-top: min(4.5dvh, 38px);
+      padding: 0 8px;
+      gap: 12px;
+      height: 48px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--secondary);
+    }
+    #speed b { font-weight: 650; color: var(--ink) }
+    .switch {
+      background: var(--switch);
+      width: 46px;
+      height: 28px;
+      border-radius: 16px;
+      padding: 3px;
+    }
+    .switch::before {
+      content: "";
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 1px 3px #0002;
+    }
+    #speed[aria-pressed="true"] .switch { background: var(--on) }
+    #speed[aria-pressed="true"] .switch::before { transform: translateX(18px) }
+    @media (prefers-reduced-motion: no-preference) {
+      .switch::before, button { transition: transform .16s ease }
+      .switch { transition: background-color .16s ease }
+    }
+  </style>
 </head>
 <body>
-<main aria-label="Pomodoro">
-  <div class="intervals" role="group" aria-label="Интервалы">
-    <button type="button" aria-pressed="true">25</button>
-    <button type="button" aria-pressed="false">5</button>
-    <button type="button" aria-pressed="false">25</button>
-    <button type="button" aria-pressed="false">5</button>
-    <button type="button" aria-pressed="false">25</button>
-    <button type="button" aria-pressed="false">5</button>
-    <button type="button" aria-pressed="false">25</button>
-    <button type="button" aria-pressed="false">15</button>
-  </div>
-  <svg id="dial" width="260" height="260" viewBox="0 0 260 260" role="timer" aria-labelledby="phase time">
-    <circle cx="130" cy="130" r="118" fill="none" stroke="#888888" opacity=".12" stroke-width="6"/>
-    <circle id="ring" cx="130" cy="130" r="118" fill="none" stroke="#D95C4D" stroke-width="6"
-            stroke-linecap="round" stroke-dasharray="741.42" stroke-dashoffset="0" transform="rotate(-90 130 130)"/>
-    <text id="time" x="130" y="137" text-anchor="middle" fill="currentColor" font-size="58" font-weight="500">25:00</text>
-    <text id="phase" x="130" y="164" text-anchor="middle" fill="currentColor" font-size="15" opacity=".55">Работа</text>
-  </svg>
-  <div class="controls">
-    <button id="reset" type="button" aria-label="Сбросить интервал" hidden>
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3.54 15.08 A9 9 0 1 0 3.54 8.92"/>
-        <path d="M3.54 3.92 V8.92 H8.54"/>
+  <main>
+    <div id="indicators" data-interval="1" role="img" aria-label="Рабочий интервал 1 из 4">
+      <span aria-current="step"></span><span></span><span></span><span></span>
+    </div>
+    <h1 id="phase" aria-live="polite">Работа</h1>
+    <div class="clock">
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <circle cx="160" cy="160" r="151" stroke="var(--track)" stroke-width="14"/>
+        <circle id="progress" data-remaining="1" cx="160" cy="160" r="151"
+                transform="rotate(-90 160 160)" stroke-width="14" stroke-linecap="round"
+                pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="0"/>
+        <circle cx="160" cy="160" r="131" pathLength="60" stroke="var(--tick)"
+                stroke-width="5" stroke-dasharray=".1 .9" transform="rotate(-.3 160 160)"/>
+        <circle cx="160" cy="160" r="129" pathLength="12" stroke="var(--secondary)"
+                stroke-width="9" stroke-dasharray=".03 .97" transform="rotate(-.45 160 160)"/>
       </svg>
+      <div id="time" role="timer">25:00</div>
+    </div>
+    <div class="controls">
+      <button id="reset" type="button" aria-label="Сброс">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M3.5 4v6h6M3.7 9.5A8.5 8.5 0 1 1 4 16"/>
+        </svg>
+      </button>
+      <button id="toggle" type="button" aria-pressed="false">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path class="play" d="M4 3.6Q4 1.5 6 2.6L17 9Q18.6 10 17 11L6 17.4Q4 18.5 4 16.4Z"/>
+          <path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+        </svg>
+        <span>Старт</span>
+      </button>
+      <button id="next" type="button" aria-label="Следующий интервал">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4 5.7Q4 3.8 5.8 5L15 11Q16.5 12 15 13L5.8 19Q4 20.2 4 18.3Z"/>
+          <rect x="17" y="4.5" width="2.6" height="15" rx="1.3"/>
+        </svg>
+      </button>
+    </div>
+    <button id="speed" type="button" aria-pressed="false">
+      <span>Ускорение <b>×60</b></span>
+      <span class="switch" aria-hidden="true"></span>
     </button>
-    <button id="toggle" type="button" aria-label="Запустить">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon id="play" points="6 3 20 12 6 21 6 3"/>
-        <g id="pause" display="none">
-          <rect x="6" y="4" width="4" height="16" rx="1"/>
-          <rect x="14" y="4" width="4" height="16" rx="1"/>
-        </g>
-      </svg>
-    </button>
-    <button id="next" type="button" aria-label="Следующий интервал" hidden>
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="5 4 15 12 5 20 5 4"/>
-        <line x1="19" x2="19" y1="5" y2="19"/>
-      </svg>
-    </button>
-  </div>
-  <button id="mode" type="button" aria-label="Демонстрационный режим" aria-pressed="false">
-    <svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true">
-      <g transform="translate(16 8) scale(1.3333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 18h8"/>
-        <path d="M3 22h18"/>
-        <path d="M14 22a7 7 0 1 0 0-14h-1"/>
-        <path d="M9 14h2"/>
-        <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/>
-        <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
-      </g>
-      <line class="mode-slash" x1="54" y1="6" x2="10" y2="42" stroke="#D95C4D" stroke-width="3" stroke-linecap="round"/>
-    </svg>
-  </button>
-</main>
-<script>
-(() => {
-  'use strict';
-  const byId = id => document.getElementById(id);
-  const steps = Array.from(document.querySelectorAll('.intervals button'));
-  const units = steps.map(button => Number(button.textContent));
-  const cycle = units.reduce((sum, n) => sum + n, 0);
-  const mode = byId('mode'), toggle = byId('toggle');
-  const reset = byId('reset'), next = byId('next');
-  const ring = byId('ring'), time = byId('time'), phase = byId('phase');
-  const unit = () => demo ? 1000 : 60000;
-  const duration = () => units[index] * unit();
-  const following = () => (index + 1) % units.length;
-  const two = n => String(n).padStart(2, '0');
-  let demo = false, index = 0, remaining = duration();
-  let deadline = 0, ticker = null, audio = null;
+  </main>
+  <script>
+    'use strict';
+    const get = id => document.getElementById(id);
+    const main = document.querySelector('main');
+    const indicators = get('indicators');
+    const phase = get('phase');
+    const progress = get('progress');
+    const time = get('time');
+    const toggle = get('toggle');
+    const speed = get('speed');
+    const durations = [25, 5, 25, 5, 25, 5, 25, 15].map(m => m * 60000);
+    const cycle = durations.reduce((sum, duration) => sum + duration, 0);
+    let stage = 0;
+    let left = durations[0];
+    let running = false;
+    let rate = 1;
+    let last = 0;
+    let frame;
+    let displayedStage = -1;
 
-  function enableAudio() {
-    try {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return;
-      if (!audio || audio.state === 'closed') audio = new Context();
-      if (audio.state !== 'running') audio.resume().catch(() => {});
-    } catch { audio = null; }
-  }
+    function advance() {
+      stage = (stage + 1) % durations.length;
+      left = durations[stage];
+    }
 
-  function tone(start, hz, length) {
-    const oscillator = audio.createOscillator();
-    const volume = audio.createGain();
-    const end = start + length;
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(hz, start);
-    volume.gain.setValueAtTime(0, start);
-    volume.gain.linearRampToValueAtTime(.25, start + .015);
-    volume.gain.setValueAtTime(.25, end - .05);
-    volume.gain.linearRampToValueAtTime(0, end);
-    oscillator.connect(volume);
-    volume.connect(audio.destination);
-    oscillator.onended = () => { oscillator.disconnect(); volume.disconnect(); };
-    oscillator.start(start);
-    oscillator.stop(end);
-  }
-
-  function signal(workEnded) {
-    if (!audio || audio.state !== 'running') return;
-    try {
-      const start = audio.currentTime;
-      if (workEnded) {
-        tone(start, 880, .18);
-        tone(start + .32, 880, .18);
-      } else {
-        tone(start, 660, .8);
+    function sync() {
+      const now = Date.now();
+      if (running) {
+        let elapsed = (Math.max(0, now - last) * rate) % cycle;
+        while (elapsed >= left) {
+          elapsed -= left;
+          advance();
+        }
+        left -= elapsed;
       }
-    } catch { /* Отсчёт продолжается и при недоступном звуке. */ }
-  }
-
-  function showTime() {
-    const seconds = Math.ceil(remaining / 1000);
-    const value = two(Math.floor(seconds / 60)) + ':' + two(seconds % 60);
-    if (time.textContent !== value) time.textContent = value;
-    ring.setAttribute('stroke-dashoffset', 741.42 * (1 - remaining / duration()));
-  }
-
-  function showPhase() {
-    steps.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
-    phase.textContent = index % 2 ? 'Перерыв' : 'Работа';
-    ring.setAttribute('stroke', index % 2 ? '#35A477' : '#D95C4D');
-  }
-
-  function showControls() {
-    const running = ticker !== null;
-    byId('play').setAttribute('display', running ? 'none' : 'inline');
-    byId('pause').setAttribute('display', running ? 'inline' : 'none');
-    toggle.setAttribute('aria-label', running ? 'Пауза' :
-      remaining < duration() ? 'Продолжить' : 'Запустить');
-    reset.hidden = next.hidden = !demo;
-    mode.setAttribute('aria-pressed', demo);
-  }
-
-  function tick() {
-    if (ticker === null) return;
-    const now = Date.now();
-    if (now >= deadline) {
-      // Целые серии не меняют номер фазы. Отсчёт сохраняет исходную шкалу времени.
-      const period = cycle * unit();
-      const elapsed = now - deadline;
-      deadline += Math.floor(elapsed / period) * period;
-      do {
-        index = following();
-        deadline += duration();
-      } while (now >= deadline);
-      showPhase();
-      if (elapsed < 1000) signal(index % 2 === 1);
+      last = now;
     }
-    remaining = Math.min(duration(), deadline - now);
-    showTime();
-  }
 
-  function stop() {
-    clearInterval(ticker);
-    ticker = null;
-  }
-
-  function select(i) {
-    stop();
-    index = i;
-    remaining = duration();
-    showPhase();
-    showTime();
-    showControls();
-  }
-
-  toggle.addEventListener('click', () => {
-    enableAudio();
-    if (ticker === null) {
-      deadline = Date.now() + remaining;
-      ticker = setInterval(tick, 100);
-    } else {
-      tick();
-      stop();
+    function draw() {
+      if (stage !== displayedStage) {
+        displayedStage = stage;
+        const interval = Math.floor(stage / 2) + 1;
+        const rest = stage % 2 === 1;
+        main.classList.toggle('rest', rest);
+        phase.textContent = !rest ? 'Работа' : interval === 4 ? 'Длинный перерыв' : 'Короткий перерыв';
+        indicators.dataset.interval = interval;
+        indicators.setAttribute('aria-label', 'Рабочий интервал ' + interval + ' из 4');
+        Array.from(indicators.children).forEach((item, index) => {
+          item.classList.toggle('done', index + 1 < interval);
+          if (index + 1 === interval) item.setAttribute('aria-current', 'step');
+          else item.removeAttribute('aria-current');
+        });
+      }
+      const seconds = Math.ceil(left / 1000);
+      const two = n => String(n).padStart(2, '0');
+      const value = two(Math.floor(seconds / 60)) + ':' + two(seconds % 60);
+      if (time.textContent !== value) time.textContent = value;
+      const fraction = left / durations[stage];
+      progress.dataset.remaining = fraction;
+      progress.setAttribute('stroke-dashoffset', 1 - fraction);
     }
-    showControls();
-  });
 
-  steps.forEach((button, i) => button.addEventListener('click', () => select(i)));
-  reset.addEventListener('click', () => select(index));
-  next.addEventListener('click', () => select(following()));
-  mode.addEventListener('click', () => {
-    demo = !demo;
-    select(0);
-  });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-  window.addEventListener('pageshow', tick);
-  select(0);
-})();
-</script>
+    function tick() {
+      sync();
+      draw();
+      if (running) frame = requestAnimationFrame(tick);
+    }
+
+    function setRunning(value) {
+      running = value;
+      toggle.setAttribute('aria-pressed', String(running));
+      toggle.querySelector('span').textContent = running ? 'Пауза' : 'Старт';
+      cancelAnimationFrame(frame);
+      if (running) frame = requestAnimationFrame(tick);
+      draw();
+    }
+
+    toggle.addEventListener('click', () => {
+      sync();
+      setRunning(!running);
+    });
+    get('reset').addEventListener('click', () => {
+      stage = 0;
+      left = durations[0];
+      setRunning(false);
+    });
+    get('next').addEventListener('click', () => {
+      sync();
+      advance();
+      draw();
+    });
+    speed.addEventListener('click', () => {
+      sync();
+      rate = rate === 1 ? 60 : 1;
+      speed.setAttribute('aria-pressed', String(rate === 60));
+      draw();
+    });
+    document.addEventListener('visibilitychange', () => {
+      sync();
+      draw();
+    });
+    draw();
+  </script>
 </body>
 </html>
