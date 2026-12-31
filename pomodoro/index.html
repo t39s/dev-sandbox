@@ -59,6 +59,7 @@ button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;s
 #speed i::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:100%;box-shadow:0 1px 3px #241c192b}
 #speed[aria-pressed=true] i{background:var(--action)}
 #speed[aria-pressed=true] i::before{transform:translateX(18px)}
+@media(max-height:680px){body{overflow:auto} .controls{margin:3vh 0 1vh}}
 .version{margin-top:8px;font-size:11px;line-height:14px;color:var(--sub)}
 </style>
 </head>
@@ -93,7 +94,7 @@ button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;s
     </button>
   </div>
   <button id="speed" aria-pressed="false">Ускорение ×60<i aria-hidden="true"></i></button>
-  <small class="version">Версия 0.2.0</small>
+  <small class="version">Версия 0.2.1</small>
 </main>
 <script>
 'use strict';
@@ -104,10 +105,70 @@ const durations = [25,5,25,5,25,5,25,15].map(m => m * 60000);
 const cycle = durations.reduce((sum, duration) => sum + duration, 0);
 let index = 0, elapsed = 0, running = false, rate = 1, stamp = 0;
 let frame;
+let audio;
+async function enableSound(){
+  try{
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!audio||audio.state==='closed')audio=new Context();
+    if(audio.state!=='running')await audio.resume();
+  }catch{}
+}
+let source, serial=0;
+function silence(){
+  serial++;
+  if(source){try{source.stop()}catch{} source=null}
+
+}
+const voices=new Map();
+function recording(name){
+  if(!voices.has(name)){
+    const pending=fetch('./audio/'+name+'.mp3').then(response=>{
+      if(!response.ok)throw Error('Audio '+response.status);
+      return response.arrayBuffer();
+    }).then(bytes=>audio.decodeAudioData(bytes)).catch(error=>{
+      voices.delete(name);
+      throw error;
+    });
+    voices.set(name,pending);
+  }
+  return voices.get(name);
+}
+function warmVoice(){
+  if(audio)
+    for(const name of ['work','short_break','long_break','one_minute','cycle_complete'])
+      recording(name).catch(()=>{});
+}
+function announce(step){
+  silence();
+  const ticket=serial;
+  const name=step===8?'one_minute':step===7?'cycle_complete':
+    step===6?'long_break':step%2===0?'short_break':'work';
+  enableSound().then(async()=>{
+    if(ticket!==serial || !audio)return;
+    const data=await recording(name);
+    if(ticket!==serial)return;
+    source=audio.createBufferSource();
+    source.buffer=data;
+    source.connect(audio.destination);
+    source.start();
+  }).catch(()=>{});
+}
 function sync() {
   const now = performance.now();
   if (running) {
-    elapsed = (elapsed + (now - stamp) * rate) % cycle;
+    const total = elapsed + (now - stamp) * rate;
+    const late = (total - durations[index]) / rate;
+    if (late >= 0 && late < 1000 && !document.hidden) {
+      announce(index);
+      if(index===7){
+        const ticket=serial;
+        setTimeout(()=>{if(ticket===serial && running && index===0 && !document.hidden)announce(-1)},2600);
+      }
+    }
+    const warning = durations[index] - 60000;
+    if(rate===1 && !document.hidden &&
+       elapsed < warning && total >= warning && total < warning+1000) announce(8);
+    elapsed = total % cycle;
     while (elapsed >= durations[index]) {
       elapsed -= durations[index];
       index = (index + 1) % durations.length;
@@ -152,9 +213,13 @@ function change(action) {
   draw();
   if (running) frame = requestAnimationFrame(update);
 }
-byId('reset').onclick = () => change(() => { index = 0; elapsed = 0; running = false; });
-byId('next').onclick = () => change(() => { index = (index + 1) % durations.length; elapsed = 0; });
-toggle.onclick = () => change(() => { running = !running; });
+byId('reset').onclick = () => change(() => { silence(); index = 0; elapsed = 0; running = false; });
+byId('next').onclick = () => change(() => { silence(); index = (index + 1) % durations.length; elapsed = 0; });
+toggle.onclick = () => change(() => { running = !running;
+  if(running){
+    enableSound().then(warmVoice);
+    if(index===0 && elapsed===0)announce(-1);
+  }else silence(); });
 speed.onclick = () => change(() => { rate = rate === 1 ? 60 : 1; });
 </script>
 </body>
