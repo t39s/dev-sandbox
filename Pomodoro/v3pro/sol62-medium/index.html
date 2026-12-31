@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pomodoro Pro</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f5f2eb;
+      --panel: #fffdf8;
+      --ink: #24261f;
+      --muted: #65675b;
+      --line: #deddd1;
+      --accent: #c8422d;
+      --on-accent: #fff;
+      --soft: #f9e4dc;
+      --ring: #ecded3;
+      --shadow: 0 12px 30px #544c3410;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #20211d;
+        --panel: #292b24;
+        --ink: #f5f2e7;
+        --muted: #c0c1b2;
+        --line: #47493d;
+        --accent: #ff917a;
+        --on-accent: #28150f;
+        --soft: #493129;
+        --ring: #4a3a31;
+        --shadow: 0 12px 30px #0002;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, sans-serif;
+    }
+    main { width: min(100% - 32px, 480px); margin: 26px auto 38px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 24px; letter-spacing: -.05em; }
+    h2 { font-size: 18px; letter-spacing: -.025em; }
+    button, input, select {
+      color: inherit;
+      font: inherit;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 12px;
+      min-height: 42px;
+    }
+    button { padding: 8px 13px; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .48; cursor: default; }
+    input, select { padding: 8px 10px; min-width: 0; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .top, .heading, .task, .entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .top { margin: 0 1px 18px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand::before {
+      content: '';
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--accent);
+      border-right-color: var(--line);
+      border-radius: 50%;
+      transform: rotate(-35deg);
+    }
+    #speed { min-height: 36px; border-radius: 24px; font-size: 13px; }
+    #speed[aria-pressed="true"] { color: var(--accent); background: var(--soft); }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .timer { text-align: center; padding: 25px 16px 18px; box-shadow: var(--shadow); }
+    #progress {
+      margin: 0 auto 18px;
+      width: min(234px, 100%);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 8px;
+      display: grid;
+      background: conic-gradient(var(--accent) var(--remaining, 100%), var(--ring) 0);
+    }
+    .clock {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      border-radius: 50%;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    #phase { color: var(--accent); font-weight: 680; font-size: 14px; }
+    #time {
+      font-size: clamp(42px, 15vw, 65px);
+      line-height: 1.12;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.065em;
+      display: block;
+      padding-right: .06em;
+    }
+    #indicators, .muted, time { color: var(--muted); font-size: 13px; }
+    .controls { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 7px; }
+    .controls button { padding-inline: 5px; font-size: 13px; }
+    .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .active-task { display: flex; gap: 9px; align-items: center; margin-bottom: 14px; text-align: left; }
+    .active-task label { color: var(--muted); font-size: 13px; }
+    .active-task select { flex: 1; width: 0; min-height: 36px; padding-block: 4px; background: var(--background); }
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .metric { background: var(--background); padding: 9px 10px; border-radius: 13px; }
+    .metric strong { display: block; font-size: 17px; }
+    .add, .task-actions { display: flex; align-items: center; gap: 6px; }
+    .add { margin-top: 10px; }
+    .add input { flex: 1; }
+    .rows { list-style: none; padding: 0; margin: 9px 0 0; }
+    .rows:empty { margin: 0; }
+    .task, .entry { padding: 9px 0; border-top: 1px solid var(--line); }
+    .task:last-child, .entry:last-child { padding-bottom: 0; }
+    .task span, .entry span { overflow-wrap: anywhere; min-width: 0; }
+    .task-actions { flex-shrink: 0; }
+    .task-actions button, .heading button { min-height: 36px; padding: 5px 8px; font-size: 12px; }
+    .entry { align-items: baseline; }
+    .entry time { text-align: right; }
+    summary { font-size: 18px; font-weight: 700; cursor: pointer; }
+    #settings form { margin-top: 12px; }
+    .setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .setting-grid label { display: grid; gap: 3px; font-size: 13px; }
+    .setting-grid input { width: 100%; }
+    .empty { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <h1 class="brand">Pomodoro Pro</h1>
+      <button id="speed" type="button" aria-pressed="false">Демо ×60</button>
+    </header>
+
+    <section class="panel timer" aria-label="Таймер">
+      <div id="progress" role="progressbar" aria-label="Оставшееся время" aria-valuemin="0" aria-valuemax="100">
+        <div class="clock">
+          <h2 id="phase">Работа</h2>
+          <output id="time" aria-live="off">25:00</output>
+          <span id="indicators">1 из 4</span>
+        </div>
+      </div>
+      <div class="active-task">
+        <label for="active-task">Задача</label>
+        <select id="active-task"></select>
+      </div>
+      <div class="controls">
+        <button id="reset" type="button">Сброс</button>
+        <button id="toggle" class="primary" type="button">Старт</button>
+        <button id="next" type="button">Пропустить</button>
+      </div>
+    </section>
+
+    <section id="stats" class="panel" aria-labelledby="stats-heading">
+      <h2 id="stats-heading">Статистика</h2>
+      <div class="metrics">
+        <div class="metric"><span class="muted">Сегодня</span><strong id="today"></strong></div>
+        <div class="metric"><span class="muted">Эта неделя</span><strong id="week"></strong></div>
+      </div>
+    </section>
+
+    <section id="tasks" class="panel" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Задачи</h2>
+      <form class="add" id="add-task">
+        <input id="task-title" type="text" aria-label="Название новой задачи" placeholder="Новая задача" required>
+        <button type="submit">Добавить</button>
+      </form>
+      <ul class="rows" id="task-list"></ul>
+    </section>
+
+    <details id="settings" class="panel">
+      <summary>Настройки</summary>
+      <form id="settings-form">
+        <div class="setting-grid">
+          <label>Работа, мин <input name="work" type="number" min="1" max="60" required></label>
+          <label>Короткий перерыв, мин <input name="short" type="number" min="1" max="60" required></label>
+          <label>Длинный перерыв, мин <input name="long" type="number" min="1" max="60" required></label>
+          <label>Работ в цикле <input name="count" type="number" min="1" max="8" required></label>
+        </div>
+        <button type="submit">Сохранить</button>
+      </form>
+    </details>
+
+    <section id="history" class="panel" aria-labelledby="history-heading">
+      <div class="heading">
+        <h2 id="history-heading">История</h2>
+        <button id="export" type="button">Скачать CSV</button>
+      </div>
+      <p class="muted empty" id="no-history">Завершённых интервалов пока нет.</p>
+      <ul class="rows" id="history-list"></ul>
+    </section>
+  </main>
+  <script>
+    window.createTimer = (now, storage) => {
+      const defaults = {work: 25, short: 5, long: 15, count: 4};
+      const phases = ['work', 'short', 'long'];
+      const keys = Object.keys(defaults);
+      const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
+      const cleanTitle = value => typeof value === 'string' ? value.trim() : '';
+      const validTitle = value => Boolean(cleanTitle(value)) && cleanTitle(value) === value;
+      const validId = value => typeof value === 'string' && value.length > 0;
+      const validTask = task => task && validId(task.id) && validTitle(task.title);
+      const validLink = link => link && (link.id === null ? link.title === '' : validTask(link));
+      const validSettings = source => Boolean(source) && typeof source === 'object'
+        && keys.every(key => Object.prototype.hasOwnProperty.call(source, key)
+          && integer(source[key], 1, key === 'count' ? 8 : 60));
+      const duration = state => state.settings[state.phase] * (state.demo ? 1000 : 60000);
+
+      let data = {
+        phase: 'work', index: 1, running: false, remaining: 1500000, demo: false,
+        settings: {...defaults}, tasks: [], active: null, history: [],
+        savedAt: now(), nextId: 1, binding: null
+      };
+
+      function validSaved(saved) {
+        if (!saved || !phases.includes(saved.phase) || !validSettings(saved.settings)
+          || typeof saved.demo !== 'boolean' || typeof saved.running !== 'boolean'
+          || !integer(saved.index, 1, saved.settings.count)
+          || (saved.phase === 'long' && saved.index !== saved.settings.count)
+          || (saved.phase === 'short' && saved.index >= saved.settings.count)
+          || !integer(saved.remaining, 1, duration(saved))
+          || !Number.isSafeInteger(saved.savedAt) || !integer(saved.nextId, 1, Number.MAX_SAFE_INTEGER)
+          || !Array.isArray(saved.tasks) || !saved.tasks.every(validTask)
+          || !Array.isArray(saved.history)) return false;
+        const ids = new Set(saved.tasks.map(task => task.id));
+        if (ids.size !== saved.tasks.length || (saved.active !== null && !ids.has(saved.active))) return false;
+        if (saved.phase === 'work') {
+          if (saved.binding === null) {
+            if (saved.running || saved.remaining !== duration(saved)) return false;
+          } else if (!validLink(saved.binding)) return false;
+        } else if (saved.binding !== null) return false;
+        return saved.history.every(entry => entry && Number.isSafeInteger(entry.end)
+          && integer(entry.minutes, 1, 60) && validLink({id: entry.taskId, title: entry.title}));
+      }
+
+      try {
+        const saved = JSON.parse(storage.getItem('pomo'));
+        if (validSaved(saved)) data = saved;
+      } catch {
+        // Start fresh if the stored timer cannot be read.
+      }
+
+      function save(at) {
+        data.savedAt = at;
+        try {
+          storage.setItem('pomo', JSON.stringify(data));
+        } catch {
+          // The timer remains usable in memory.
+        }
+      }
+
+      function bind() {
+        const task = data.tasks.find(task => task.id === data.active);
+        data.binding = task ? {...task} : {id: null, title: ''};
+      }
+
+      function advance() {
+        if (data.phase === 'work') {
+          data.phase = data.index < data.settings.count ? 'short' : 'long';
+        } else {
+          data.index = data.phase === 'short' ? data.index + 1 : 1;
+          data.phase = 'work';
+        }
+        data.remaining = duration(data);
+        data.binding = null;
+        if (data.running && data.phase === 'work') bind();
+      }
+
+      function sync() {
+        const at = now();
+        if (!data.running || at <= data.savedAt) return at;
+        let elapsed = at - data.savedAt;
+        let end = data.savedAt;
+        while (elapsed >= data.remaining) {
+          end += data.remaining;
+          elapsed -= data.remaining;
+          if (data.phase === 'work') {
+            data.history.push({
+              end, minutes: data.settings.work, taskId: data.binding.id, title: data.binding.title
+            });
+          }
+          advance();
+        }
+        data.remaining -= elapsed;
+        save(at);
+        return at;
+      }
+
+      function reset(at) {
+        data.phase = 'work';
+        data.index = 1;
+        data.running = false;
+        data.binding = null;
+        data.remaining = duration(data);
+        save(at);
+      }
+
+      function snapshot() {
+        return {
+          phase: data.phase, index: data.index, running: data.running, remaining: data.remaining,
+          demo: data.demo, settings: {...data.settings}, tasks: data.tasks.map(task => ({...task})),
+          active: data.active, history: data.history.map(entry => ({...entry}))
+        };
+      }
+
+      function escapeCsv(value) {
+        return /[",\r\n]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value;
+      }
+
+      sync();
+      return {
+        state() {
+          sync();
+          return snapshot();
+        },
+        start() {
+          const at = sync();
+          if (data.running) return;
+          data.running = true;
+          if (data.phase === 'work' && data.binding === null) bind();
+          save(at);
+        },
+        pause() {
+          const at = sync();
+          if (!data.running) return;
+          data.running = false;
+          save(at);
+        },
+        reset() {
+          reset(sync());
+        },
+        skip() {
+          const at = sync();
+          advance();
+          save(at);
+        },
+        configure(settings) {
+          const at = sync();
+          if (!validSettings(settings)) return;
+          data.settings = Object.fromEntries(keys.map(key => [key, settings[key]]));
+          reset(at);
+        },
+        demo(enabled) {
+          const at = sync();
+          if (typeof enabled !== 'boolean') return;
+          data.demo = enabled;
+          reset(at);
+        },
+        add(title) {
+          const at = sync();
+          title = cleanTitle(title);
+          if (!title) return null;
+          let id;
+          do {
+            id = String(data.nextId++);
+          } while (data.tasks.some(task => task.id === id));
+          data.tasks.push({id, title});
+          save(at);
+          return id;
+        },
+        rename(id, title) {
+          const at = sync();
+          const task = data.tasks.find(task => task.id === id);
+          title = cleanTitle(title);
+          if (!task || !title || task.title === title) return;
+          task.title = title;
+          save(at);
+        },
+        remove(id) {
+          const at = sync();
+          const index = data.tasks.findIndex(task => task.id === id);
+          if (index < 0) return;
+          data.tasks.splice(index, 1);
+          if (data.active === id) data.active = null;
+          save(at);
+        },
+        select(id) {
+          const at = sync();
+          if (data.active === id || (id !== null && !data.tasks.some(task => task.id === id))) return;
+          data.active = id;
+          save(at);
+        },
+        stats() {
+          const at = sync();
+          const today = new Date(at);
+          today.setHours(0, 0, 0, 0);
+          const week = new Date(today);
+          week.setDate(today.getDate() - (today.getDay() + 6) % 7);
+          const tomorrow = new Date(today);
+          tomorrow.setDate(today.getDate() + 1);
+          const nextWeek = new Date(week);
+          nextWeek.setDate(week.getDate() + 7);
+          const result = {today: {count: 0, minutes: 0}, week: {count: 0, minutes: 0}};
+          for (const entry of data.history) {
+            if (entry.end >= week.getTime() && entry.end < nextWeek.getTime()) {
+              result.week.count++;
+              result.week.minutes += entry.minutes;
+            }
+            if (entry.end >= today.getTime() && entry.end < tomorrow.getTime()) {
+              result.today.count++;
+              result.today.minutes += entry.minutes;
+            }
+          }
+          return result;
+        },
+        csv() {
+          sync();
+          return [
+            'end,minutes,taskId,title',
+            ...data.history.map(entry => [
+              entry.end, entry.minutes, escapeCsv(entry.taskId ?? ''), escapeCsv(entry.title)
+            ].join(','))
+          ].join('\n');
+        }
+      };
+    };
+    // UI
+    (() => {
+      const get = id => document.getElementById(id);
+      const memory = new Map();
+      const storage = {
+        getItem(key) {
+          if (memory.has(key)) return memory.get(key);
+          try { return window.localStorage.getItem(key); } catch { return null; }
+        },
+        setItem(key, value) {
+          memory.set(key, value);
+          try { window.localStorage.setItem(key, value); } catch {}
+        }
+      };
+      const timer = window.createTimer(Date.now, storage);
+      const labels = {work: 'Работа', short: 'Короткий перерыв', long: 'Длинный перерыв'};
+      const when = new Intl.DateTimeFormat('ru', {dateStyle: 'short', timeStyle: 'short'});
+      const settings = get('settings-form');
+      const selector = get('active-task');
+      const progress = get('progress');
+      const time = get('time');
+      const taskList = get('task-list');
+      const historyList = get('history-list');
+      let renderedTasks;
+      let renderedHistory;
+
+      function element(tag, value) {
+        const node = document.createElement(tag);
+        if (value !== undefined) node.textContent = value;
+        return node;
+      }
+
+      function action(label, handler) {
+        const button = element('button', label);
+        button.type = 'button';
+        button.addEventListener('click', handler);
+        return button;
+      }
+
+      function drawTasks(tasks) {
+        selector.replaceChildren(new Option('Без задачи', ''));
+        taskList.replaceChildren();
+        for (const task of tasks) {
+          selector.add(new Option(task.title, task.id));
+          const row = element('li');
+          row.className = 'task';
+          const actions = element('div');
+          actions.className = 'task-actions';
+          actions.append(action('Изменить', () => {
+            const title = window.prompt('Название задачи', task.title);
+            if (title !== null) timer.rename(task.id, title);
+            draw();
+          }), action('Удалить', () => {
+            timer.remove(task.id);
+            draw();
+          }));
+          row.append(element('span', task.title), actions);
+          taskList.append(row);
+        }
+      }
+
+      function drawHistory(history) {
+        get('no-history').hidden = history.length > 0;
+        historyList.replaceChildren();
+        for (const entry of [...history].reverse()) {
+          const row = element('li');
+          row.className = 'entry';
+          const end = new Date(entry.end);
+          const timestamp = element('time', when.format(end));
+          timestamp.dateTime = end.toISOString();
+          row.append(element('span', (entry.title || 'Без задачи') + ' · ' + entry.minutes + ' мин'), timestamp);
+          historyList.append(row);
+        }
+      }
+
+      function draw() {
+        const state = timer.state();
+        const seconds = Math.ceil(state.remaining / 1000);
+        const unit = number => String(number).padStart(2, '0');
+        const readout = unit(Math.floor(seconds / 60)) + ':' + unit(seconds % 60);
+        if (time.value !== readout) time.value = readout;
+        get('phase').textContent = labels[state.phase];
+        get('indicators').textContent = state.index + ' из ' + state.settings.count;
+        get('toggle').textContent = state.running ? 'Пауза' : 'Старт';
+        get('speed').setAttribute('aria-pressed', String(state.demo));
+        const total = state.settings[state.phase] * (state.demo ? 1000 : 60000);
+        const ratio = 100 * state.remaining / total;
+        progress.style.setProperty('--remaining', ratio + '%');
+        progress.setAttribute('aria-valuenow', String(Math.round(ratio)));
+        progress.setAttribute('aria-valuetext', readout);
+        const tasks = JSON.stringify(state.tasks);
+        if (tasks !== renderedTasks) {
+          drawTasks(state.tasks);
+          renderedTasks = tasks;
+        }
+        if (selector.value !== (state.active ?? '')) selector.value = state.active ?? '';
+        if (state.history.length !== renderedHistory) {
+          drawHistory(state.history);
+          renderedHistory = state.history.length;
+        }
+        const stats = timer.stats();
+        for (const period of ['today', 'week']) {
+          const {count, minutes} = stats[period];
+          const plural = new Intl.PluralRules('ru').select(count);
+          const intervals = {one: 'интервал', few: 'интервала', many: 'интервалов', other: 'интервала'};
+          get(period).textContent = count + ' ' + intervals[plural] + ' · ' + minutes + ' мин';
+        }
+      }
+
+      for (const [key, value] of Object.entries(timer.state().settings)) settings.elements[key].value = value;
+
+      get('toggle').addEventListener('click', () => {
+        if (timer.state().running) timer.pause();
+        else timer.start();
+        draw();
+      });
+      get('reset').addEventListener('click', () => { timer.reset(); draw(); });
+      get('next').addEventListener('click', () => { timer.skip(); draw(); });
+      get('speed').addEventListener('click', () => { timer.demo(!timer.state().demo); draw(); });
+      selector.addEventListener('change', () => { timer.select(selector.value || null); draw(); });
+      settings.addEventListener('submit', event => {
+        event.preventDefault();
+        const values = {};
+        for (const [key, value] of new FormData(settings)) values[key] = Number(value);
+        timer.configure(values);
+        draw();
+      });
+      get('add-task').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = get('task-title');
+        if (timer.add(input.value) !== null) input.value = '';
+        draw();
+      });
+      get('export').addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([timer.csv()], {type: 'text/csv;charset=utf-8'}));
+        const link = element('a');
+        link.href = url;
+        link.download = 'pomodoro-history.csv';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+      draw();
+      setInterval(draw, 200);
+    })();
+  </script>
+</body>
+</html>

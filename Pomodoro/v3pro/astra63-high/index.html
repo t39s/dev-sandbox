@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6fc" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#171621" media="(prefers-color-scheme:dark)">
+<title>Pomodoro Pro</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f6fc;--panel:#fff;--ink:#222039;--muted:#716e87;--edge:#e7e5f1;--soft:#ece8ff;--primary:#6944e9;--cta:#633ee1;--ring:#7854f4;--shadow:0 6px 25px #37305908;--tint:#ece9fb;--danger:#be3051}
+@media(prefers-color-scheme:dark){:root{--bg:#171621;--panel:#232230;--ink:#f6f5ff;--muted:#aaa6bf;--edge:#353346;--soft:#363053;--primary:#b6a2ff;--cta:#7250ea;--ring:#a189ff;--shadow:0 6px 25px #0001;--tint:#2c293f;--danger:#ff8fa8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s,background-color .15s}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.app{width:min(100%,560px);margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;padding:calc(21px + env(safe-area-inset-top)) 20px 14px}
+.brand{font-size:19px;letter-spacing:-.7px;font-weight:750;display:flex;align-items:center;gap:7px;flex:1}
+.brand svg{height:28px;width:28px;color:var(--primary);stroke-width:2.1}
+.brand b{color:var(--primary);font-weight:750}
+.icon{width:40px;height:40px;border-radius:14px;flex-shrink:0}
+#settings{background:var(--panel);box-shadow:var(--shadow);border:1px solid var(--edge)}
+#speed{height:36px;border-radius:30px;font-size:12px;padding:0 11px;background:var(--tint);color:var(--muted);gap:4px}
+#speed svg{width:16px;height:16px}
+#speed[aria-pressed=true]{background:var(--cta);color:white}
+main{flex:1;display:flex;flex-direction:column;padding:0 21px 22px}
+section{width:100%;padding-top:18px}
+#timerView{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:22px;padding-top:12px}
+#timerView[data-phase=short]{--ring:#17ad92}
+#timerView[data-phase=long]{--ring:#428cde}
+.dial{width:min(80vw,37.5vh,336px);aspect-ratio:1;position:relative;display:grid;place-items:center;isolation:isolate}
+.dial>svg{width:100%;height:100%;position:absolute;inset:0;z-index:-1;overflow:visible}
+.face{fill:var(--panel);stroke:none;filter:drop-shadow(0 10px 12px #6342af0b)}
+.track,#progress{stroke-width:12}
+.track{stroke:var(--edge)}
+#progress{stroke:var(--ring);transform:rotate(-90deg);transform-origin:center}
+#marker{stroke:var(--ring);stroke-width:4;fill:var(--panel)}
+#ticks{stroke:var(--muted);opacity:.32;stroke-width:1.3}
+.readout{text-align:center;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+#phase{font-size:15px;font-weight:650;letter-spacing:.1px}
+#time{font-size:clamp(44px,min(18.5vw,8.7vh),78px);font-weight:650;line-height:1.12;letter-spacing:-.06em;font-variant-numeric:tabular-nums;padding-right:.05em}
+#indicators{font-size:14px;color:var(--muted);font-weight:550;display:flex;align-items:center;gap:10px}
+#dots{display:flex;gap:5px}
+#dots i{width:7px;height:7px;border-radius:100%;background:var(--edge)}
+#dots .filled{background:var(--ring)}
+.controls{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:14px;align-items:center;max-width:380px;width:100%}
+.controls .icon{height:54px;width:54px;background:var(--panel);border-radius:50%;box-shadow:var(--shadow);border:1px solid var(--edge)}
+.primary{height:50px;background:var(--cta);color:white;border-radius:16px;padding:0 16px;font-weight:650}
+#toggle{height:60px;border-radius:32px;font-size:18px;gap:10px;box-shadow:0 8px 18px #7347f535}
+#toggle svg{fill:currentColor;stroke-width:1.3}
+.focus{width:100%;max-width:400px}
+.eyebrow{font-size:11px;letter-spacing:1.4px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:20px;box-shadow:var(--shadow)}
+#picker{width:100%;display:flex;justify-content:flex-start;padding:15px 14px;gap:12px;text-align:left;min-height:72px}
+#selection{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.symbol{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;background:var(--soft);color:var(--primary)}
+.chev{width:18px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin:9px 3px 0}
+nav{display:flex;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--edge);padding:9px 7px calc(11px + env(safe-area-inset-bottom));z-index:2}
+nav button{flex:1;flex-direction:column;gap:4px;color:var(--muted);font-size:11px;font-weight:550}
+nav button span{width:54px;border-radius:18px;padding:5px;display:grid;place-items:center}
+nav button[aria-current=page]{color:var(--primary)}
+nav button[aria-current=page] span{background:var(--soft)}
+h1,h2,p{margin:0}
+h1{font-size:27px;letter-spacing:-1px;margin:6px 0 20px}
+h2{font-size:21px;letter-spacing:-.5px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+input,select{font-size:16px;width:100%;background:var(--panel);border:1px solid var(--edge);height:50px;padding:0 14px;border-radius:14px}
+#addForm{margin-bottom:20px}
+#addForm button{width:50px;flex:none}
+.list{display:grid;gap:10px}
+.task{display:flex;gap:3px;align-items:center;padding:9px}
+.task .choose{padding:7px;flex:1;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;min-width:0}
+.choose span{min-width:0}
+.task .icon{color:var(--muted)}
+.task .icon svg{width:19px}
+.task .delete{color:var(--danger)}
+.task.selected{border-color:var(--primary)}
+.choose svg{color:var(--primary)}
+.empty{padding:30px 20px;text-align:center;color:var(--muted);font-size:14px}
+#export{color:var(--primary);font-size:14px;padding:10px 6px}
+.historyItem{padding:16px;display:flex;align-items:center;gap:12px}
+.historyItem div{flex:1;min-width:0;overflow-wrap:anywhere}
+.historyItem small{display:block;color:var(--muted);margin-top:3px}
+.historyItem strong{color:var(--primary);white-space:nowrap}
+.stat{padding:20px;margin-bottom:14px}
+.stat h2{font-size:17px}
+.numbers{margin-top:18px;display:grid;grid-template-columns:1fr 1fr}
+.numbers div{color:var(--muted);font-size:13px}
+.numbers b{display:block;font-size:33px;color:var(--primary);letter-spacing:-1px}
+dialog{background:var(--panel);color:var(--ink);border:0;border-radius:25px;padding:22px;width:min(92vw,410px);box-shadow:0 20px 80px #08032030}
+dialog::backdrop{background:#12102270;backdrop-filter:blur(4px)}
+dialog form{display:grid;gap:16px}
+dialog label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+dialog input[type=number]{width:76px;text-align:center}
+dialog p{font-size:13px;color:var(--muted)}
+@media(max-width:355px){header{padding-inline:13px;gap:6px}.brand{font-size:17px}main{padding-inline:15px}.controls{gap:9px}}
+@media(max-height:700px){#timerView{gap:15px}.dial{min-width:224px}header{padding-top:12px}#toggle{height:54px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 1.5h4M12 2v3M18.5 7.5l2-2M12 9v5l3 1.5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5.5-6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 12-12a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5q0-2 2-1l12 7q2 1.5 0 3l-12 7q-2 1-2-1z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></symbol>
+</defs>
+</svg>
+<div class="app">
+<header>
+<div class="brand"><svg><use href="#clock"/></svg><span>Pomodoro <b>Pro</b></span></div>
+<button id="speed" type="button" aria-pressed="false" title="Демо ×60 со сбросом таймера"><svg viewBox="0 0 24 24"><path d="m13 2-10 12h8l-1 8 11-13h-9z"/></svg><span>Демо</span></button>
+<button id="settings" class="icon" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+</header>
+<main>
+<section id="timerView">
+<div class="dial">
+<svg viewBox="0 0 300 300" aria-hidden="true">
+<circle class="face" cx="150" cy="150" r="138"/>
+<circle class="track" cx="150" cy="150" r="142"/>
+<circle id="progress" cx="150" cy="150" r="142" pathLength="100" stroke-dasharray="100 100"/>
+<path id="ticks"/>
+<circle id="marker" cx="150" cy="8" r="7"/>
+</svg>
+<div class="readout"><div id="phase" aria-live="polite">Работа</div><div id="time" role="timer">25:00</div><div id="indicators"><span id="dots" aria-hidden="true"></span><span id="number">1 из 4</span></div></div>
+</div>
+<div class="controls">
+<button class="icon" id="reset" aria-label="Сбросить цикл"><svg><use href="#back"/></svg></button>
+<button class="primary" id="toggle"><svg><use id="playIcon" href="#play"/></svg><span>Старт</span></button>
+<button class="icon" id="next" aria-label="Пропустить интервал"><svg viewBox="0 0 24 24"><path d="m5 5 10 7L5 19zM19 5v14"/></svg></button>
+</div>
+<div class="focus"><div class="eyebrow">Текущая задача</div>
+<button id="picker" class="box"><span class="symbol"><svg><use href="#check"/></svg></span><span id="selection">Выбрать задачу</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+<p class="hint" id="boundHint" hidden></p>
+</div>
+</section>
+<section id="tasksView" hidden>
+<h1>Задачи</h1>
+<form class="row" id="addForm"><input required id="newTitle" placeholder="Новая задача" aria-label="Название задачи" autocomplete="off"><button class="primary" aria-label="Добавить задачу"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></form>
+<div class="list" id="taskList"></div>
+<p class="hint">Нажмите на задачу, чтобы выбрать её для следующей работы.</p>
+</section>
+<section id="statsView" hidden>
+<h1>Статистика</h1>
+<div id="summary"></div>
+<p class="hint">Учитываются завершённые рабочие интервалы, включая демо. Неделя начинается в понедельник.</p>
+</section>
+<section id="historyView" hidden>
+<div class="row between"><h1>История</h1><button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Скачать CSV</button></div>
+<div class="list" id="records"></div>
+</section>
+</main>
+<nav aria-label="Разделы">
+<button id="timer" aria-current="page"><span><svg><use href="#clock"/></svg></span>Таймер</button>
+<button id="tasks"><span><svg><use href="#check"/></svg></span>Задачи</button>
+<button id="stats"><span><svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="3" width="4" height="18" rx="1"/><rect x="17" y="8" width="4" height="13" rx="1"/></svg></span>Статистика</button>
+<button id="history"><span><svg viewBox="0 0 24 24"><use href="#back"/><path d="M12 8v5l3 2"/></svg></span>История</button>
+</nav>
+</div>
+<dialog id="options"><form id="optionsForm">
+<div class="row between"><h2>Настройки</h2><button class="icon" type="button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+<label>Работа, мин<input name="work" type="number" inputmode="numeric" min="1" max="60" required></label>
+<label>Короткий перерыв, мин<input name="short" type="number" inputmode="numeric" min="1" max="60" required></label>
+<label>Длинный перерыв, мин<input name="long" type="number" inputmode="numeric" min="1" max="60" required></label>
+<label>Работ в цикле<input name="count" type="number" inputmode="numeric" min="1" max="8" required></label>
+<p>Сохранение настроек и переключение демо начинают цикл заново. В демо одна минута проходит за секунду.</p>
+<button class="primary">Сохранить</button>
+</form></dialog>
+<dialog id="editor"><form id="editForm">
+<div class="row between"><h2>Изменить задачу</h2><button class="icon" type="button" data-close aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+<input id="editTitle" required aria-label="Название задачи"><button class="primary">Сохранить</button>
+</form></dialog>
+<script>
+window.createTimer=(now,storage)=>{
+  const copy=value=>JSON.parse(JSON.stringify(value));
+  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const integer=Number.isSafeInteger;
+  const range=(v,max)=>integer(v)&&v>=1&&v<=max;
+  const validSettings=v=>object(v)&&['work','short','long'].every(k=>range(v[k],60))&&range(v.count,8);
+  const clean=v=>typeof v==='string'?v.trim():'';
+  const validTitle=v=>typeof v==='string'&&v.length>0&&v===v.trim();
+  const validId=v=>typeof v==='string'&&/^t[1-9][0-9]*$/.test(v)&&integer(Number(v.slice(1)));
+  const validPair=v=>object(v)&&(v.taskId===null?v.title==='':validId(v.taskId)&&validTitle(v.title));
+  const duration=s=>s.settings[s.phase]*(s.demo?1000:60000);
+  const stamp=v=>integer(v)&&Math.abs(v)<=8640000000000000;
+  function valid(s){
+    if(!object(s)||!validSettings(s.settings)||!['work','short','long'].includes(s.phase)||
+      !range(s.index,s.settings.count)||typeof s.running!=='boolean'||typeof s.demo!=='boolean'||
+      !range(s.remaining,duration(s))||!stamp(s.savedAt)||!integer(s.serial)||s.serial<0||
+      !Array.isArray(s.tasks)||!Array.isArray(s.history))return false;
+    if(s.phase==='long'&&s.index!==s.settings.count||s.phase==='short'&&s.index>=s.settings.count)return false;
+    const known=id=>validId(id)&&Number(id.slice(1))<=s.serial;
+    const ids=new Set();
+    for(const task of s.tasks){
+      if(!object(task)||!known(task.id)||ids.has(task.id)||!validTitle(task.title))return false;
+      ids.add(task.id);
+    }
+    if(s.active!==null&&!ids.has(s.active))return false;
+    const pair=v=>validPair(v)&&(v.taskId===null||known(v.taskId));
+    if(s.bound!==null&&(s.phase!=='work'||!pair(s.bound)))return false;
+    if(s.phase==='work'&&s.bound===null&&(s.running||s.remaining!==duration(s)))return false;
+    return s.history.every(h=>pair(h)&&stamp(h.end)&&range(h.minutes,60));
+  }
+  let s={phase:'work',index:1,running:false,remaining:1500000,demo:false,
+    settings:{work:25,short:5,long:15,count:4},tasks:[],active:null,history:[],
+    savedAt:now(),bound:null,serial:0};
+  try{
+    const saved=JSON.parse(storage.getItem('pomo'));
+    if(valid(saved))s=saved;
+  }catch{}
+  function save(){
+    try{storage.setItem('pomo',JSON.stringify(s))}catch{}
+  }
+  function bind(){
+    if(s.phase!=='work'||s.bound!==null||!s.running)return;
+    const task=s.tasks.find(t=>t.id===s.active);
+    s.bound={taskId:s.active,title:task?task.title:''};
+  }
+  function next(){
+    if(s.phase==='work')s.phase=s.index===s.settings.count?'long':'short';
+    else{
+      s.index=s.phase==='long'?1:s.index+1;
+      s.phase='work';
+    }
+    s.bound=null;
+    s.remaining=duration(s);
+    bind();
+  }
+  function sync(){
+    const at=now();
+    if(at===s.savedAt)return;
+    if(s.running){
+      let elapsed=Math.max(0,at-s.savedAt);
+      while(elapsed>=s.remaining){
+        elapsed-=s.remaining;
+        if(s.phase==='work')s.history.push({end:at-elapsed,minutes:s.settings.work,taskId:s.bound.taskId,title:s.bound.title});
+        next();
+      }
+      s.remaining-=elapsed;
+    }
+    s.savedAt=at;
+    if(s.running)save();
+  }
+  function reset(){
+    s.phase='work';s.index=1;s.running=false;s.bound=null;s.remaining=duration(s);
+  }
+  function change(action){
+    return (...args)=>{
+      sync();
+      const result=action(...args);
+      save();
+      return result;
+    };
+  }
+  function totals(){
+    sync();
+    const day=new Date(s.savedAt);
+    day.setHours(0,0,0,0);
+    const monday=new Date(day);
+    monday.setDate(day.getDate()-(day.getDay()+6)%7);
+    const tomorrow=new Date(day);
+    tomorrow.setDate(day.getDate()+1);
+    const following=new Date(monday);
+    following.setDate(monday.getDate()+7);
+    const today={count:0,minutes:0},week={count:0,minutes:0};
+    for(const h of s.history){
+      if(h.end>=day.getTime()&&h.end<tomorrow.getTime()){today.count++;today.minutes+=h.minutes}
+      if(h.end>=monday.getTime()&&h.end<following.getTime()){week.count++;week.minutes+=h.minutes}
+    }
+    return {today,week};
+  }
+  function csvField(v){
+    const value=String(v??'');
+    return /[",\r\n]/.test(value)?'"'+value.replace(/"/g,'""')+'"':value;
+  }
+  sync();
+  return {
+    state(){
+      sync();
+      const {phase,index,running,remaining,demo,settings,tasks,active,history}=s;
+      return copy({phase,index,running,remaining,demo,settings,tasks,active,history});
+    },
+    start:change(()=>{s.running=true;bind()}),
+    pause:change(()=>{s.running=false}),
+    reset:change(reset),
+    skip:change(next),
+    configure:change(v=>{
+      if(!validSettings(v))return;
+      const {work,short,long,count}=v;
+      s.settings={work,short,long,count};reset();
+    }),
+    demo:change(enabled=>{if(typeof enabled==='boolean'){s.demo=enabled;reset()}}),
+    add:change(title=>{
+      title=clean(title);if(!title)return null;
+      const id='t'+(++s.serial);
+      s.tasks.push({id,title});return id;
+    }),
+    rename:change((id,title)=>{
+      const task=s.tasks.find(t=>t.id===id);
+      title=clean(title);if(task&&title)task.title=title;
+    }),
+    remove:change(id=>{
+      const i=s.tasks.findIndex(t=>t.id===id);
+      if(i<0)return;
+      s.tasks.splice(i,1);if(s.active===id)s.active=null;
+    }),
+    select:change(id=>{if(id===null||s.tasks.some(t=>t.id===id))s.active=id}),
+    stats:totals,
+    csv(){
+      sync();
+      return ['end,minutes,taskId,title',...s.history.map(h=>[h.end,h.minutes,csvField(h.taskId),csvField(h.title)].join(','))].join('\n');
+    }
+  };
+};
+// UI
+const $=id=>document.getElementById(id);
+let memory=null,local=true;
+const store={
+  getItem(key){
+    if(local)try{memory=window.localStorage.getItem(key)}catch{local=false}
+    return memory;
+  },
+  setItem(key,value){
+    memory=value;
+    if(local)try{window.localStorage.setItem(key,value)}catch{local=false}
+  }
+};
+const timer=window.createTimer(Date.now,store);
+const names={work:'Работа',short:'Короткий перерыв',long:'Длинный перерыв'};
+const pages=['timer','tasks','stats','history'];
+let page='timer',editing=null,previousTasks='',previousStats='',previousHistory=-1,previousDots='';
+const point=(i,r)=>[150+r*Math.sin(i*Math.PI/30),150-r*Math.cos(i*Math.PI/30)].join(' ');
+$('ticks').setAttribute('d',Array.from({length:60},(_,i)=>'M'+point(i,125)+'L'+point(i,i%5?122:118)).join(' '));
+function node(tag,text,cls){
+  const n=document.createElement(tag);
+  if(text!==undefined)n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+}
+function icon(name){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use=document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#'+name);svg.append(use);return svg;
+}
+function setText(el,t){if(el.textContent!==t)el.textContent=t}
+function navigate(id){
+  page=id;
+  for(const name of pages){
+    $(name+'View').hidden=name!==id;
+    if(name===id)$(name).setAttribute('aria-current','page');
+    else $(name).removeAttribute('aria-current');
+  }
+  render();window.scrollTo(0,0);
+}
+function displayTasks(s){
+  const key=JSON.stringify([s.tasks,s.active]);
+  if(key===previousTasks)return;
+  previousTasks=key;
+  const list=$('taskList');list.replaceChildren();
+  for(const task of [{id:null,title:'Без задачи'},...s.tasks]){
+    const chosen=task.id===s.active;
+    const row=node('div',undefined,'task box'+(chosen?' selected':''));
+    const choose=node('button',undefined,'choose');
+    choose.setAttribute('aria-pressed',String(chosen));
+    if(chosen)choose.append(icon('check'));
+    choose.append(node('span',task.title));
+    choose.onclick=()=>{timer.select(task.id);navigate('timer')};
+    row.append(choose);
+    if(task.id!==null){
+      const edit=node('button',undefined,'icon');
+      edit.setAttribute('aria-label','Изменить задачу '+task.title);
+      edit.append(icon('edit'));
+      edit.onclick=()=>{editing=task.id;$('editTitle').value=task.title;$('editor').showModal();$('editTitle').focus()};
+      const del=node('button',undefined,'icon delete');
+      del.setAttribute('aria-label','Удалить задачу '+task.title);
+      del.append(icon('trash'));
+      del.onclick=()=>{timer.remove(task.id);render()};
+      row.append(edit,del);
+    }
+    list.append(row);
+  }
+}
+function displayStats(){
+  const stats=timer.stats(),key=JSON.stringify(stats);
+  if(key===previousStats)return;
+  previousStats=key;$('summary').replaceChildren();
+  for(const [id,title] of [['today','Сегодня'],['week','Эта неделя']]){
+    const block=node('div',undefined,'box stat');
+    const numbers=node('div',undefined,'numbers');
+    for(const [field,label] of [['count','Интервалов'],['minutes','Минут работы']]){
+      const cell=node('div');cell.append(node('b',stats[id][field]),label);numbers.append(cell);
+    }
+    block.append(node('h2',title),numbers);$('summary').append(block);
+  }
+}
+function displayHistory(s){
+  if(previousHistory===s.history.length)return;
+  previousHistory=s.history.length;
+  const list=$('records');list.replaceChildren();
+  if(!s.history.length)list.append(node('div','Здесь появятся завершённые рабочие интервалы.','box empty'));
+  for(const h of s.history.slice().reverse()){
+    const item=node('div',undefined,'box historyItem');
+    const info=node('div');
+    info.append(node('b',h.title||'Без задачи'),node('small',new Date(h.end).toLocaleString('ru-RU')));
+    item.append(info,node('strong',h.minutes+' мин'));list.append(item);
+  }
+}
+function render(){
+  const s=timer.state();
+  const sec=Math.ceil(s.remaining/1000);
+  const pad=n=>String(n).padStart(2,'0');
+  const clock=pad(Math.floor(sec/60))+':'+pad(sec%60);
+  setText($('time'),clock);setText($('phase'),names[s.phase]);
+  document.title=clock+' · '+names[s.phase]+' · Pomodoro Pro';
+  $('timerView').dataset.phase=s.phase;
+  const fraction=s.remaining/(s.settings[s.phase]*(s.demo?1000:60000));
+  $('progress').setAttribute('stroke-dashoffset',String(100*(1-fraction)));
+  $('marker').setAttribute('transform','rotate('+(360*fraction)+' 150 150)');
+  const num=s.index+' из '+s.settings.count;
+  if(previousDots!==num){
+    previousDots=num;setText($('number'),num);
+    $('dots').replaceChildren(...Array.from({length:s.settings.count},(_,i)=>node('i',undefined,i<s.index?'filled':'')));
+  }
+  $('playIcon').setAttribute('href',s.running?'#pause':'#play');
+  setText($('toggle').querySelector('span'),s.running?'Пауза':'Старт');
+  $('speed').setAttribute('aria-pressed',String(s.demo));
+  setText($('speed').querySelector('span'),s.demo?'×60':'Демо');
+  const selected=s.tasks.find(t=>t.id===s.active);
+  setText($('selection'),selected?selected.title:'Выбрать задачу');
+  const bound=memory&&s.phase==='work'?safeBinding():null;
+  const changed=bound&&(bound.taskId!==s.active||bound.title!==(selected?.title||''));
+  $('boundHint').hidden=!changed;
+  if(changed)setText($('boundHint'),'Этот интервал будет записан как «'+(bound.title||'Без задачи')+'». Новый выбор вступит в силу со следующей работы.');
+  if(page==='tasks')displayTasks(s);
+  if(page==='stats')displayStats();
+  if(page==='history')displayHistory(s);
+}
+function safeBinding(){
+  try{
+    const saved=JSON.parse(memory);
+    return saved&&saved.bound&&typeof saved.bound.title==='string'?saved.bound:null;
+  }catch{return null}
+}
+for(const name of pages)$(name).onclick=()=>navigate(name);
+$('picker').onclick=()=>navigate('tasks');
+$('toggle').onclick=()=>{if(timer.state().running)timer.pause();else timer.start();render()};
+$('next').onclick=()=>{timer.skip();render()};
+$('reset').onclick=()=>{timer.reset();render()};
+$('speed').onclick=()=>{timer.demo(!timer.state().demo);render()};
+$('settings').onclick=()=>{
+  const values=timer.state().settings;
+  for(const k in values)$('optionsForm').elements.namedItem(k).value=values[k];
+  $('options').showModal();
+};
+$('optionsForm').onsubmit=e=>{
+  e.preventDefault();
+  const config={};
+  for(const [k,v] of new FormData(e.target))config[k]=Number(v);
+  timer.configure(config);$('options').close();render();
+};
+for(const button of document.querySelectorAll('[data-close]'))button.onclick=()=>button.closest('dialog').close();
+$('addForm').onsubmit=e=>{
+  e.preventDefault();
+  if(timer.add($('newTitle').value)!==null)$('newTitle').value='';
+  render();
+};
+$('editForm').onsubmit=e=>{
+  e.preventDefault();
+  if(!$('editTitle').value.trim())return;
+  timer.rename(editing,$('editTitle').value);$('editor').close();render();
+};
+$('export').onclick=()=>{
+  const file=new Blob([timer.csv()],{type:'text/csv;charset=utf-8'});
+  const link=node('a');
+  link.href=URL.createObjectURL(file);link.download='pomodoro.csv';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+document.addEventListener('visibilitychange',render);
+window.addEventListener('pageshow',render);
+render();
+setInterval(render,200);
+</script>
+</body>
+</html>

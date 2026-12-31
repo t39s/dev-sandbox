@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro Pro</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f4ed;--card:#fffefa;--ink:#1b352e;--muted:#586d65;--track:#e3eae3;--accent:#16644f;--on:#fff;--tomato:#e86a51;--line:#dce4da}
+@media(prefers-color-scheme:dark){:root{--bg:#101916;--card:#192622;--ink:#eef5e9;--muted:#b0c1ba;--track:#30443c;--accent:#92dfbe;--on:#102b20;--tomato:#ff9076;--line:#33463e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{width:min(100%,520px);margin:auto;padding:16px 16px 44px}
+header,.row,form,.spread{display:flex;align-items:center;gap:8px}
+header,.spread{justify-content:space-between}
+header{margin:0 2px 18px}
+h1,h2,p{margin:0}
+h1{font-size:19px;letter-spacing:-.7px;display:flex;align-items:center;gap:7px}
+h1 small{color:var(--accent);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+h2,summary{font-size:17px;font-weight:700;letter-spacing:-.35px}
+button,input,select{font:inherit;color:inherit;min-width:0;border:0;border-radius:13px;background:var(--bg);padding:10px 12px;min-height:44px}
+input,select{border:1px solid var(--line);width:100%;font-size:16px}
+button,summary,select{cursor:pointer}
+button{font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active{transform:scale(.97)}
+button.primary{background:var(--accent);color:var(--on);flex:1}
+button.icon{width:48px;height:48px;padding:0}
+button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#speed{border:1px solid var(--line);font-size:13px;min-height:38px;padding:7px 10px;border-radius:40px}
+#speed:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+#speed[aria-pressed=true]{background:var(--accent);color:var(--on)}
+#speed[aria-pressed=true]:before{background:var(--on)}
+section,details{background:var(--card);border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 3px 14px #14312005}
+.timer{text-align:center;padding:18px 20px 20px}
+.dial{width:min(100%,252px);aspect-ratio:1;margin:0 auto 18px;position:relative;display:grid;place-content:center}
+.dial svg{position:absolute;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:var(--track);stroke-width:7}
+#progress{stroke:var(--tomato);stroke-linecap:round;stroke-dasharray:100}
+.break #progress{stroke:var(--accent)}
+#time{font-size:clamp(44px,15vw,60px);letter-spacing:-3px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.25}
+#phase{font-weight:650;font-size:16px}
+#indicators,.note,time,label{color:var(--muted);font-size:13px}
+#toggle{height:48px;font-size:17px}
+#focus{margin:-5px 0 14px;color:var(--muted);overflow-wrap:anywhere;font-size:14px}
+#focus:empty{display:none}
+#add{margin:12px 0 8px}
+#add button{font-size:22px;line-height:1;width:44px;flex:none}
+.task,.entry{border-top:1px solid var(--line);padding:9px 0;display:flex;align-items:center;gap:4px}
+.task button{background:transparent;padding:5px;min-width:36px}
+.task .choose{flex:1;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;min-width:0}
+.choose:before{content:"";width:14px;height:14px;border:2px solid var(--muted);border-radius:50%;flex:none}
+.choose[aria-pressed=true]:before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--card)}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#stats div{padding:10px 12px;background:var(--bg);border-radius:14px}
+#stats strong{display:block;font-size:21px;letter-spacing:-.6px}
+#export{font-size:13px;min-height:38px}
+#history{max-height:360px;overflow:auto;margin-top:10px}
+.entry div{flex:1;overflow-wrap:anywhere;min-width:0}
+.entry time{display:block}
+#config{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px}
+#config input{margin-top:5px}
+#config p,#config button{grid-column:1/-1}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="28" height="23" rx="11" fill="var(--tomato)"/><path d="M16 9Q13 1 21 1Q21 6 16 9M6 6Q14 5 16 9Q22 5 26 7L20 11L22 15L16 12L10 15L12 11Z" fill="var(--accent)"/></svg>Pomodoro <small>Pro</small></h1>
+<button id="speed" aria-pressed="false" title="При смене скорости цикл начнётся заново">Демо ×60</button>
+</header>
+<section class="timer">
+<div class="dial">
+<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="95"/><circle id="progress" cx="100" cy="100" r="95" pathLength="100"/></svg>
+<div id="phase" aria-live="polite">Работа</div>
+<div id="time" role="timer">25:00</div>
+<div id="indicators">1 из 4</div>
+</div>
+<p id="focus"></p>
+<div class="row">
+<button id="reset" class="icon" aria-label="Сбросить цикл" title="Сбросить цикл"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></button>
+<button id="toggle" class="primary">Старт</button>
+<button id="next" class="icon" aria-label="Пропустить интервал" title="Пропустить интервал"><svg viewBox="0 0 24 24"><path d="M5 5l11 7-11 7zM19 5v14"/></svg></button>
+</div>
+</section>
+<section>
+<div class="spread"><h2>Задачи</h2><span class="note" id="total"></span></div>
+<form id="add"><input id="title" placeholder="Новая задача" aria-label="Новая задача" required autocomplete="off"><button class="primary" aria-label="Добавить задачу">+</button></form>
+<div id="tasks"></div>
+<p class="note">Выберите задачу до старта работы. Повторное нажатие снимет выбор.</p>
+</section>
+<details id="settings">
+<summary>Настройки цикла</summary>
+<form id="config">
+<label>Работа, мин<input name="work" type="number" min="1" max="60" required></label>
+<label>Работ в цикле<input name="count" type="number" min="1" max="8" required></label>
+<label>Короткий отдых, мин<input name="short" type="number" min="1" max="60" required></label>
+<label>Длинный отдых, мин<input name="long" type="number" min="1" max="60" required></label>
+<p class="note">Новые настройки и переключение демо сбрасывают текущий цикл. В демо минута длится секунду.</p>
+<button class="primary">Применить и сбросить</button>
+</form>
+</details>
+<section><h2>Статистика</h2><div id="stats"></div></section>
+<section><div class="spread"><h2>История</h2><button id="export">Скачать CSV ↓</button></div><div id="history"></div></section>
+</main>
+<script>
+window.createTimer=(now,storage)=>{
+const keys=['work','short','long','count'],valid=n=>Number.isSafeInteger(n),inRange=(n,max)=>valid(n)&&n>=1&&n<=max
+const config=o=>o&&typeof o==='object'&&!Array.isArray(o)&&keys.every(k=>inRange(o[k],k==='count'?8:60))&&Object.keys(o).length===4
+const duration=s=>s.settings[s.phase]*(s.demo?1000:60000)
+const name=t=>typeof t==='string'&&t.length>0&&t.trim()===t
+const pair=p=>p&&typeof p==='object'&&(p.taskId===null?p.title==='':name(p.taskId)&&name(p.title))
+function validState(s){
+ if(!s||!config(s.settings)||!['work','short','long'].includes(s.phase)||!inRange(s.index,s.settings.count)||typeof s.running!=='boolean'||typeof s.demo!=='boolean'||!inRange(s.remaining,duration(s))||!valid(s.savedAt)||!inRange(s.serial,Number.MAX_SAFE_INTEGER))return false
+ if(s.phase==='short'&&s.index>=s.settings.count||s.phase==='long'&&s.index!==s.settings.count)return false
+ if(!Array.isArray(s.tasks)||!Array.isArray(s.history))return false
+ const ids=new Set()
+ for(const t of s.tasks){
+  if(!t||!name(t.id)||!name(t.title)||ids.has(t.id))return false
+  ids.add(t.id)
+ }
+ if(s.active!==null&&!ids.has(s.active))return false
+ if(s.phase!=='work'?s.bound!==null:s.bound===null?s.running||s.remaining!==duration(s):!pair(s.bound))return false
+ return s.history.every(h=>pair(h)&&valid(h.end)&&inRange(h.minutes,60))
+}
+let s
+try{s=JSON.parse(storage.getItem('pomo'))}catch{}
+if(!validState(s))s={phase:'work',index:1,running:false,remaining:1500000,demo:false,settings:{work:25,short:5,long:15,count:4},tasks:[],active:null,history:[],savedAt:now(),bound:null,serial:1}
+function save(){try{storage.setItem('pomo',JSON.stringify(s))}catch{}}
+function bind(){
+ if(s.phase==='work'&&s.bound===null){
+  const task=s.tasks.find(t=>t.id===s.active)
+  s.bound={taskId:s.active,title:task?task.title:''}
+ }
+}
+function advance(){
+ if(s.phase==='work')s.phase=s.index===s.settings.count?'long':'short'
+ else{s.index=s.phase==='long'?1:s.index+1;s.phase='work'}
+ s.remaining=duration(s)
+ s.bound=null
+ if(s.running)bind()
+}
+function sync(){
+ const at=now()
+ if(s.running&&at>s.savedAt){
+  let elapsed=at-s.savedAt
+  while(elapsed>=s.remaining){
+   elapsed-=s.remaining
+   if(s.phase==='work')s.history.push({end:at-elapsed,minutes:s.settings.work,...s.bound})
+   advance()
+  }
+  s.remaining-=elapsed
+  s.savedAt=at
+  save()
+ }else if(!s.running)s.savedAt=at
+ return at
+}
+function reset(){s.running=false;s.phase='work';s.index=1;s.remaining=duration(s);s.bound=null}
+function edit(fn){return (...args)=>{sync();const result=fn(...args);save();return result}}
+function quote(x){const t=String(x??'');return /[",\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+sync()
+return {
+ state(){sync();const {savedAt,bound,serial,...publicState}=s;return JSON.parse(JSON.stringify(publicState))},
+ start:edit(()=>{if(!s.running){s.running=true;bind()}}),
+ pause:edit(()=>{s.running=false}),
+ reset:edit(reset),skip:edit(advance),
+ configure:edit(o=>{if(config(o)){s.settings={...o};reset()}}),
+ demo:edit(b=>{if(typeof b==='boolean'){s.demo=b;reset()}}),
+ add:edit(title=>{
+  if(typeof title!=='string'||!title.trim())return null
+  let id
+  do{id='t'+s.serial++}while(s.tasks.some(t=>t.id===id))
+  s.tasks.push({id,title:title.trim()})
+  return id
+ }),
+ rename:edit((id,title)=>{const t=s.tasks.find(t=>t.id===id);if(t&&typeof title==='string'&&title.trim())t.title=title.trim()}),
+ remove:edit(id=>{s.tasks=s.tasks.filter(t=>t.id!==id);if(s.active===id)s.active=null}),
+ select:edit(id=>{if(id===null||s.tasks.some(t=>t.id===id))s.active=id}),
+ stats(){
+  const at=sync(),d=new Date(at)
+  const day=d.setHours(0,0,0,0),week=d.setDate(d.getDate()-(d.getDay()+6)%7)
+  const sum=from=>s.history.reduce((a,h)=>{if(h.end>=from&&h.end<=at){a.count++;a.minutes+=h.minutes}return a},{count:0,minutes:0})
+  return {today:sum(day),week:sum(week)}
+ },
+ csv(){sync();return ['end,minutes,taskId,title',...s.history.map(h=>[h.end,h.minutes,quote(h.taskId),quote(h.title)].join(','))].join('\n')}
+}
+}
+// UI
+const $=id=>document.getElementById(id)
+let memory=null,local
+try{local=window.localStorage}catch{}
+const timer=window.createTimer(Date.now,{
+ getItem(k){try{return local.getItem(k)??memory}catch{return memory}},
+ setItem(k,v){memory=v;try{local.setItem(k,v)}catch{local=null}}
+})
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function action(text,label,fn){
+ const b=node('button',text);b.title=label;b.setAttribute('aria-label',label);b.onclick=()=>{fn();draw()};return b
+}
+let taskKey,historySize,statsKey
+function draw(){
+ const s=timer.state(),seconds=Math.ceil(s.remaining/1000)
+ $('time').textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+ const phase={work:'Работа',short:'Короткий перерыв',long:'Длинный перерыв'}[s.phase]
+ if($('phase').textContent!==phase)$('phase').textContent=phase
+ $('indicators').textContent=s.index+' из '+s.settings.count
+ $('progress').style.strokeDashoffset=100-100*s.remaining/(s.settings[s.phase]*(s.demo?1000:60000))
+ document.querySelector('.timer').classList.toggle('break',s.phase!=='work')
+ $('toggle').textContent=s.running?'Пауза':'Старт'
+ $('speed').setAttribute('aria-pressed',String(s.demo))
+ const key=JSON.stringify([s.active,s.tasks])
+ if(taskKey!==key){
+  taskKey=key
+  $('focus').textContent=s.active?'Выбрано · '+s.tasks.find(t=>t.id===s.active).title:''
+  $('total').textContent=String(s.tasks.length)
+  $('tasks').replaceChildren()
+  for(const t of s.tasks){
+   const row=node('div',undefined,'task'),chosen=t.id===s.active
+   const choose=action(t.title,t.title,()=>timer.select(chosen?null:t.id))
+   choose.className='choose';choose.setAttribute('aria-pressed',String(chosen))
+   row.append(choose,action('✎','Переименовать',()=>timer.rename(t.id,prompt('Название задачи',t.title))),action('×','Удалить',()=>timer.remove(t.id)))
+   $('tasks').append(row)
+  }
+ }
+ if(historySize!==s.history.length){
+  historySize=s.history.length
+  $('history').replaceChildren()
+  if(!historySize)$('history').append(node('p','Здесь появятся завершённые интервалы работы.','note'))
+  for(const h of s.history.reverse()){
+   const row=node('div',undefined,'entry'),info=node('div',h.title||'Без задачи')
+   info.append(node('time',new Date(h.end).toLocaleString('ru-RU')))
+   row.append(info,node('strong',h.minutes+' мин'))
+   $('history').append(row)
+  }
+ }
+ const stats=timer.stats(),statKey=JSON.stringify(stats)
+ if(statsKey!==statKey){
+  statsKey=statKey;$('stats').replaceChildren()
+  for(const [label,v] of [['Сегодня',stats.today],['С понедельника',stats.week]]){
+   const tile=node('div')
+   tile.append(node('span',label,'note'),node('strong',v.minutes+' мин'),node('span','Интервалов · '+v.count,'note'))
+   $('stats').append(tile)
+  }
+ }
+}
+$('toggle').onclick=()=>{timer.state().running?timer.pause():timer.start();draw()}
+$('next').onclick=()=>{timer.skip();draw()}
+$('reset').onclick=()=>{timer.reset();draw()}
+$('speed').onclick=()=>{timer.demo(!timer.state().demo);draw()}
+$('add').onsubmit=e=>{e.preventDefault();if(timer.add($('title').value))$('title').value='';draw()}
+for(const [k,v] of Object.entries(timer.state().settings))$('config').elements.namedItem(k).value=v
+$('config').onsubmit=e=>{
+ e.preventDefault()
+ timer.configure(Object.fromEntries(Array.from(new FormData(e.target),([k,v])=>[k,Number(v)])))
+ $('settings').open=false;draw()
+}
+$('export').onclick=()=>{
+ const link=node('a')
+ link.href=URL.createObjectURL(new Blob([timer.csv()],{type:'text/csv;charset=utf-8'}))
+ link.download='pomodoro.csv';document.body.append(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+draw()
+setInterval(draw,250)
+document.addEventListener('visibilitychange',draw)
+</script>
+</body>
+</html>

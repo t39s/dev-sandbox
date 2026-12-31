@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Помодоро Про</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: #f7f4fb;
+      --surface: #fffcff;
+      --soft: #f2ecf8;
+      --line: #e8dfef;
+      --ink: #271b35;
+      --muted: #665871;
+      --accent: #6a3ab2;
+      --accent-text: #fff;
+      --ring: #8456c7;
+      --ring-track: #eee5f7;
+      --shadow: 0 12px 32px #4529690c;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #17121e;
+        --surface: #211929;
+        --soft: #2e213a;
+        --line: #3a2b47;
+        --ink: #f6edf9;
+        --muted: #c3b1ce;
+        --accent: #c7a2ff;
+        --accent-text: #281440;
+        --ring: #bf91ff;
+        --ring-track: #3c2a4c;
+        --shadow: 0 12px 32px #0e091455;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button, input { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+    main { width: min(100% - 32px, 448px); margin: 0 auto; padding: 24px 0 40px; }
+    .masthead, .section-heading, .actions, .add-form, .task-row, .task-edit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .masthead, .section-heading { justify-content: space-between; }
+    .masthead { margin-bottom: 16px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 24px; letter-spacing: -.05em; }
+    h2 { font-size: 17px; letter-spacing: -.025em; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand::before {
+      content: '';
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 3px solid var(--ring);
+      border-right-color: var(--ring-track);
+      transform: rotate(-35deg);
+    }
+    .card {
+      margin-bottom: 12px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .timer { text-align: center; }
+    .phase-label { font-size: 16px; font-weight: 720; }
+    #indicators { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    #progress {
+      --progress: 100%;
+      width: min(204px, 100%);
+      aspect-ratio: 1;
+      margin: 15px auto 12px;
+      padding: 8px;
+      border-radius: 50%;
+      background: conic-gradient(var(--ring) var(--progress), var(--ring-track) 0);
+    }
+    .dial-inner {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 4px;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+    #time { font-size: clamp(36px, 14vw, 55px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.075em; }
+    #timer-status { color: var(--muted); font-size: 12px; }
+    #active-task { min-height: 18px; margin: 0 0 12px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .button:hover { border-color: var(--ring); }
+    .primary, #speed[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+    .speed { min-height: 34px; border-radius: 100px; }
+    .actions { justify-content: center; }
+    .actions .primary { flex: 1; }
+    .section-heading { min-height: 22px; margin-bottom: 12px; }
+    .hint { color: var(--muted); font-size: 12px; }
+    input {
+      min-width: 0;
+      min-height: 40px;
+      width: 100%;
+      padding: 0 9px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 16px;
+    }
+    input::placeholder { color: var(--muted); }
+    .add-form .button, .task-edit .button { flex: 0 0 auto; }
+    .list { margin: 0; padding: 0; list-style: none; }
+    .list:not(:empty) { margin-top: 10px; }
+    .list > li + li { border-top: 1px solid var(--line); }
+    .task-row { padding: 5px 0; }
+    .task-name {
+      flex: 1;
+      min-width: 0;
+      justify-content: flex-start;
+      background: transparent;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .task-name[aria-pressed="true"] { color: var(--accent); background: var(--soft); }
+    .icon-button { min-width: 37px; min-height: 37px; padding: 0 7px; font-size: 17px; }
+    .task-edit { padding: 5px 0; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 11px; }
+    .settings-grid label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+    .settings-submit { width: 100%; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .stat-cell { padding: 10px; border-radius: 11px; background: var(--soft); }
+    .stat-cell p { margin-top: 4px; font-size: 13px; font-weight: 700; }
+    .history-row { padding: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
+    .history-row .hint { display: block; margin-top: 2px; }
+    .small { min-height: 34px; padding: 0 9px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <h1 class="brand">Помодоро Про</h1>
+      <button id="speed" class="button speed" type="button" aria-label="Демонстрационный режим, скорость в 60 раз выше" aria-pressed="false">Демо ×60</button>
+    </header>
+    <section class="card timer" aria-label="Таймер">
+      <h2 id="phase" class="phase-label">Работа</h2>
+      <p id="indicators">1 из 4</p>
+      <div id="progress" role="progressbar" aria-label="Остаток времени" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div class="dial-inner">
+          <span id="time" role="timer">25:00</span>
+          <span id="timer-status">Таймер остановлен</span>
+        </div>
+      </div>
+      <p id="active-task">Задача не выбрана</p>
+      <div class="actions">
+        <button id="reset" class="button" type="button">Сброс</button>
+        <button id="toggle" class="button primary" type="button">Старт</button>
+        <button id="next" class="button" type="button">Пропуск</button>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="tasks-heading">
+      <div class="section-heading"><h2 id="tasks-heading">Задачи</h2></div>
+      <form id="add-task" class="add-form">
+        <input id="task-title" type="text" aria-label="Название новой задачи" placeholder="Новая задача" required>
+        <button class="button primary" type="submit">Добавить</button>
+      </form>
+      <ul id="tasks" class="list"></ul>
+    </section>
+    <section class="card" aria-labelledby="settings-heading">
+      <div class="section-heading"><h2 id="settings-heading">Настройки</h2></div>
+      <form id="settings">
+        <div class="settings-grid">
+          <label>Работа, мин<input name="work" type="number" min="1" max="60" step="1" required></label>
+          <label>Короткий перерыв, мин<input name="short" type="number" min="1" max="60" step="1" required></label>
+          <label>Длинный перерыв, мин<input name="long" type="number" min="1" max="60" step="1" required></label>
+          <label>Работ в цикле<input name="count" type="number" min="1" max="8" step="1" required></label>
+        </div>
+        <button class="button settings-submit" type="submit">Применить</button>
+      </form>
+    </section>
+    <section id="stats" class="card" aria-labelledby="stats-heading">
+      <div class="section-heading"><h2 id="stats-heading">Статистика</h2></div>
+      <div class="stat-grid">
+        <div class="stat-cell"><span class="hint">Сегодня</span><p id="today"></p></div>
+        <div class="stat-cell"><span class="hint">Эта неделя</span><p id="week"></p></div>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="history-heading">
+      <div class="section-heading">
+        <h2 id="history-heading">История</h2>
+        <button id="export" class="button small" type="button">Скачать CSV</button>
+      </div>
+      <p id="history-empty" class="hint">Завершённых работ пока нет.</p>
+      <ol id="history" class="list"></ol>
+    </section>
+  </main>
+  <script>
+    window.createTimer = (now, storage) => {
+      const storageKey = 'pomo';
+      const defaults = { work: 25, short: 5, long: 15, count: 4 };
+      const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+      const inRange = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+      const clean = value => typeof value === 'string' ? value.trim() : '';
+      const validTitle = value => typeof value === 'string' && value.length > 0 && value === value.trim();
+      const validId = value => typeof value === 'string' && value.length > 0;
+      const validSettings = value => isObject(value) &&
+        ['work', 'short', 'long'].every(key => inRange(value[key], 1, 60)) &&
+        inRange(value.count, 1, 8);
+      const duration = (phase, settings, demo) => settings[phase] * (demo ? 1000 : 60000);
+      const copySettings = ({ work, short, long, count }) => ({ work, short, long, count });
+      const copyItems = items => items.map(item => ({ ...item }));
+
+      let settings = { ...defaults };
+      let demo = false;
+      let phase = 'work';
+      let index = 1;
+      let running = false;
+      let remaining = duration(phase, settings, demo);
+      let deadline = null;
+      let tasks = [];
+      let active = null;
+      let history = [];
+      let binding = null;
+      let nextId = 1;
+
+      function validBinding(value) {
+        return isObject(value) &&
+          (value.taskId === null ? value.title === '' : validId(value.taskId) && validTitle(value.title));
+      }
+
+      function validSnapshot(value) {
+        if (!isObject(value) || !validSettings(value.settings) || typeof value.demo !== 'boolean' ||
+            typeof value.running !== 'boolean' || !Number.isSafeInteger(value.savedAt) ||
+            !Number.isSafeInteger(value.nextId) || value.nextId < 1 ||
+            !['work', 'short', 'long'].includes(value.phase) ||
+            !inRange(value.index, 1, value.settings.count) ||
+            (value.phase === 'long' && value.index !== value.settings.count) ||
+            (value.phase === 'short' && value.index === value.settings.count) ||
+            !inRange(value.remaining, 1, duration(value.phase, value.settings, value.demo)) ||
+            !Array.isArray(value.tasks) || !Array.isArray(value.history)) return false;
+
+        const taskIds = new Set();
+        for (const task of value.tasks) {
+          if (!isObject(task) || !validId(task.id) || !validTitle(task.title) || taskIds.has(task.id)) return false;
+          taskIds.add(task.id);
+        }
+        return (value.active === null || taskIds.has(value.active)) &&
+          (value.binding === null
+            ? value.phase !== 'work' || !value.running
+            : value.phase === 'work' && validBinding(value.binding)) &&
+          value.history.every(entry => isObject(entry) && Number.isSafeInteger(entry.end) &&
+            inRange(entry.minutes, 1, 60) && validBinding(entry));
+      }
+
+      function restore() {
+        let saved;
+        try {
+          saved = JSON.parse(storage.getItem(storageKey));
+        } catch {
+          return;
+        }
+        if (!validSnapshot(saved)) return;
+        ({ phase, index, running, remaining, demo, tasks, active, history, binding, nextId } = saved);
+        settings = copySettings(saved.settings);
+        deadline = running ? saved.savedAt + remaining : null;
+      }
+
+      function snapshot(at) {
+        return {
+          phase, index, running,
+          remaining: running ? Math.min(duration(phase, settings, demo), deadline - at) : remaining,
+          demo, settings: { ...settings }, tasks: copyItems(tasks), active, history: copyItems(history)
+        };
+      }
+
+      function save(at) {
+        try {
+          storage.setItem(storageKey, JSON.stringify({ ...snapshot(at), savedAt: at, binding, nextId }));
+        } catch {
+          // A storage failure leaves the in-memory timer usable.
+        }
+      }
+
+      function bindTask() {
+        if (phase !== 'work' || binding !== null) return;
+        const task = tasks.find(item => item.id === active);
+        binding = task ? { taskId: task.id, title: task.title } : { taskId: null, title: '' };
+      }
+
+      function transition(at) {
+        if (phase === 'work') {
+          phase = index === settings.count ? 'long' : 'short';
+        } else if (phase === 'short') {
+          phase = 'work';
+          index++;
+        } else {
+          phase = 'work';
+          index = 1;
+        }
+        binding = null;
+        remaining = duration(phase, settings, demo);
+        deadline = running ? at + remaining : null;
+        if (running) bindTask();
+      }
+
+      function update(at) {
+        let changed = false;
+        while (running && at >= deadline) {
+          const end = deadline;
+          if (phase === 'work') {
+            history.push({ end, minutes: settings.work, taskId: binding.taskId, title: binding.title });
+          }
+          transition(end);
+          changed = true;
+        }
+        if (changed) save(at);
+      }
+
+      function perform(operation) {
+        return (...args) => {
+          const at = now();
+          update(at);
+          return operation(at, ...args);
+        };
+      }
+
+      function resetAt(at) {
+        phase = 'work';
+        index = 1;
+        running = false;
+        remaining = duration(phase, settings, demo);
+        deadline = null;
+        binding = null;
+        save(at);
+      }
+
+      function statistics(at) {
+        const todayStart = new Date(at);
+        todayStart.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(todayStart);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const weekStart = new Date(todayStart);
+        weekStart.setDate(weekStart.getDate() - (weekStart.getDay() + 6) % 7);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekEnd.getDate() + 7);
+        const today = { count: 0, minutes: 0 };
+        const week = { count: 0, minutes: 0 };
+        for (const entry of history) {
+          if (entry.end >= +todayStart && entry.end < +tomorrow) {
+            today.count++;
+            today.minutes += entry.minutes;
+          }
+          if (entry.end >= +weekStart && entry.end < +weekEnd) {
+            week.count++;
+            week.minutes += entry.minutes;
+          }
+        }
+        return { today, week };
+      }
+
+      function csvField(value) {
+        if (value === null) return '';
+        const field = String(value);
+        return /[",\r\n]/.test(field) ? '"' + field.replace(/"/g, '""') + '"' : field;
+      }
+
+      restore();
+      update(now());
+
+      return {
+        state: perform(snapshot),
+        start: perform(at => {
+          if (running) return;
+          running = true;
+          deadline = at + remaining;
+          bindTask();
+          save(at);
+        }),
+        pause: perform(at => {
+          if (!running) return;
+          remaining = snapshot(at).remaining;
+          running = false;
+          deadline = null;
+          save(at);
+        }),
+        reset: perform(resetAt),
+        skip: perform(at => {
+          transition(at);
+          save(at);
+        }),
+        configure: perform((at, value) => {
+          if (!validSettings(value)) return;
+          settings = copySettings(value);
+          resetAt(at);
+        }),
+        demo: perform((at, enabled) => {
+          if (typeof enabled !== 'boolean') return;
+          demo = enabled;
+          resetAt(at);
+        }),
+        add: perform((at, title) => {
+          const name = clean(title);
+          if (!name) return null;
+          let id;
+          do {
+            id = String(nextId++);
+          } while (tasks.some(task => task.id === id) || history.some(entry => entry.taskId === id) ||
+              (binding !== null && binding.taskId === id));
+          tasks.push({ id, title: name });
+          save(at);
+          return id;
+        }),
+        rename: perform((at, id, title) => {
+          const name = clean(title);
+          const task = tasks.find(item => item.id === id);
+          if (!name || !task || task.title === name) return;
+          task.title = name;
+          save(at);
+        }),
+        remove: perform((at, id) => {
+          const position = tasks.findIndex(item => item.id === id);
+          if (position === -1) return;
+          tasks.splice(position, 1);
+          if (active === id) active = null;
+          save(at);
+        }),
+        select: perform((at, id) => {
+          if (id === active || (id !== null && !tasks.some(task => task.id === id))) return;
+          active = id;
+          save(at);
+        }),
+        stats: perform(statistics),
+        csv: perform(() => [
+          'end,minutes,taskId,title',
+          ...history.map(({ end, minutes, taskId, title }) => [end, minutes, taskId, title].map(csvField).join(','))
+        ].join('\n'))
+      };
+    };
+    // UI
+    (() => {
+      const byId = id => document.getElementById(id);
+      const memory = new Map();
+      let storage;
+      try {
+        storage = window.localStorage;
+      } catch {
+        storage = null;
+      }
+      const storageAdapter = {
+        getItem(key) {
+          if (storage) {
+            try {
+              const value = storage.getItem(key);
+              if (value !== null) memory.set(key, value);
+              return value;
+            } catch {
+              storage = null;
+            }
+          }
+          return memory.get(key) ?? null;
+        },
+        setItem(key, value) {
+          memory.set(key, value);
+          if (storage) {
+            try {
+              storage.setItem(key, value);
+            } catch {
+              storage = null;
+            }
+          }
+        }
+      };
+      const timer = window.createTimer(Date.now, storageAdapter);
+      const phaseLabels = { work: 'Работа', short: 'Короткий перерыв', long: 'Длинный перерыв' };
+      const formatter = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' });
+      const time = byId('time');
+      const progress = byId('progress');
+      const toggle = byId('toggle');
+      const speed = byId('speed');
+      const settings = byId('settings');
+      const tasks = byId('tasks');
+      const history = byId('history');
+      const taskTitle = byId('task-title');
+      let editing = null;
+      let renderedTasks;
+      let renderedHistory;
+      let renderedSettings;
+      let renderedStats;
+
+      function setText(element, value) {
+        if (element.textContent !== value) element.textContent = value;
+      }
+
+      function button(label, classes, action, accessibleLabel) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = 'button ' + classes;
+        element.textContent = label;
+        if (accessibleLabel) element.setAttribute('aria-label', accessibleLabel);
+        element.addEventListener('click', action);
+        return element;
+      }
+
+      function updateTasks(state) {
+        const signature = JSON.stringify([state.tasks, state.active, editing]);
+        if (signature === renderedTasks) return;
+        renderedTasks = signature;
+        const rows = state.tasks.map(task => {
+          const row = document.createElement('li');
+          if (editing === task.id) {
+            const form = document.createElement('form');
+            form.className = 'task-edit';
+            const input = document.createElement('input');
+            input.value = task.title;
+            input.required = true;
+            input.setAttribute('aria-label', 'Новое название задачи');
+            const accept = button('✓', 'icon-button primary', () => {}, 'Сохранить название');
+            accept.type = 'submit';
+            const cancel = button('×', 'icon-button', () => {
+              editing = null;
+              render();
+            }, 'Отменить переименование');
+            form.append(input, accept, cancel);
+            form.addEventListener('submit', event => {
+              event.preventDefault();
+              if (!input.value.trim()) return;
+              timer.rename(task.id, input.value);
+              editing = null;
+              render();
+            });
+            row.append(form);
+          } else {
+            row.className = 'task-row';
+            const chosen = state.active === task.id;
+            const select = button(task.title, 'task-name', () => {
+              timer.select(chosen ? null : task.id);
+              render();
+            });
+            select.setAttribute('aria-pressed', String(chosen));
+            const rename = button('✎', 'icon-button', () => {
+              editing = task.id;
+              render();
+              const input = tasks.querySelector('.task-edit input');
+              input.focus();
+              input.select();
+            }, 'Переименовать задачу «' + task.title + '»');
+            const remove = button('×', 'icon-button', () => {
+              timer.remove(task.id);
+              render();
+            }, 'Удалить задачу «' + task.title + '»');
+            row.append(select, rename, remove);
+          }
+          return row;
+        });
+        tasks.replaceChildren(...rows);
+      }
+
+      function updateHistory(entries) {
+        const signature = JSON.stringify(entries);
+        if (signature === renderedHistory) return;
+        renderedHistory = signature;
+        byId('history-empty').hidden = entries.length > 0;
+        const rows = [...entries].reverse().map(entry => {
+          const row = document.createElement('li');
+          row.className = 'history-row';
+          const title = document.createElement('strong');
+          title.textContent = entry.title || 'Без задачи';
+          const details = document.createElement('span');
+          details.className = 'hint';
+          details.textContent = formatter.format(entry.end) + ' · ' + entry.minutes + ' мин';
+          row.append(title, details);
+          return row;
+        });
+        history.replaceChildren(...rows);
+      }
+
+      function render() {
+        const state = timer.state();
+        const seconds = Math.ceil(state.remaining / 1000);
+        const minutesPart = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secondsPart = String(seconds % 60).padStart(2, '0');
+        const total = state.settings[state.phase] * (state.demo ? 1000 : 60000);
+        const percent = 100 * state.remaining / total;
+        setText(time, minutesPart + ':' + secondsPart);
+        setText(byId('phase'), phaseLabels[state.phase]);
+        setText(byId('indicators'), state.index + ' из ' + state.settings.count);
+        setText(byId('timer-status'), state.running ? 'Таймер запущен' : 'Таймер остановлен');
+        setText(toggle, state.running ? 'Пауза' : 'Старт');
+        progress.style.setProperty('--progress', percent + '%');
+        progress.setAttribute('aria-valuenow', String(Math.round(percent)));
+        speed.setAttribute('aria-pressed', String(state.demo));
+        const active = state.tasks.find(task => task.id === state.active);
+        setText(byId('active-task'), active ? 'Выбрана задача «' + active.title + '»' : 'Задача не выбрана');
+
+        const settingsKey = JSON.stringify(state.settings);
+        if (settingsKey !== renderedSettings) {
+          renderedSettings = settingsKey;
+          for (const [key, value] of Object.entries(state.settings)) {
+            settings.elements.namedItem(key).value = value;
+          }
+        }
+        updateTasks(state);
+        updateHistory(state.history);
+
+        const stats = timer.stats();
+        const statsKey = JSON.stringify(stats);
+        if (statsKey !== renderedStats) {
+          renderedStats = statsKey;
+          for (const period of ['today', 'week']) {
+            const { count, minutes } = stats[period];
+            const unit = new Intl.PluralRules('ru').select(count);
+            const label = { one: 'работа', few: 'работы', many: 'работ', other: 'работы' }[unit];
+            setText(byId(period), count + ' ' + label + ' · ' + minutes + ' мин');
+          }
+        }
+      }
+
+      toggle.addEventListener('click', () => {
+        if (timer.state().running) timer.pause();
+        else timer.start();
+        render();
+      });
+      byId('reset').addEventListener('click', () => { timer.reset(); render(); });
+      byId('next').addEventListener('click', () => { timer.skip(); render(); });
+      speed.addEventListener('click', () => { timer.demo(!timer.state().demo); render(); });
+      settings.addEventListener('submit', event => {
+        event.preventDefault();
+        const values = {};
+        for (const key of ['work', 'short', 'long', 'count']) {
+          values[key] = settings.elements.namedItem(key).valueAsNumber;
+        }
+        timer.configure(values);
+        render();
+      });
+      byId('add-task').addEventListener('submit', event => {
+        event.preventDefault();
+        if (timer.add(taskTitle.value) !== null) taskTitle.value = '';
+        render();
+      });
+      byId('export').addEventListener('click', () => {
+        const file = new Blob([timer.csv()], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'pomodoro.csv';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        render();
+      });
+      render();
+      window.setInterval(render, 150);
+      document.addEventListener('visibilitychange', render);
+    })();
+  </script>
+</body>
+</html>
