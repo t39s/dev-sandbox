@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141b">
+<meta name="color-scheme" content="dark">
+<title>Двойной маятник</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#10141b;--panel:#1b222e;--line:#303b49;--muted:#aab8c7;--text:#f4f7fb;--teal:#60e5d1;--blue:#8ebaff;--orange:#ffab76}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.35 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--line);border-radius:13px;background:var(--panel);touch-action:manipulation}
+button{cursor:pointer;font-weight:600}
+button:active{opacity:.7}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button[aria-pressed=true]{color:var(--teal);border-color:#3e847e;background:#203c3b}
+#dual[aria-pressed=true]{color:var(--orange);border-color:#a66a4e;background:#382b28}
+[hidden]{display:none!important}
+.app{height:100vh;height:100svh;min-height:490px;max-width:620px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 3px;min-height:36px}
+h1{font-size:19px;font-weight:650;letter-spacing:-.5px;margin:0}
+#clock{font-size:17px;font-weight:650;color:var(--teal)}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;background:#0b1119;border:1px solid #27313f;border-radius:20px;overflow:hidden}
+.statusrow{min-height:44px;padding:7px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #202936}
+.angles{display:flex;gap:13px;font-size:13px;white-space:nowrap}
+.angles span{display:inline-flex;align-items:center;gap:5px}
+.angles b{font-size:15px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.dot.b{background:var(--teal)}
+#state{color:var(--muted);font-size:12px;white-space:nowrap}
+.canvaswrap{position:relative;flex:1;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+canvas.grabbing{cursor:grabbing}
+.bottominfo{min-height:37px;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 8px;color:var(--muted);font-size:12px;border-top:1px solid #202936}
+#separation{color:var(--orange);font-size:13px}
+#dragHint{font-size:12px}
+.actions,.modes,.extras{display:grid;gap:8px}
+.actions{grid-template-columns:2fr 1fr}
+.actions button{min-height:54px;font-size:17px}
+#go{background:var(--teal);border-color:transparent;color:#0c2926}
+.modes{grid-template-columns:1fr .85fr 1.25fr}
+.modes button,.modes select{width:100%;font-size:14px;min-width:0;padding:0 6px}
+.speedbox{position:relative}
+.speedbox select{appearance:none;-webkit-appearance:none;text-align:center;padding-right:15px}
+.speedbox:after{content:'⌄';position:absolute;right:9px;top:11px;color:var(--muted);pointer-events:none}
+.extras{grid-template-columns:1fr 1fr}
+.extras button{background:transparent;font-size:14px;font-weight:500;min-height:44px}
+.icon{display:inline-block;vertical-align:-2px;margin-right:5px;font-size:18px;line-height:1}
+.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,620px);max-width:100%;max-height:85vh;max-height:85svh;padding:0 15px max(16px,env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:22px 22px 0 0;background:#171e28;color:var(--text);overflow:auto;overscroll-behavior:contain}
+.sheet::backdrop{background:#0009}
+.sheetheader{position:sticky;top:0;background:#171e28;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;z-index:1}
+.sheetheader h2{margin:0;font-size:19px}
+.close{width:44px;padding:0;font-size:21px}
+.field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding:10px 0;border-top:1px solid var(--line)}
+.field label{font-size:14px}
+.field .value{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.field input[type=number]{width:90px;min-height:44px;border:1px solid var(--line);border-radius:9px;background:#0e151e;text-align:right;padding:0 8px;font-size:16px}
+.field input[type=range]{grid-column:span 2;width:100%;height:34px;margin:0;accent-color:var(--teal)}
+.note{font-size:13px;color:var(--muted);margin:8px 0}
+.measure{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.measure div{background:#101720;border-radius:12px;padding:10px}
+.measure span{display:block;color:var(--muted);font-size:12px}
+.measure b{display:block;font-size:17px;font-weight:600;margin-top:3px;overflow-wrap:anywhere}
+.measure .wide{grid-column:span 2}
+@media(max-height:560px){.app{gap:5px}.actions button{min-height:46px}.statusrow{min-height:35px}.bottominfo{min-height:29px}}
+@media(min-width:700px){.app{height:min(100svh,880px)}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>Двойной маятник</h1><span id="clock">0,000 с</span></header>
+<section class="stage" aria-label="Область моделирования">
+<div class="statusrow"><div class="angles"><span><i class="dot"></i><b id="a1">150,0°</b></span><span><i class="dot b"></i><b id="a2">90,0°</b></span></div><span id="state">Пауза</span></div>
+<div class="canvaswrap"><canvas id="view" aria-label="Маятник. Перетащите любой груз для установки начального положения."></canvas></div>
+<div class="bottominfo"><span id="dragHint">Перетащите любой груз</span><span id="separation" hidden></span></div>
+</section>
+<div class="actions"><button id="go" type="button">▶ Запуск</button><button id="reset" type="button">↺ Сброс</button></div>
+<div class="modes">
+<div class="speedbox"><select id="speed" aria-label="Скорость воспроизведения"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+<button id="tail" type="button" aria-pressed="true" aria-label="След">〰 След</button>
+<button id="dual" type="button" aria-pressed="false" aria-label="Второй маятник">◉ Второй</button>
+</div>
+<div class="extras"><button id="settingsOpen" type="button"><span class="icon">⚙</span>Параметры</button><button id="measureOpen" type="button"><span class="icon">≋</span>Измерения</button></div>
+</main>
+<dialog id="settings" class="sheet" aria-labelledby="settingTitle">
+<div class="sheetheader"><h2 id="settingTitle">Начальные условия</h2><button class="close" type="button" data-close="settings" aria-label="Закрыть">×</button></div>
+<p class="note">Угол — по часовой стрелке от вертикали вниз. Изменения сбрасывают движение.</p>
+<div id="fields"></div>
+<p class="note">Начальные скорости равны нулю. g = 9,81 м/с².</p>
+</dialog>
+<dialog id="measurements" class="sheet" aria-labelledby="measureTitle">
+<div class="sheetheader"><h2 id="measureTitle">Измерения</h2><button class="close" type="button" data-close="measurements" aria-label="Закрыть">×</button></div>
+<div class="measure">
+<div><span>Время</span><b id="timeDetail"></b></div>
+<div><span>Отклонение энергии</span><b id="err"></b></div>
+<div><span>Угол 1</span><b id="angleDetail1"></b></div>
+<div><span>Угол 2</span><b id="angleDetail2"></b></div>
+<div><span>Кинетическая энергия</span><b id="kin"></b></div>
+<div><span>Потенциальная энергия</span><b id="pot"></b></div>
+<div><span>Полная энергия</span><b id="total"></b></div>
+<div><span>Между грузами 2</span><b id="distanceDetail"></b></div>
+</div>
+<p class="note">Потенциальная энергия равна нулю в нижнем положении обоих грузов.</p>
+</dialog>
+<script id="physics">const rad=Math.PI/180, g=9.81, h=.001;
+const defaults={a:150,b:90,L:1,R:1,m:1,n:1};
+function initial(p,offset=0){return [(p.a+offset)*rad,p.b*rad,0,0]}
+function position([a,b],{L,R}){
+ const x=-L*Math.sin(a),y=L*Math.cos(a);
+ return [x,y,x-R*Math.sin(b),y+R*Math.cos(b)]
+}
+function energy([a,b,u,v],{L,R,m,n}){
+ const K=.5*(m+n)*(L*u)**2+.5*n*(R*v)**2+n*L*R*u*v*Math.cos(a-b);
+ const U=2*g*((m+n)*L*Math.sin(a/2)**2+n*R*Math.sin(b/2)**2);
+ return [K,U,K+U]
+}
+function drift(e,e0){return e0===0?null:100*(e-e0)/e0}
+function rate([a,b,u,v],{L,R,m,n}){
+ const s=Math.sin(a-b),c=Math.cos(a-b),M=m+n;
+ // Solve the coupled equations for L*a'' and R*b''.
+ const f=-M*g*Math.sin(a)-n*R*v*v*s;
+ const q=L*u*u*s-g*Math.sin(b);
+ const z=(f-n*c*q)/(m+n*s*s);
+ return [u,v,z/L,(q-c*z)/R]
+}
+function shift(y,k,t){return [y[0]+t*k[0],y[1]+t*k[1],y[2]+t*k[2],y[3]+t*k[3]]}
+function step(y,p){
+ const a=rate(y,p),b=rate(shift(y,a,h/2),p),c=rate(shift(y,b,h/2),p),d=rate(shift(y,c,h),p);
+ for(let i=0;i<4;i++) y[i]+=h/6*(a[i]+2*b[i]+2*c[i]+d[i])
+}
+</script>
+<script id="interface">
+'use strict';
+const $=id=>document.getElementById(id), cv=$('view'), ctx=cv.getContext('2d');
+const p={...defaults};
+const fmt=(x,k=2)=>x.toFixed(k).replace('.',',');
+const setText=(id,text)=>{$(id).textContent=text};
+const norm=a=>Math.atan2(Math.sin(a),Math.cos(a))/rad;
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const quantAngle=v=>Math.round(clamp(v,-180,180)*10)/10;
+const pressed=id=>$(id).getAttribute('aria-pressed')==='true';
+let systems=[],ticks=0,e0=0,running=false,last=0,rest=0,speed=1,W=0,H=0,request=0,drag=null;
+const controls={};
+const defs=[['a','Угол 1',-180,180,.1,'°'],['b','Угол 2',-180,180,.1,'°'],['L','Длина 1',.5,2,.05,'м'],['R','Длина 2',.5,2,.05,'м'],['m','Масса 1',.5,5,.1,'кг'],['n','Масса 2',.5,5,.1,'кг']];
+function system(offset){
+ const y=initial(p,offset);
+ return {y,path:[position(y,p)]};
+}
+function syncFields(){
+ for(const [key,,, ,inc] of defs){
+  if(!controls[key])continue;
+  const v=Number(p[key].toFixed(inc===.05?2:1));
+  controls[key].range.value=v;controls[key].number.value=v;
+ }
+}
+function syncRun(){
+ setText('go',running?'Ⅱ Пауза':ticks?'▶ Продолжить':'▶ Запуск');
+ setText('state',drag?'Установка':running?'Движение':'Пауза');
+}
+function reset(){
+ cancelAnimationFrame(request);running=false;rest=ticks=0;
+ systems=[system(0)];if(pressed('dual'))systems.push(system(.01));
+ e0=energy(systems[0].y,p)[2];syncRun();syncFields();draw();
+}
+function advance(now){
+ rest+=Math.max(0,now-last)*speed;last=now;
+ // Each tick is the original fixed 1 ms integration step. Carry backlog forward.
+ let count=Math.min(4000,Math.floor(rest));rest-=count;
+ while(count-->0){
+  ticks++;
+  for(const s of systems){
+   step(s.y,p);
+   if(ticks%10===0){s.path.push(position(s.y,p));if(s.path.length>1001)s.path.shift();}
+  }
+ }
+}
+function loop(){
+ if(!running)return;
+ advance(performance.now());draw();request=requestAnimationFrame(loop);
+}
+function pause(){
+ if(running)advance(performance.now());
+ running=false;cancelAnimationFrame(request);syncRun();draw();
+}
+function toggleRun(){
+ if(drag)return;
+ if(running)return pause();
+ running=true;last=performance.now();syncRun();request=requestAnimationFrame(loop);
+}
+$('go').onclick=toggleRun;
+$('reset').onclick=()=>{if(!drag)reset()};
+$('speed').onchange=()=>{if(running)advance(performance.now());speed=+$('speed').value;draw()};
+$('tail').onclick=()=>{$('tail').setAttribute('aria-pressed',String(!pressed('tail')));draw()};
+$('dual').onclick=()=>{if(drag)return;$('dual').setAttribute('aria-pressed',String(!pressed('dual')));reset()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+for(const [key,name,min,max,inc,unit] of defs){
+ const field=document.createElement('div'), label=document.createElement('label'), v=document.createElement('div'), number=document.createElement('input'), range=document.createElement('input'), u=document.createElement('span');
+ field.className='field';v.className='value';label.textContent=name;label.htmlFor='numeric-'+key;u.textContent=unit;
+ Object.assign(number,{id:'numeric-'+key,type:'number',min,max,step:inc,inputMode:'decimal',value:p[key]});
+ Object.assign(range,{type:'range',min,max,step:inc,value:p[key]});range.setAttribute('aria-label',name);
+ controls[key]={range,number};
+ function apply(value){
+  if(drag)return;
+  if(value===''||!Number.isFinite(Number(value))){syncFields();return;}
+  p[key]=Number((Math.round(clamp(Number(value),min,max)/inc)*inc).toFixed(2));reset();
+ }
+ range.oninput=()=>apply(range.value);
+ number.onchange=()=>apply(number.value);
+ number.onkeydown=e=>{if(e.key==='Enter'){number.blur();e.preventDefault()}};
+ v.append(number,u);field.append(label,v,range);$('fields').append(field);
+}
+$('settingsOpen').onclick=()=>{if(drag)return;pause();$('settings').showModal()};
+$('measureOpen').onclick=()=>{if(drag)return;$('measurements').showModal();draw()};
+for(const button of document.querySelectorAll('[data-close]'))button.onclick=()=>$(button.dataset.close).close();
+function geometry(){
+ const radius=Math.max(1,Math.min(W,H)/2-20);
+ return {radius,k:radius/(p.L+p.R)};
+}
+function line(x,y,X,Y,color,width){
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function disk(x,y,r,color,outline='#10141b',width=1.5){
+ ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=outline;ctx.lineWidth=width;ctx.stroke();
+}
+function ring(x,y,r,color,width=1){
+ ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function trail(path,pt,k,j){
+ ctx.strokeStyle=j?'#ffab76':'#60e5d1';ctx.lineWidth=j?1.8:2;ctx.lineJoin='round';
+ if(j)ctx.setLineDash([5,4]);
+ for(let i=0;i<path.length;i+=10){
+  ctx.globalAlpha=.85*Math.max(0,1-((path.length-1-i)*10+ticks%10)/10000);
+  ctx.beginPath();ctx.moveTo(path[i][2]*k,path[i][3]*k);
+  for(let t=i+1;t<=Math.min(i+10,path.length-1);t++)ctx.lineTo(path[t][2]*k,path[t][3]*k);
+  if(i+10>=path.length)ctx.lineTo(pt[2]*k,pt[3]*k);
+  ctx.stroke();
+ }
+ ctx.setLineDash([]);ctx.globalAlpha=1;
+}
+function draw(){
+ if(!systems.length)return;
+ const {radius,k}=geometry(),pts=systems.map(s=>position(s.y,p));
+ if(W>0&&H>0){
+  ctx.clearRect(-W/2,-H/2,W,H);ctx.lineCap='round';
+  ctx.setLineDash([2,5]);line(0,0,0,radius,'#283746',1);ctx.setLineDash([]);
+  if(pressed('tail'))systems.forEach((s,j)=>trail(s.path,pts[j],k,j));
+  if(drag){
+   const [x,y]=pts[0].map(v=>v*k);
+   ring(drag.which===1?0:x,drag.which===1?0:y,(drag.which===1?p.L:p.R)*k,'#446774',1.2);
+  }
+  for(let j=pts.length-1;j>=0;j--){
+   const [x,y,X,Y]=pts[j].map(v=>v*k);
+   if(j===1){
+    ctx.setLineDash([5,4]);line(0,0,x,y,'#ffb58b',3);line(x,y,X,Y,'#ff976b',3);ctx.setLineDash([]);
+    ring(x,y,13,'#ffbc8f',2);ring(X,Y,14,'#ff976b',2);
+   }else{
+    line(0,0,x,y,'#a4c7fc',4);line(x,y,X,Y,'#92eadb',4);
+    disk(x,y,11,'#8ebaff');disk(X,Y,12,'#60e5d1');
+    // Keep an orange outline visible even while the two systems almost coincide.
+    if(pts.length>1){
+     const [a,b,c,d]=pts[1].map(v=>v*k);
+     ring(a,b,13,'#ffbc8f',1.8);ring(c,d,14,'#ff976b',1.8);
+    }
+    if(drag){ring(drag.which===1?x:X,drag.which===1?y:Y,19,'#fff',2);}
+   }
+  }
+  disk(0,0,4,'#eaf0f6');
+ }
+ const y=systems[0].y,[K,U,E]=energy(y,p),d=drift(E,e0);
+ const angle1=fmt(norm(y[0]),1)+'°',angle2=fmt(norm(y[1]),1)+'°',time=fmt(ticks/1000,3)+' с';
+ setText('clock',time);setText('timeDetail',time);setText('a1',angle1);setText('a2',angle2);
+ setText('angleDetail1',angle1);setText('angleDetail2',angle2);
+ for(const [id,v] of [['kin',K],['pot',U],['total',E]])setText(id,fmt(v,4)+' Дж');
+ setText('err',d===null?'— (E₀ = 0)':(d===0?'0':Math.abs(d)<.0001?d.toExponential(3).replace('.',','):fmt(d,6))+' %');
+ let dist=null;
+ if(pts.length>1)dist=Math.hypot(pts[0][2]-pts[1][2],pts[0][3]-pts[1][3]);
+ $('separation').hidden=dist===null||!!drag;
+ $('dragHint').hidden=dist!==null&&!drag;
+ setText('dragHint',drag?'Отпустите груз — затем запустите':running?'Коснитесь груза, чтобы остановить':'Перетащите любой груз');
+ setText('separation',dist===null?'':'Δ 0,01° · Расхождение '+fmt(dist,5)+' м');
+ setText('distanceDetail',dist===null?'—':fmt(dist,5)+' м');
+}
+function resize(){
+ const rect=cv.getBoundingClientRect();W=rect.width;H=rect.height;
+ if(!W||!H)return;
+ const d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
+ ctx.setTransform(cv.width/W,0,0,cv.height/H,cv.width/2,cv.height/2);draw();
+}
+function point(e){
+ const r=cv.getBoundingClientRect();
+ return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
+}
+function hit(point,coords){
+ const d1=Math.hypot(point.x-coords[0],point.y-coords[1]),d2=Math.hypot(point.x-coords[2],point.y-coords[3]);
+ if(Math.min(d1,d2)>30)return 0;
+ return d1<d2?1:2;
+}
+function dragAngle(x,y,which,params,k){
+ if(which===2){x+=params.L*Math.sin(params.a*rad)*k;y-=params.L*Math.cos(params.a*rad)*k;}
+ if(Math.hypot(x,y)<.001)return null;
+ return quantAngle(Math.atan2(-x,y)/rad);
+}
+function beginDrag(e){
+ if(drag||e.button!==0||!systems.length)return;
+ const at=point(e),{k}=geometry(),coords=position(systems[0].y,p).map(v=>v*k),which=hit(at,coords);
+ if(!which)return;
+ e.preventDefault();
+ // Freeze precisely the visible configuration rather than advancing to an unseen frame.
+ cancelAnimationFrame(request);running=false;
+ const y=systems[0].y;
+ p.a=norm(y[0]);p.b=norm(y[1]);
+ const j=which===1?0:2;
+ drag={id:e.pointerId,which,dx:coords[j]-at.x,dy:coords[j+1]-at.y};
+ cv.setPointerCapture(e.pointerId);cv.classList.add('grabbing');
+ reset();
+}
+function moveDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ e.preventDefault();
+ const at=point(e),{k}=geometry(),a=dragAngle(at.x+drag.dx,at.y+drag.dy,drag.which,p,k);
+ if(a===null)return;
+ p[drag.which===1?'a':'b']=a;
+ reset();
+}
+function endDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ e.preventDefault();drag=null;
+ cv.classList.remove('grabbing');
+ if(cv.hasPointerCapture(e.pointerId))cv.releasePointerCapture(e.pointerId);
+ syncRun();draw();
+}
+cv.addEventListener('pointerdown',beginDrag,{passive:false});
+cv.addEventListener('pointermove',moveDrag,{passive:false});
+cv.addEventListener('pointerup',endDrag,{passive:false});
+cv.addEventListener('pointercancel',endDrag,{passive:false});
+cv.addEventListener('lostpointercapture',endDrag);
+window.addEventListener('resize',resize);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(cv);
+resize();reset();
+</script>
+</body>
+</html>
