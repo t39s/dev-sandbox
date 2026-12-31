@@ -1,0 +1,107 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Двойной маятник</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:560px;background:#090e17;color:#edf4ff;font:15px system-ui;font-variant-numeric:tabular-nums;color-scheme:dark;padding-bottom:40px}
+header,section,details{margin:0 14px}header,.row,label{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:52px;font-weight:650;font-size:18px}time,output{color:#65ead5}canvas{width:100%;display:block;background:radial-gradient(circle,#172438,#090e17 73%)}
+button,select{font:inherit;border:0;border-radius:14px;background:#202d40;color:inherit;height:48px;flex:1;touch-action:manipulation}#go{background:#65ead5;color:#071822;font-weight:bold;flex:2}select{flex:none;padding:0 7px}label,summary{min-height:46px;cursor:pointer}input{accent-color:#65ead5;width:22px;height:22px}#dual{accent-color:#c49aff}
+article{background:#121c2b;border-radius:16px;padding:10px 14px;line-height:1.9;color:#b1c2da}b{color:white;font-weight:500;float:right}summary{padding-top:13px;font-weight:600}small{color:#a7bad1}input[type=range]{width:100%;margin:0;height:32px}details label{min-height:32px}
+</style>
+<header>Двойной маятник <time id="clock"></time></header>
+<canvas id="view"></canvas>
+<section><div class="row"><button id="go">▶ Старт</button><button id="reset">Сброс</button><select id="speed" aria-label="Скорость"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+<div class="row"><label><input id="trace" type="checkbox" checked>След</label><label style="color:#d4b8ff"><input id="dual" type="checkbox">Второй маятник</label></div>
+<article id="metrics"></article></section>
+<details><summary>Начальные условия</summary><small>Углы от вертикали вниз по часовой стрелке. Изменение сбрасывает время. Второй маятник стартует с поправкой +0,01°.</small><div id="params"></div></details>
+<script>
+const rad=Math.PI/180,g=9.81,h=.001
+let L=1,R=1,m=1,n=1,A=150,B=90
+function init(offset=0){return [(A+offset)*rad,B*rad,0,0]}
+function rate([a,b,u,v]){
+ const c=Math.cos(a-b),s=Math.sin(a-b),q=n/(m+n)
+ const f=-g*Math.sin(a)-q*R*v*v*s,j=-g*Math.sin(b)+L*u*u*s
+ const x=(f-q*c*j)/(1-q*c*c)
+ return [u,v,x/L,(j-c*x)/R]
+}
+function step(y){
+ const shift=(k,t)=>y.map((z,i)=>z+t*k[i])
+ const a=rate(y),b=rate(shift(a,h/2)),c=rate(shift(b,h/2)),d=rate(shift(c,h))
+ return y.map((z,i)=>z+h/6*(a[i]+2*b[i]+2*c[i]+d[i]))
+}
+function pos([a,b]){
+ const x=-L*Math.sin(a),y=L*Math.cos(a)
+ return [x,y,x-R*Math.sin(b),y+R*Math.cos(b)]
+}
+function energy([a,b,u,v]){
+ const k=((m+n)*(L*u)**2+n*(R*v)**2)/2+n*L*R*u*v*Math.cos(a-b)
+ const p=2*g*((m+n)*L*Math.sin(a/2)**2+n*R*Math.sin(b/2)**2)
+ return [k,p,k+p]
+}
+function drift(e,e0){return e0===0?null:100*(e-e0)/e0}
+</script>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),ctx=cv.getContext('2d'),dual=$('dual'),go=$('go')
+let states,ticks,base,running=false,last,credit,paths,w
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',')
+function record(){
+ states.forEach((s,i)=>{const a=paths[i];a.push([ticks,...pos(s).slice(2)]);while(a[0][0]<ticks-10000)a.shift()})
+}
+function reset(){
+ running=false;go.textContent='▶ Старт';ticks=credit=0;states=[init()];if(dual.checked)states.push(init(.01))
+ base=energy(states[0])[2];paths=[[],[]];record();draw()
+}
+function draw(){
+ const c=ctx,r=w/2-16,k=r/(L+R)
+ c.clearRect(-w/2,-w/2,w,w)
+ function dot(x,y,size,color,ring=false){
+ c.beginPath();c.arc(x,y,size,0,2*Math.PI);c.strokeStyle=c.fillStyle=color;c.lineWidth=1;ring?c.stroke():c.fill()
+ }
+ function line(x,y,X,Y,color,width){
+ c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ dot(0,0,r,'#263347',true);dot(0,0,r/2,'#263347',true)
+ c.setLineDash([3,5]);line(0,0,0,r,'#52657c',1);c.setLineDash([])
+ c.lineCap='round'
+ if($('trace').checked)states.forEach((s,i)=>{
+ let x,y
+ for(const [t,X,Y] of paths[i]){
+ c.globalAlpha=.85*(1-(ticks-t)/10000)
+ if(x!==undefined)line(x,y,X*k,Y*k,i?'#bc8aff':'#ffaf62',1.6)
+ x=X*k;y=Y*k
+ }
+ const p=pos(s);c.globalAlpha=.85;line(x,y,p[2]*k,p[3]*k,i?'#bc8aff':'#ffaf62',1.6);c.globalAlpha=1
+ })
+ for(let i=states.length-1;i>=0;i--){
+ const [x,y,X,Y]=pos(states[i]).map(z=>z*k)
+ line(0,0,x,y,i?'#9774d5':'#88dcd6',i?5:3);line(x,y,X,Y,i?'#c298ff':'#ffd09b',i?5:3)
+ dot(x,y,i?10:8,i?'#b899ff':'#54ead3');dot(X,Y,i?11:9,i?'#e1acff':'#ffab57')
+ }
+ dot(0,0,5,'white')
+ const s=states[0],[a,b]=s,[T,U,E]=energy(s),d=drift(E,base)
+ $('clock').textContent=fmt(ticks/1000)+' с'
+ const angle=z=>fmt(z/rad%360,1)+'°'
+ $('metrics').innerHTML=['Углы 1 и 2','Кинетическая','Потенциальная','Полная энергия','Отклонение'].map((l,i)=>'<div><b>'+[angle(a)+' · '+angle(b),...[T,U,E].map(z=>fmt(z,4)+' Дж'),d===null?'— (E₀ = 0)':(d===0?'0':d.toExponential(3).replace('.',','))+' %'][i]+'</b>'+l+'</div>').join('')
+}
+function resize(){
+ w=cv.clientWidth;cv.width=cv.height=Math.round(w*devicePixelRatio);const z=cv.width/w;ctx.setTransform(z,0,0,z,cv.width/2,cv.height/2);if(states)draw()
+}
+let request
+function frame(){
+ if(!running)return
+ const now=performance.now();credit+=(now-last)*Number($('speed').value);last=now
+ while(credit>=1){states=states.map(step);ticks++;credit--;if(ticks%10===0)record()}
+ draw();request=requestAnimationFrame(frame)
+}
+go.onclick=()=>{running=!running;go.textContent=running?'Ⅱ Пауза':'▶ Старт';if(running){last=performance.now();frame()}else cancelAnimationFrame(request)}
+document.onvisibilitychange=()=>{if(document.hidden&&running)go.click()}
+$('reset').onclick=dual.onchange=()=>{cancelAnimationFrame(request);reset()}
+$('trace').onchange=draw
+;[A,B,L,R,m,n].forEach((value,i)=>{
+ const box=document.createElement('div'),unit=['°',' м',' кг'][i>>1]
+ box.innerHTML='<label for="p'+i+'">'+['Угол','Длина','Масса'][i>>1]+' '+(1+i%2)+'<output></output></label><input type="range" id="p'+i+'">'
+ const slider=box.lastChild,out=box.querySelector('output')
+ Object.assign(slider,{min:i<2?-180:.5,max:i<2?180:i<4?2:5,step:i<2?1:.01,value})
+ out.textContent=fmt(value,i<2?0:2)+unit
+ slider.oninput=()=>{let p=[A,B,L,R,m,n];p[i]=+slider.value;[A,B,L,R,m,n]=p;out.textContent=fmt(p[i],i<2?0:2)+unit;cancelAnimationFrame(request);reset()}
+ $('params').append(box)
+})
+window.onresize=resize;resize();reset()
+</script></html>
