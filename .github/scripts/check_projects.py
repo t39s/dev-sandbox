@@ -244,6 +244,45 @@ def check_clear_and_favorites(page):
     count(page, 37)
 
 
+def check_dates_and_actions(page):
+    assert page.locator(".dates").count()==37
+    assert page.locator(".direct-code").count()==24
+    assert page.locator(".project-details").count()==8
+    assert page.locator(".copy-url").count()==30
+    assert page.evaluate("""() => [...document.querySelectorAll('li[data-id]')].every(li=>{
+        const {created:c,updated:u}=li.dataset, dates=li.querySelector('.dates');
+        const times=dates.querySelectorAll('time');
+        return c<=u && !dates.textContent.includes('·') &&
+          times.length===(c.slice(0,10)===u.slice(0,10)?1:2) &&
+          [...times].every((t,i)=>t.dateTime===(i?u:c)+'+04:00');
+    })""")
+    for width in (320,375,390):
+        page.set_viewport_size({"width":width,"height":812})
+        assert page.evaluate("""() => {
+            const box=e=>e.getBoundingClientRect();
+            return [...document.querySelectorAll('.direct-code')].every(a=>{
+                const row=a.parentElement;
+                return !a.offsetWidth || (Math.abs(box(row).right-box(a).right)<1 &&
+                    Math.abs(box(row.firstElementChild).top-box(a).top)<1);
+            }) && [...document.querySelectorAll('.dates')].every(d=>
+                !d.offsetWidth || box(d.firstElementChild).top===box(d.lastElementChild).top);
+        }"""), width
+    for field in ('created','updated'):
+        page.locator('#sort-by').select_option(field)
+        for reverse in (True,False):
+            stamps=page.locator('#catalog > li').evaluate_all('(items,key)=>items.map(x=>x.dataset[key])',field)
+            check_equal(stamps,sorted(stamps,reverse=reverse),'date order')
+            page.locator('#direction').click()
+    page.locator('#reset').click()
+    check_equal(page.locator('#sort-by').input_value(),'rank','reset sort')
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText: async url=>{window.copied=url}}})")
+    card=resource(page,'double-pendulum')
+    card.locator('.copy-url').click()
+    check_equal(page.evaluate('window.copied'),card.locator('a.primary').evaluate('a=>a.href'),'copy URL')
+    assert card.locator('.copy-url.done').count()==1
+    page.reload()
+
+
 def main(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=CHROME, headless=True)
@@ -273,6 +312,7 @@ def main(url):
                 page.set_viewport_size({"width":width,"height":900})
                 assert page.evaluate("innerWidth") == width, f"viewport expanded beyond {width}"
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"horizontal overflow: {width}"
+            check_dates_and_actions(page)
             check_repository_accents(page)
             check_favorite_layout(page)
             check_search_and_counter_layout(page)
