@@ -137,7 +137,18 @@
     @media(min-width:1000px) { .catalog { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media(max-width:340px) { .filter-grid { grid-template-columns:minmax(0,1fr); } .wrap { padding-inline:10px; } }
 
-</style>
+    .dates { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 6px; font-size:clamp(11px,3.3vw,12px); font-variant-numeric:tabular-nums; color:var(--muted); margin:0 0 9px; }
+    .dates span { white-space:nowrap; }
+    .actions .direct-code { margin-left:auto; }
+    .copy-url, #direction { display:grid; place-items:center; flex:0 0 44px; height:44px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--ink); cursor:pointer; }
+    .copy-url svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+    .copy-url:active { background:#e6e5db; }
+    .copy-url.done { color:var(--green); }
+    .sorting { display:flex; align-items:center; gap:6px; margin:9px 0; }
+    #direction { font-size:21px; background:var(--tile); border:1px solid var(--line); }
+    #direction:disabled { opacity:.45; cursor:default; }
+    @media(max-width:350px){.project .actions {gap:3px} .project .actions a {padding-inline:6px}}
+  </style>
 </head>
 <body>
   <div class="wrap" id="top">
@@ -154,8 +165,9 @@
 <label>Тип ресурса<select id="type"><option value="all">Все типы</option><option value="app">Приложения</option><option value="material">Материалы</option><option value="experiment">Эксперименты</option></select></label></div>
 <div class="control-bottom"><label class="pinned-filter"><input type="checkbox" id="only-pinned"><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg><span>Только избранное <span id="favorite-count">(0)</span></span></label><button id="reset" type="button">Сбросить</button></div>
 <p id="storage-note" role="status" hidden>Избранное сохраняется только до закрытия страницы: браузер не разрешил сохранение.</p></div>
+<div class="sorting" hidden><select id="sort-by" aria-label="Сортировка"><option value="rank">По умолчанию</option><option value="created">По дате создания</option><option value="updated">По дате изменения</option></select><button id="direction" type="button" disabled>↓</button></div>
 <div class="results"><h2 id="catalog-title">Проекты и ресурсы</h2><p id="result-count" role="status" hidden></p></div>
-<ul id="catalog" class="catalog"><li data-id="sidesteps" data-domain="sport" data-type="app" data-rank="1" data-index="sidesteps Замеры времени приставных шагов, история тренировок и личный прогресс. приставные шаги тренировка footwork side steps ">
+<ul id="catalog" class="catalog"><li data-id="sidesteps" data-created="2026-11-12T20:32:05" data-updated="2026-11-28T19:57:50" data-domain="sport" data-type="app" data-rank="1" data-index="sidesteps Замеры времени приставных шагов, история тренировок и личный прогресс. приставные шаги тренировка footwork side steps ">
             <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — sidesteps" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
@@ -163,60 +175,61 @@
                 <h3>sidesteps</h3>
                 <p class="usage"><span>Использование</span> <strong>Регулярно</strong></p>
                 <p class="summary">Замеры времени приставных шагов, история тренировок и личный прогресс.</p>
+                <div class="dates"><span>Создан <time datetime="2026-11-12T20:32:05+04:00" title="20:32 UTC+4">12.11.26</time></span><span>Изменён <time datetime="2026-11-28T19:57:50+04:00" title="19:57 UTC+4">28.11.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — sidesteps" class="primary" href="https://t39s.github.io/sidesteps/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — sidesteps" href="https://github.com/t39s/sidesteps">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details><p class="context-note" hidden>Основной проект · найден связанный ресурс</p><details class="family"><summary>Связанные ресурсы (5)</summary><ul class="related-catalog"><li data-id="sidesteps-copy" data-domain="sport" data-type="experiment" data-rank="3" data-index="SideSteps · История копии Веб-отчёт об итерациях воссоздания приложения sidesteps. приставные шаги side steps история ">
+              <div class="actions"><a aria-label="Открыть — sidesteps" class="primary" href="https://t39s.github.io/sidesteps/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — sidesteps" href="https://github.com/t39s/sidesteps">Код <span class="arrow" aria-hidden="true">↗</span></a></div><p class="context-note" hidden>Основной проект · найден связанный ресурс</p><details class="family"><summary>Связанные ресурсы (5)</summary><ul class="related-catalog"><li data-id="sidesteps-copy" data-created="2026-11-16T19:54:55" data-updated="2026-11-16T20:38:38" data-domain="sport" data-type="experiment" data-rank="3" data-index="SideSteps · История копии Веб-отчёт об итерациях воссоздания приложения sidesteps. приставные шаги side steps история ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>SideSteps · История копии</h3>
                 <p class="summary">Веб-отчёт об итерациях воссоздания приложения sidesteps.</p>
+                <div class="dates"><span>Создан <time datetime="2026-11-16T19:54:55+04:00" title="19:54 UTC+4">16.11.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — SideSteps · История копии" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-copy/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — SideSteps · История копии" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-copy">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — SideSteps · История копии" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-copy/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — SideSteps · История копии" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-copy">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="sidesteps-template" data-domain="sport" data-type="experiment" data-rank="3" data-index="SideSteps · Шаблон 0.3 Экспериментальный интерфейс замера времени приставных шагов. приставные шаги side steps шаблон ">
+<li data-id="sidesteps-template" data-created="2026-11-17T00:07:33" data-updated="2026-11-17T00:07:33" data-domain="sport" data-type="experiment" data-rank="3" data-index="SideSteps · Шаблон 0.3 Экспериментальный интерфейс замера времени приставных шагов. приставные шаги side steps шаблон ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>SideSteps · Шаблон 0.3</h3>
                 <p class="summary">Экспериментальный интерфейс замера времени приставных шагов.</p>
+                <div class="dates"><span>Создан <time datetime="2026-11-17T00:07:33+04:00" title="00:07 UTC+4">17.11.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — SideSteps · Шаблон 0.3" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/side-steps/template-v0.3/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — SideSteps · Шаблон 0.3" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/side-steps/template-v0.3">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — SideSteps · Шаблон 0.3" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/side-steps/template-v0.3/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — SideSteps · Шаблон 0.3" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/side-steps/template-v0.3">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="interval-timer" data-domain="sport" data-type="experiment" data-rank="3" data-index="Таймер интервалов Прототип отдельного таймера в серии SideSteps Replay. таймер timer интервальный ">
+<li data-id="interval-timer" data-created="2026-11-16T22:29:47" data-updated="2026-11-16T22:29:47" data-domain="sport" data-type="experiment" data-rank="3" data-index="Таймер интервалов Прототип отдельного таймера в серии SideSteps Replay. таймер timer интервальный ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>Таймер интервалов</h3>
                 <p class="summary">Прототип отдельного таймера в серии SideSteps Replay.</p>
+                <div class="dates"><span>Создан <time datetime="2026-11-16T22:29:47+04:00" title="22:29 UTC+4">16.11.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Таймер интервалов" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/interval-timer/attempt-01/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Таймер интервалов" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/interval-timer/attempt-01">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Таймер интервалов" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/interval-timer/attempt-01/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Таймер интервалов" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/interval-timer/attempt-01">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="repetition-counter" data-domain="sport" data-type="experiment" data-rank="3" data-index="Счётчик повторов Прототип отдельного счётчика в серии SideSteps Replay. счетчик повторы counter ">
+<li data-id="repetition-counter" data-created="2026-11-16T22:29:47" data-updated="2026-11-16T22:29:47" data-domain="sport" data-type="experiment" data-rank="3" data-index="Счётчик повторов Прототип отдельного счётчика в серии SideSteps Replay. счетчик повторы counter ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>Счётчик повторов</h3>
                 <p class="summary">Прототип отдельного счётчика в серии SideSteps Replay.</p>
+                <div class="dates"><span>Создан <time datetime="2026-11-16T22:29:47+04:00" title="22:29 UTC+4">16.11.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Счётчик повторов" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/repetition-counter/attempt-01/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Счётчик повторов" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/repetition-counter/attempt-01">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Счётчик повторов" class="primary" href="https://t39s.github.io/dev-sandbox/sidesteps-replay/repetition-counter/attempt-01/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Счётчик повторов" href="https://github.com/t39s/dev-sandbox/tree/main/sidesteps-replay/repetition-counter/attempt-01">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="interval-lab" data-domain="sport" data-type="experiment" data-rank="3" data-index="Interval Lab Предшественник sidesteps. Основная страница служит для переноса истории. таймер timer миграция перенос истории Версия 2.0 RC Проверка переноса">
+<li data-id="interval-lab" data-created="2026-11-04T10:04:49" data-updated="2026-11-15T09:25:59" data-domain="sport" data-type="experiment" data-rank="3" data-index="Interval Lab Предшественник sidesteps. Основная страница служит для переноса истории. таймер timer миграция перенос истории Версия 2.0 RC Проверка переноса">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>Interval Lab</h3>
                 <p class="summary">Предшественник sidesteps. Основная страница служит для переноса истории.</p>
+                <div class="dates"><span>Создан <time datetime="2026-11-04T10:04:49+04:00" title="10:04 UTC+4">04.11.26</time></span><span>Изменён <time datetime="2026-11-15T09:25:59+04:00" title="09:25 UTC+4">15.11.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — Interval Lab" class="primary" href="https://t39s.github.io/dev-sandbox/interval-lab/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Interval Lab" href="https://github.com/t39s/dev-sandbox/tree/main/interval-lab">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Версия 2.0 RC — Interval Lab" href="https://t39s.github.io/dev-sandbox/interval-lab-2/">Версия 2.0 RC <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Проверка переноса — Interval Lab" href="https://t39s.github.io/dev-sandbox/interval-lab-migration-preview/">Проверка переноса <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li></ul></details></article>
           </li>
-<li data-id="ttscore" data-domain="sport" data-type="app" data-rank="2" data-index="ttScore Комплект для настольного тенниса: счётчик, командные встречи и Live. настольный теннис ping pong счет счёт scoreboard командные встречи companion Архитектура и прототипы Сборка 0.5.0 Ранний командный модуль Демо Companion">
+<li data-id="ttscore" data-created="2026-07-09T17:02:39" data-updated="2026-12-20T15:56:25" data-domain="sport" data-type="app" data-rank="2" data-index="ttScore Комплект для настольного тенниса: счётчик, командные встречи и Live. настольный теннис ping pong счет счёт scoreboard командные встречи companion Архитектура и прототипы Сборка 0.5.0 Ранний командный модуль Демо Companion">
             <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — ttScore" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
@@ -224,12 +237,13 @@
                 <h3>ttScore</h3>
                 <p class="usage"><span>Использование</span> <strong>Редко</strong></p>
                 <p class="summary">Комплект для настольного тенниса: счётчик, командные встречи и Live.</p>
+                <div class="dates"><span>Создан <time datetime="2026-07-09T17:02:39+04:00" title="17:02 UTC+4">09.07.26</time></span><span>Изменён <time datetime="2026-12-20T15:56:25+04:00" title="15:56 UTC+4">20.12.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — ttScore" class="primary" href="https://t39s.github.io/ttscore/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
               
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — ttScore" href="https://github.com/t39s/ttscore">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Архитектура и прототипы — ttScore" href="https://github.com/t39s/dev-ttscore">Архитектура и прототипы <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Сборка 0.5.0 — ttScore" href="https://t39s.github.io/dev-sandbox/tts5/">Сборка 0.5.0 <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Ранний командный модуль — ttScore" href="https://t39s.github.io/dev-sandbox/tts_v5v11/">Ранний командный модуль <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Демо Companion — ttScore" href="https://t39s.github.io/dev-sandbox/companion/">Демо Companion <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
-<li data-id="game15" data-domain="games" data-type="app" data-rank="2" data-index="Game15 · Пятнадцать Головоломка с фазами Луны, решатель и тренажёр навыков. пятнашки пятнадцать puzzle головоломка Тренажёр Ранняя версия">
+<li data-id="game15" data-created="2026-12-12T20:06:05" data-updated="2026-12-21T23:24:12" data-domain="games" data-type="app" data-rank="2" data-index="Game15 · Пятнадцать Головоломка с фазами Луны, решатель и тренажёр навыков. пятнашки пятнадцать puzzle головоломка Тренажёр Ранняя версия">
             <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Game15 · Пятнадцать" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
@@ -237,317 +251,327 @@
                 <h3>Game15 · Пятнадцать</h3>
                 <p class="usage"><span>Использование</span> <strong>Редко</strong></p>
                 <p class="summary">Головоломка с фазами Луны, решатель и тренажёр навыков.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-12T20:06:05+04:00" title="20:06 UTC+4">12.12.26</time></span><span>Изменён <time datetime="2026-12-21T23:24:12+04:00" title="23:24 UTC+4">21.12.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — Game15 · Пятнадцать" class="primary" href="https://t39s.github.io/game15/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
               
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Game15 · Пятнадцать" href="https://github.com/t39s/game15">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Тренажёр — Game15 · Пятнадцать" href="https://t39s.github.io/game15/trainer.html">Тренажёр <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Ранняя версия — Game15 · Пятнадцать" href="https://t39s.github.io/dev-sandbox/game15/">Ранняя версия <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
-<li data-id="rally10" data-domain="sport" data-type="material" data-rank="3" data-index="Разбор розыгрыша № 10 Страница разбора одного розыгрыша China Smash 2026. настольный теннис ping pong розыгрыш ">
+<li data-id="rally10" data-created="2026-12-12T11:51:40" data-updated="2026-12-12T11:54:15" data-domain="sport" data-type="material" data-rank="3" data-index="Разбор розыгрыша № 10 Страница разбора одного розыгрыша China Smash 2026. настольный теннис ping pong розыгрыш ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Разбор розыгрыша № 10" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>Разбор розыгрыша № 10</h3>
                 <p class="summary">Страница разбора одного розыгрыша China Smash 2026.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-12T11:51:40+04:00" title="11:51 UTC+4">12.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Разбор розыгрыша № 10" class="primary" href="https://t39s.github.io/dev-sandbox/china-smash-rally-10/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Разбор розыгрыша № 10" href="https://github.com/t39s/dev-sandbox/tree/main/china-smash-rally-10">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Разбор розыгрыша № 10" class="primary" href="https://t39s.github.io/dev-sandbox/china-smash-rally-10/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Разбор розыгрыша № 10" href="https://github.com/t39s/dev-sandbox/tree/main/china-smash-rally-10">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="pomodoro" data-domain="tools" data-type="app" data-rank="3" data-index="Pomodoro Lite Таймер для работы и перерывов с голосовыми подсказками. Версия 0.2.1. помодоро помидор фокус">
+<li data-id="pomodoro" data-created="2026-12-31T13:17:35" data-updated="2026-12-31T21:15:42" data-domain="tools" data-type="app" data-rank="3" data-index="Pomodoro Lite Таймер для работы и перерывов с голосовыми подсказками. Версия 0.2.1. помодоро помидор фокус">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Pomodoro Lite" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Pomodoro Lite</h3>
                 <p class="summary">Таймер для работы и перерывов с голосовыми подсказками. Версия 0.2.1.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-31T13:17:35+04:00" title="13:17 UTC+4">31.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Pomodoro Lite" class="primary" href="https://t39s.github.io/dev-sandbox/pomodoro/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Pomodoro Lite" href="https://github.com/t39s/dev-sandbox/tree/main/pomodoro">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Pomodoro Lite" class="primary" href="https://t39s.github.io/dev-sandbox/pomodoro/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Pomodoro Lite" href="https://github.com/t39s/dev-sandbox/tree/main/pomodoro">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="mp3-folder-player" data-domain="tools" data-type="app" data-rank="3" data-index="MP3 Folder Player Воспроизводит MP3 из выбранной папки. Версия 0.4.1. плеер проигрыватель музыка аудио">
+<li data-id="mp3-folder-player" data-created="2026-12-29T11:31:54" data-updated="2026-12-29T15:31:40" data-domain="tools" data-type="app" data-rank="3" data-index="MP3 Folder Player Воспроизводит MP3 из выбранной папки. Версия 0.4.1. плеер проигрыватель музыка аудио">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — MP3 Folder Player" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>MP3 Folder Player</h3>
                 <p class="summary">Воспроизводит MP3 из выбранной папки. Версия 0.4.1.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-29T11:31:54+04:00" title="11:31 UTC+4">29.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — MP3 Folder Player" class="primary" href="https://t39s.github.io/dev-sandbox/mp3-folder-player/current/mp3-folder-player.v0.4.1.html">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — MP3 Folder Player" href="https://github.com/t39s/dev-sandbox/tree/main/mp3-folder-player">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — MP3 Folder Player" class="primary" href="https://t39s.github.io/dev-sandbox/mp3-folder-player/current/mp3-folder-player.v0.4.1.html">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — MP3 Folder Player" href="https://github.com/t39s/dev-sandbox/tree/main/mp3-folder-player">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="double-pendulum" data-domain="learning" data-type="app" data-rank="3" data-index="Двойной маятник Интерактивная модель с настройкой углов, длин стержней и масс грузов. Версия 0.1.2. физика хаос double pendulum симулятор">
+<li data-id="double-pendulum" data-created="2026-12-31T23:03:22" data-updated="2027-01-01T02:32:59" data-domain="learning" data-type="app" data-rank="3" data-index="Двойной маятник Интерактивная модель с настройкой углов, длин стержней и масс грузов. Версия 0.1.2. физика хаос double pendulum симулятор">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Двойной маятник" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Двойной маятник</h3>
                 <p class="summary">Интерактивная модель с настройкой углов, длин стержней и масс грузов. Версия 0.1.2.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-31T23:03:22+04:00" title="23:03 UTC+4">31.12.26</time></span><span>Изменён <time datetime="2027-01-01T02:32:59+04:00" title="02:32 UTC+4">01.01.27</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Двойной маятник" class="primary" href="https://t39s.github.io/dev-sandbox/double-pendulum/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Двойной маятник" href="https://github.com/t39s/dev-sandbox/tree/main/double-pendulum">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Двойной маятник" class="primary" href="https://t39s.github.io/dev-sandbox/double-pendulum/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Двойной маятник" href="https://github.com/t39s/dev-sandbox/tree/main/double-pendulum">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="hello-world" data-domain="tools" data-type="experiment" data-rank="3" data-index="Hello World Демонстрация встроенного видео с полётом птицы над городом. видео птица video">
+<li data-id="hello-world" data-created="2026-12-30T12:41:50" data-updated="2026-12-30T12:49:44" data-domain="tools" data-type="experiment" data-rank="3" data-index="Hello World Демонстрация встроенного видео с полётом птицы над городом. видео птица video">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Hello World" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>Hello World</h3>
                 <p class="summary">Демонстрация встроенного видео с полётом птицы над городом.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-30T12:41:50+04:00" title="12:41 UTC+4">30.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Hello World" class="primary" href="https://t39s.github.io/dev-sandbox/hello-world/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Hello World" href="https://github.com/t39s/dev-sandbox/tree/main/hello-world">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Hello World" class="primary" href="https://t39s.github.io/dev-sandbox/hello-world/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Hello World" href="https://github.com/t39s/dev-sandbox/tree/main/hello-world">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="metronome" data-domain="tools" data-type="app" data-rank="3" data-index="Метроном Метроном с регулировкой темпа и звуковым тактом. ритм темп metronome ">
+<li data-id="metronome" data-created="2026-12-13T00:13:21" data-updated="2026-12-13T00:14:44" data-domain="tools" data-type="app" data-rank="3" data-index="Метроном Метроном с регулировкой темпа и звуковым тактом. ритм темп metronome ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Метроном" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Метроном</h3>
                 <p class="summary">Метроном с регулировкой темпа и звуковым тактом.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-13T00:13:21+04:00" title="00:13 UTC+4">13.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Метроном" class="primary" href="https://t39s.github.io/dev-sandbox/metronome/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Метроном" href="https://github.com/t39s/dev-sandbox/tree/main/metronome">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Метроном" class="primary" href="https://t39s.github.io/dev-sandbox/metronome/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Метроном" href="https://github.com/t39s/dev-sandbox/tree/main/metronome">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="random-timer" data-domain="tools" data-type="app" data-rank="3" data-index="Случайный таймер Звуковой сигнал после случайной паузы из заданного диапазона. таймер timer случайный интервал ">
+<li data-id="random-timer" data-created="2026-07-20T18:18:46" data-updated="2026-08-08T21:10:45" data-domain="tools" data-type="app" data-rank="3" data-index="Случайный таймер Звуковой сигнал после случайной паузы из заданного диапазона. таймер timer случайный интервал ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Случайный таймер" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Случайный таймер</h3>
                 <p class="summary">Звуковой сигнал после случайной паузы из заданного диапазона.</p>
+                <div class="dates"><span>Создан <time datetime="2026-07-20T18:18:46+04:00" title="18:18 UTC+4">20.07.26</time></span><span>Изменён <time datetime="2026-08-08T21:10:45+04:00" title="21:10 UTC+4">08.08.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Случайный таймер" class="primary" href="https://t39s.github.io/dev-sandbox/random_timer/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Случайный таймер" href="https://github.com/t39s/dev-sandbox/tree/main/random_timer">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Случайный таймер" class="primary" href="https://t39s.github.io/dev-sandbox/random_timer/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Случайный таймер" href="https://github.com/t39s/dev-sandbox/tree/main/random_timer">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="playlist" data-domain="tools" data-type="app" data-rank="3" data-index="Random Playlist YouTube Случайный выбор видео из плейлиста YouTube. youtube video видео плейлист Версия 0.4.1">
+<li data-id="playlist" data-created="2026-07-24T10:53:25" data-updated="2026-07-25T23:42:18" data-domain="tools" data-type="app" data-rank="3" data-index="Random Playlist YouTube Случайный выбор видео из плейлиста YouTube. youtube video видео плейлист Версия 0.4.1">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Random Playlist YouTube" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Random Playlist YouTube</h3>
                 <p class="summary">Случайный выбор видео из плейлиста YouTube.</p>
+                <div class="dates"><span>Создан <time datetime="2026-07-24T10:53:25+04:00" title="10:53 UTC+4">24.07.26</time></span><span>Изменён <time datetime="2026-07-25T23:42:18+04:00" title="23:42 UTC+4">25.07.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — Random Playlist YouTube" class="primary" href="https://t39s.github.io/dev-sandbox/random_playlist_youtube/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Random Playlist YouTube" href="https://github.com/t39s/dev-sandbox/tree/main/random_playlist_youtube">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Версия 0.4.1 — Random Playlist YouTube" href="https://t39s.github.io/dev-sandbox/random_playlist_youtube/random_playlist_youtube_0.4.1.html">Версия 0.4.1 <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
-<li data-id="article-saver" data-domain="tools" data-type="app" data-rank="3" data-index="Article Saver Закладка Safari для сохранения доступного текста статьи в HTML или Markdown. safari bookmarklet статья markdown html ">
+<li data-id="article-saver" data-created="2026-12-14T15:48:33" data-updated="2026-12-14T15:48:33" data-domain="tools" data-type="app" data-rank="3" data-index="Article Saver Закладка Safari для сохранения доступного текста статьи в HTML или Markdown. safari bookmarklet статья markdown html ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Article Saver" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Article Saver</h3>
                 <p class="summary">Закладка Safari для сохранения доступного текста статьи в HTML или Markdown.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-14T15:48:33+04:00" title="15:48 UTC+4">14.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Article Saver" class="primary" href="https://t39s.github.io/dev-sandbox/article-saver/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Article Saver" href="https://github.com/t39s/dev-sandbox/tree/main/article-saver">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Article Saver" class="primary" href="https://t39s.github.io/dev-sandbox/article-saver/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Article Saver" href="https://github.com/t39s/dev-sandbox/tree/main/article-saver">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="ttvideo" data-domain="tools" data-type="app" data-rank="3" data-index="ttVideo Собирает видео партии по настольному теннису со счётом. Кандидат 0.2.0. видео нарезка розыгрыши scoreboard монтаж ">
+<li data-id="ttvideo" data-created="2026-12-19T00:31:36" data-updated="2026-12-21T09:11:15" data-domain="tools" data-type="app" data-rank="3" data-index="ttVideo Собирает видео партии по настольному теннису со счётом. Кандидат 0.2.0. видео нарезка розыгрыши scoreboard монтаж ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — ttVideo" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>ttVideo</h3>
                 <p class="summary">Собирает видео партии по настольному теннису со счётом. Кандидат 0.2.0.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-19T00:31:36+04:00" title="00:31 UTC+4">19.12.26</time></span><span>Изменён <time datetime="2026-12-21T09:11:15+04:00" title="09:11 UTC+4">21.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Инструкция — ttVideo" class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/ttVideo/SKILL.md">Инструкция <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — ttVideo" href="https://github.com/t39s/dev-sandbox/tree/main/ttVideo">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Инструкция — ttVideo" class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/ttVideo/SKILL.md">Инструкция <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — ttVideo" href="https://github.com/t39s/dev-sandbox/tree/main/ttVideo">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="en-ru-reader" data-domain="tools" data-type="app" data-rank="3" data-index="en-ru-reader Создаёт интерактивный англо-русский текст для чтения на iPhone. Версия 0.1.0. параллельный перевод английский двуязычная статья bilingual ">
+<li data-id="en-ru-reader" data-created="2026-12-17T23:32:41" data-updated="2026-12-17T23:32:41" data-domain="tools" data-type="app" data-rank="3" data-index="en-ru-reader Создаёт интерактивный англо-русский текст для чтения на iPhone. Версия 0.1.0. параллельный перевод английский двуязычная статья bilingual ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — en-ru-reader" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>en-ru-reader</h3>
                 <p class="summary">Создаёт интерактивный англо-русский текст для чтения на iPhone. Версия 0.1.0.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-17T23:32:41+04:00" title="23:32 UTC+4">17.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Инструкция — en-ru-reader" class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/en-ru-reader/SKILL.md">Инструкция <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — en-ru-reader" href="https://github.com/t39s/dev-sandbox/tree/main/en-ru-reader">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Инструкция — en-ru-reader" class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/en-ru-reader/SKILL.md">Инструкция <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — en-ru-reader" href="https://github.com/t39s/dev-sandbox/tree/main/en-ru-reader">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="ttt" data-domain="games" data-type="app" data-rank="3" data-index="Крестики-нолики Классическая игра на поле 3×3. tic tac toe крестики нолики ">
+<li data-id="ttt" data-created="2026-08-28T13:39:18" data-updated="2026-08-28T13:41:06" data-domain="games" data-type="app" data-rank="3" data-index="Крестики-нолики Классическая игра на поле 3×3. tic tac toe крестики нолики ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Крестики-нолики" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Игры</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Крестики-нолики</h3>
                 <p class="summary">Классическая игра на поле 3×3.</p>
+                <div class="dates"><span>Создан <time datetime="2026-08-28T13:39:18+04:00" title="13:39 UTC+4">28.08.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Крестики-нолики" class="primary" href="https://t39s.github.io/dev-sandbox/ttt/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Крестики-нолики" href="https://github.com/t39s/dev-sandbox/tree/main/ttt">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details><p class="context-note" hidden>Основной проект · найден связанный ресурс</p><details class="family"><summary>Связанные ресурсы (2)</summary><ul class="related-catalog"><li data-id="ttt4" data-domain="games" data-type="app" data-rank="3" data-index="Крестики-нолики 4×4 Вариант крестиков-ноликов на увеличенном поле. tic tac toe крестики нолики 4x4 ">
+              <div class="actions"><a aria-label="Открыть — Крестики-нолики" class="primary" href="https://t39s.github.io/dev-sandbox/ttt/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Крестики-нолики" href="https://github.com/t39s/dev-sandbox/tree/main/ttt">Код <span class="arrow" aria-hidden="true">↗</span></a></div><p class="context-note" hidden>Основной проект · найден связанный ресурс</p><details class="family"><summary>Связанные ресурсы (2)</summary><ul class="related-catalog"><li data-id="ttt4" data-created="2026-08-30T19:41:41" data-updated="2026-08-30T20:02:37" data-domain="games" data-type="app" data-rank="3" data-index="Крестики-нолики 4×4 Вариант крестиков-ноликов на увеличенном поле. tic tac toe крестики нолики 4x4 ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Игры</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Крестики-нолики 4×4</h3>
                 <p class="summary">Вариант крестиков-ноликов на увеличенном поле.</p>
+                <div class="dates"><span>Создан <time datetime="2026-08-30T19:41:41+04:00" title="19:41 UTC+4">30.08.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Крестики-нолики 4×4" class="primary" href="https://t39s.github.io/dev-sandbox/ttt4x4/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Крестики-нолики 4×4" href="https://github.com/t39s/dev-sandbox/tree/main/ttt4x4">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Крестики-нолики 4×4" class="primary" href="https://t39s.github.io/dev-sandbox/ttt4x4/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Крестики-нолики 4×4" href="https://github.com/t39s/dev-sandbox/tree/main/ttt4x4">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="ttt3d" data-domain="games" data-type="app" data-rank="3" data-index="3D Крестики-нолики Объёмный вариант крестиков-ноликов. tic tac toe крестики нолики 3d ">
+<li data-id="ttt3d" data-created="2026-09-11T10:48:55" data-updated="2026-09-11T10:51:13" data-domain="games" data-type="app" data-rank="3" data-index="3D Крестики-нолики Объёмный вариант крестиков-ноликов. tic tac toe крестики нолики 3d ">
             <article class="project">
               <div class="project-content">
                 <p class="meta"><strong>Игры</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>3D Крестики-нолики</h3>
                 <p class="summary">Объёмный вариант крестиков-ноликов.</p>
+                <div class="dates"><span>Создан <time datetime="2026-09-11T10:48:55+04:00" title="10:48 UTC+4">11.09.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — 3D Крестики-нолики" class="primary" href="https://t39s.github.io/dev-sandbox/ttt3d/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — 3D Крестики-нолики" href="https://github.com/t39s/dev-sandbox/tree/main/ttt3d">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — 3D Крестики-нолики" class="primary" href="https://t39s.github.io/dev-sandbox/ttt3d/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — 3D Крестики-нолики" href="https://github.com/t39s/dev-sandbox/tree/main/ttt3d">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li></ul></details></article>
           </li>
-<li data-id="loto" data-domain="games" data-type="app" data-rank="3" data-index="5 из 35 Две реализации: лототрон и генератор случайных чисел. лотерея генератор случайных чисел Генератор">
+<li data-id="loto" data-created="2026-07-26T19:44:31" data-updated="2026-07-26T19:44:31" data-domain="games" data-type="app" data-rank="3" data-index="5 из 35 Две реализации: лототрон и генератор случайных чисел. лотерея генератор случайных чисел Генератор">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — 5 из 35" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Игры</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>5 из 35</h3>
                 <p class="summary">Две реализации: лототрон и генератор случайных чисел.</p>
+                <div class="dates"><span>Создан <time datetime="2026-07-26T19:44:31+04:00" title="19:44 UTC+4">26.07.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — 5 из 35" class="primary" href="https://t39s.github.io/dev-sandbox/loto-5-iz-35.html">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — 5 из 35" href="https://github.com/t39s/dev-sandbox/blob/main/loto-5-iz-35.html">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Генератор — 5 из 35" href="https://t39s.github.io/dev-sandbox/random-5-of-35.html">Генератор <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Код генератора — 5 из 35" href="https://github.com/t39s/dev-sandbox/blob/main/random-5-of-35.html">Код генератора <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
-<li data-id="ai-course" data-domain="learning" data-type="material" data-rank="3" data-index="Возможности и ограничения ИИ Русская адаптация курса Anthropic с уроками, тестом и переводами расшифровок. искусственный интеллект ai anthropic курс Расшифровки">
+<li data-id="ai-course" data-created="2026-09-23T08:07:09" data-updated="2026-09-23T14:22:26" data-domain="learning" data-type="material" data-rank="3" data-index="Возможности и ограничения ИИ Русская адаптация курса Anthropic с уроками, тестом и переводами расшифровок. искусственный интеллект ai anthropic курс Расшифровки">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Возможности и ограничения ИИ" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>Возможности и ограничения ИИ</h3>
                 <p class="summary">Русская адаптация курса Anthropic с уроками, тестом и переводами расшифровок.</p>
+                <div class="dates"><span>Создан <time datetime="2026-09-23T08:07:09+04:00" title="08:07 UTC+4">23.09.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — Возможности и ограничения ИИ" class="primary" href="https://t39s.github.io/dev-sandbox/ai_capab_lim_ru/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Возможности и ограничения ИИ" href="https://github.com/t39s/dev-sandbox/tree/main/ai_capab_lim_ru">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Расшифровки — Возможности и ограничения ИИ" href="https://t39s.github.io/dev-sandbox/ai_capab_lim/">Расшифровки <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
-<li data-id="hcd" data-domain="learning" data-type="material" data-rank="3" data-index="HCD Explorer Интерактивное оглавление HCD с несколькими представлениями, включая русскую версию. human centered design hcd проектирование Английская версия Первый макет">
+<li data-id="hcd" data-created="2026-10-09T19:27:03" data-updated="2026-10-09T19:27:03" data-domain="learning" data-type="material" data-rank="3" data-index="HCD Explorer Интерактивное оглавление HCD с несколькими представлениями, включая русскую версию. human centered design hcd проектирование Английская версия Первый макет">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — HCD Explorer" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>HCD Explorer</h3>
                 <p class="summary">Интерактивное оглавление HCD с несколькими представлениями, включая русскую версию.</p>
+                <div class="dates"><span>Создан <time datetime="2026-10-09T19:27:03+04:00" title="19:27 UTC+4">09.10.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — HCD Explorer" class="primary" href="https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC_v2_ru.html">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
             <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — HCD Explorer" href="https://github.com/t39s/dev-sandbox/blob/main/HCD_Explorer_TOC_v2_ru.html">Код <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Английская версия — HCD Explorer" href="https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC_v2.html">Английская версия <span class="arrow" aria-hidden="true">↗</span></a><a aria-label="Первый макет — HCD Explorer" href="https://t39s.github.io/dev-sandbox/HCD_Explorer_TOC.html">Первый макет <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
           </li>
-<li data-id="api" data-domain="learning" data-type="material" data-rank="3" data-index="Первый запрос к API Учебная страница о первом запросе к API. api программирование урок ">
+<li data-id="api" data-created="2026-12-14T09:53:14" data-updated="2026-12-14T09:53:14" data-domain="learning" data-type="material" data-rank="3" data-index="Первый запрос к API Учебная страница о первом запросе к API. api программирование урок ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Первый запрос к API" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>Первый запрос к API</h3>
                 <p class="summary">Учебная страница о первом запросе к API.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-14T09:53:14+04:00" title="09:53 UTC+4">14.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Первый запрос к API" class="primary" href="https://t39s.github.io/dev-sandbox/api-first-step/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Первый запрос к API" href="https://github.com/t39s/dev-sandbox/tree/main/api-first-step">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Первый запрос к API" class="primary" href="https://t39s.github.io/dev-sandbox/api-first-step/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Первый запрос к API" href="https://github.com/t39s/dev-sandbox/tree/main/api-first-step">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="bicycle" data-domain="learning" data-type="material" data-rank="3" data-index="Велосипед «Будни» Учебный пример управления конфигурацией в GitHub с ветками, изменениями и проверками совместимости. git github конфигурация велосипед ">
+<li data-id="bicycle" data-created="2026-09-07T17:51:20" data-updated="2026-09-07T18:05:45" data-domain="learning" data-type="material" data-rank="3" data-index="Велосипед «Будни» Учебный пример управления конфигурацией в GitHub с ветками, изменениями и проверками совместимости. git github конфигурация велосипед ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Велосипед «Будни»" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>Велосипед «Будни»</h3>
                 <p class="summary">Учебный пример управления конфигурацией в GitHub с ветками, изменениями и проверками совместимости.</p>
+                <div class="dates"><span>Создан <time datetime="2026-09-07T17:51:20+04:00" title="17:51 UTC+4">07.09.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Код — Велосипед «Будни»" class="primary" href="https://github.com/t39s/dev-sandbox/tree/main/bicycle_configuration_example_1.0.0">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-<li data-id="english" data-domain="learning" data-type="material" data-rank="3" data-index="Английский для взрослых Заметки об изучении английского, структуре языка, существительных и глаголах. английский язык english ">
+<li data-id="english" data-created="2026-10-05T20:47:24" data-updated="2026-10-05T21:53:33" data-domain="learning" data-type="material" data-rank="3" data-index="Английский для взрослых Заметки об изучении английского, структуре языка, существительных и глаголах. английский язык english ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Английский для взрослых" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>Английский для взрослых</h3>
                 <p class="summary">Заметки об изучении английского, структуре языка, существительных и глаголах.</p>
+                <div class="dates"><span>Создан <time datetime="2026-10-05T20:47:24+04:00" title="20:47 UTC+4">05.10.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Код — Английский для взрослых" class="primary" href="https://github.com/t39s/dev-sandbox/tree/main/english">Код <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-<li data-id="fpf" data-domain="learning" data-type="material" data-rank="3" data-index="First Principles Framework Справочный материал по FPF в репозитории песочницы. fpf first principles framework методология ">
+<li data-id="fpf" data-created="2026-10-09T17:26:29" data-updated="2026-10-09T17:26:29" data-domain="learning" data-type="material" data-rank="3" data-index="First Principles Framework Справочный материал по FPF в репозитории песочницы. fpf first principles framework методология ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — First Principles Framework" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>First Principles Framework</h3>
                 <p class="summary">Справочный материал по FPF в репозитории песочницы.</p>
+                <div class="dates"><span>Создан <time datetime="2026-10-09T17:26:29+04:00" title="17:26 UTC+4">09.10.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Материал — First Principles Framework" class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/FPF_readme.md">Материал <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-<li data-id="human-agency" data-domain="learning" data-type="experiment" data-rank="3" data-index="Human Agency in the AI Era Исследовательский проект о развитии человеческой агентности в эпоху AI. S01 завершена; эксперимент не запущен. human-agency субъектность zero world ai-native engineering исследование агентность">
+<li data-id="human-agency" data-created="2026-12-24T11:31:47" data-updated="2026-12-24T11:47:57" data-domain="learning" data-type="experiment" data-rank="3" data-index="Human Agency in the AI Era Исследовательский проект о развитии человеческой агентности в эпоху AI. S01 завершена; эксперимент не запущен. human-agency субъектность zero world ai-native engineering исследование агентность">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Human Agency in the AI Era" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>Human Agency in the AI Era</h3>
                 <p class="summary">Исследовательский проект о развитии человеческой агентности в эпоху AI. S01 завершена; эксперимент не запущен.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-24T11:31:47+04:00" title="11:31 UTC+4">24.12.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Проект — Human Agency in the AI Era" class="primary" href="https://github.com/t39s/dev-sandbox/tree/main/human-agency">Проект <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-<li data-id="ai-tutor" data-domain="learning" data-type="material" data-rank="3" data-index="ИИ-репетитор и активное обучение Параллельное чтение исследования о сравнении ИИ-репетитора с занятиями в аудитории. искусственный интеллект ai исследование ">
+<li data-id="ai-tutor" data-created="2026-10-11T12:33:19" data-updated="2026-10-11T19:04:40" data-domain="learning" data-type="material" data-rank="3" data-index="ИИ-репетитор и активное обучение Параллельное чтение исследования о сравнении ИИ-репетитора с занятиями в аудитории. искусственный интеллект ai исследование ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — ИИ-репетитор и активное обучение" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Обучение</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>ИИ-репетитор и активное обучение</h3>
                 <p class="summary">Параллельное чтение исследования о сравнении ИИ-репетитора с занятиями в аудитории.</p>
+                <div class="dates"><span>Создан <time datetime="2026-10-11T12:33:19+04:00" title="12:33 UTC+4">11.10.26</time></span></div>
               </div>
               <div class="actions"><a aria-label="Материал — ИИ-репетитор и активное обучение" class="primary" href="https://github.com/t39s/dev-sandbox/blob/main/d23e/nature-edu_en-ru.md">Материал <span class="arrow" aria-hidden="true">↗</span></a></div>
             </article>
           </li>
-<li data-id="china-training" data-domain="sport" data-type="material" data-rank="3" data-index="Тренировочный процесс в Китае Мобильная версия статьи Сергея Астахова с оглавлением и карточками упражнений. настольный теннис упражнения тренировка китай ">
+<li data-id="china-training" data-created="2026-10-15T12:13:34" data-updated="2026-10-21T19:20:01" data-domain="sport" data-type="material" data-rank="3" data-index="Тренировочный процесс в Китае Мобильная версия статьи Сергея Астахова с оглавлением и карточками упражнений. настольный теннис упражнения тренировка китай ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Тренировочный процесс в Китае" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>Тренировочный процесс в Китае</h3>
                 <p class="summary">Мобильная версия статьи Сергея Астахова с оглавлением и карточками упражнений.</p>
+                <div class="dates"><span>Создан <time datetime="2026-10-15T12:13:34+04:00" title="12:13 UTC+4">15.10.26</time></span><span>Изменён <time datetime="2026-10-21T19:20:01+04:00" title="19:20 UTC+4">21.10.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Тренировочный процесс в Китае" class="primary" href="https://t39s.github.io/dev-sandbox/c07a/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Тренировочный процесс в Китае" href="https://github.com/t39s/dev-sandbox/tree/main/c07a">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Тренировочный процесс в Китае" class="primary" href="https://t39s.github.io/dev-sandbox/c07a/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Тренировочный процесс в Китае" href="https://github.com/t39s/dev-sandbox/tree/main/c07a">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="china-technique" data-domain="sport" data-type="material" data-rank="3" data-index="Техника и тактика настольного тенниса в КНР Веб-публикация материала об обучении технике и тактике настольного тенниса. настольный теннис ping pong китай ">
+<li data-id="china-technique" data-created="2026-10-15T13:49:54" data-updated="2026-10-15T16:36:30" data-domain="sport" data-type="material" data-rank="3" data-index="Техника и тактика настольного тенниса в КНР Веб-публикация материала об обучении технике и тактике настольного тенниса. настольный теннис ping pong китай ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Техника и тактика настольного тенниса в КНР" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Спорт</strong><span>Материал</span><span>dev-sandbox</span></p>
                 <h3>Техника и тактика настольного тенниса в КНР</h3>
                 <p class="summary">Веб-публикация материала об обучении технике и тактике настольного тенниса.</p>
+                <div class="dates"><span>Создан <time datetime="2026-10-15T13:49:54+04:00" title="13:49 UTC+4">15.10.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Техника и тактика настольного тенниса в КНР" class="primary" href="https://t39s.github.io/dev-sandbox/s88t/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Техника и тактика настольного тенниса в КНР" href="https://github.com/t39s/dev-sandbox/tree/main/s88t">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Техника и тактика настольного тенниса в КНР" class="primary" href="https://t39s.github.io/dev-sandbox/s88t/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Техника и тактика настольного тенниса в КНР" href="https://github.com/t39s/dev-sandbox/tree/main/s88t">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="glass" data-domain="tools" data-type="experiment" data-rank="3" data-index="Liquid Glass Демонстрация эффекта полупрозрачного стекла в веб-интерфейсе. ui интерфейс дизайн liquid glass ">
+<li data-id="glass" data-created="2026-12-12T13:58:56" data-updated="2026-12-12T14:11:47" data-domain="tools" data-type="experiment" data-rank="3" data-index="Liquid Glass Демонстрация эффекта полупрозрачного стекла в веб-интерфейсе. ui интерфейс дизайн liquid glass ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Liquid Glass" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>Liquid Glass</h3>
                 <p class="summary">Демонстрация эффекта полупрозрачного стекла в веб-интерфейсе.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-12T13:58:56+04:00" title="13:58 UTC+4">12.12.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Liquid Glass" class="primary" href="https://t39s.github.io/dev-sandbox/liquid-glass/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Liquid Glass" href="https://github.com/t39s/dev-sandbox/tree/main/liquid-glass">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Liquid Glass" class="primary" href="https://t39s.github.io/dev-sandbox/liquid-glass/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Liquid Glass" href="https://github.com/t39s/dev-sandbox/tree/main/liquid-glass">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="test003" data-domain="tools" data-type="experiment" data-rank="3" data-index="Список файлов · test_003 Эксперимент со списком страниц и выбором фона. интерфейс список файлов фон ">
+<li data-id="test003" data-created="2026-07-18T19:40:05" data-updated="2026-07-18T19:40:35" data-domain="tools" data-type="experiment" data-rank="3" data-index="Список файлов · test_003 Эксперимент со списком страниц и выбором фона. интерфейс список файлов фон ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Список файлов · test_003" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Эксперимент</span><span>dev-sandbox</span></p>
                 <h3>Список файлов · test_003</h3>
                 <p class="summary">Эксперимент со списком страниц и выбором фона.</p>
+                <div class="dates"><span>Создан <time datetime="2026-07-18T19:40:05+04:00" title="19:40 UTC+4">18.07.26</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Список файлов · test_003" class="primary" href="https://t39s.github.io/dev-sandbox/test_003/">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Список файлов · test_003" href="https://github.com/t39s/dev-sandbox/tree/main/test_003">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Список файлов · test_003" class="primary" href="https://t39s.github.io/dev-sandbox/test_003/">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Список файлов · test_003" href="https://github.com/t39s/dev-sandbox/tree/main/test_003">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="registry" data-domain="tools" data-type="app" data-rank="3" data-index="Реестр проектов Указатель проектов GitHub с поиском и фильтрами. каталог реестр github проекты ">
+<li data-id="registry" data-created="2026-12-17T13:51:07" data-updated="2027-01-02T12:31:58" data-domain="tools" data-type="app" data-rank="3" data-index="Реестр проектов Указатель проектов GitHub с поиском и фильтрами. каталог реестр github проекты ">
             <article class="project">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — Реестр проектов" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
                 <p class="meta"><strong>Инструменты</strong><span>Приложение</span><span>dev-sandbox</span></p>
                 <h3>Реестр проектов</h3>
                 <p class="summary">Указатель проектов GitHub с поиском и фильтрами.</p>
+                <div class="dates"><span>Создан <time datetime="2026-12-17T13:51:07+04:00" title="13:51 UTC+4">17.12.26</time></span><span>Изменён <time datetime="2027-01-02T12:31:58+04:00" title="12:31 UTC+4">02.01.27</time></span></div>
               </div>
-              <div class="actions"><a aria-label="Открыть — Реестр проектов" class="primary" href="./">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
-            <details class="project-details"><summary>Подробнее · ссылки и версии</summary><div class="actions"><a aria-label="Код — Реестр проектов" href="https://github.com/t39s/dev-sandbox/tree/main/projects">Код <span class="arrow" aria-hidden="true">↗</span></a></div></details></article>
+              <div class="actions"><a aria-label="Открыть — Реестр проектов" class="primary" href="./">Открыть <span class="arrow" aria-hidden="true">↗</span></a><a class="direct-code" aria-label="Код — Реестр проектов" href="https://github.com/t39s/dev-sandbox/tree/main/projects">Код <span class="arrow" aria-hidden="true">↗</span></a></div></article>
           </li>
-<li data-id="2x2" data-domain="learning" data-type="app" data-rank="4" data-index="2×2 · Устный счёт Тренажёр устного счёта с уровнями и загрузкой наборов заданий. арифметика математика устный счет multiplication Кандидат в Песочнице">
+<li data-id="2x2" data-created="2021-06-05T22:33:05" data-updated="2021-06-07T11:39:52" data-domain="learning" data-type="app" data-rank="4" data-index="2×2 · Устный счёт Тренажёр устного счёта с уровнями и загрузкой наборов заданий. арифметика математика устный счет multiplication Кандидат в Песочнице">
             <article class="project featured own-repository">
               <button class="pin" type="button" aria-pressed="false" aria-label="Избранное — 2×2 · Устный счёт" title="Избранное" hidden><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg></button>
               <div class="project-content">
@@ -555,6 +579,7 @@
                 <h3>2×2 · Устный счёт</h3>
                 <p class="usage"><span>Использование</span> <strong>Не используется</strong></p>
                 <p class="summary">Тренажёр устного счёта с уровнями и загрузкой наборов заданий.</p>
+                <div class="dates"><span>Создан <time datetime="2021-06-05T22:33:05+04:00" title="22:33 UTC+4">05.06.21</time></span><span>Изменён <time datetime="2021-06-07T11:39:52+04:00" title="11:39 UTC+4">07.06.21</time></span></div>
               </div>
               <div class="actions"><a aria-label="Открыть — 2×2 · Устный счёт" class="primary" href="https://t39s.github.io/2x2/index.htm">Открыть <span class="arrow" aria-hidden="true">↗</span></a></div>
               
@@ -564,7 +589,7 @@
 <noscript><p>Поиск и закрепление требуют JavaScript. Все ссылки доступны в каталоге.</p></noscript>
 </section></main>
     <footer>
-      <span><span class="release-version">0.2.6</span> · Каталог сверен <time datetime="2027-01-02">2 января 2027</time></span>
+      <span><span class="release-version">0.2.7</span> · Каталог сверен <time datetime="2027-01-02">2 января 2027</time></span>
       <a href="#top">Наверх ↑</a>
     </footer>
   </div>
@@ -581,7 +606,43 @@ const storageKey='t39s.projects.pins.v1';
 let pins=new Set();
 try {const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))pins=new Set(saved.filter(id=>roots.some(r=>r.dataset.id===id)));} catch(e){note.hidden=false;}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify([...pins]));}catch(e){note.hidden=false;}}
-function sort(){const ordered=roots.slice().sort((a,b)=>Number(pins.has(b.dataset.id))-Number(pins.has(a.dataset.id))||Number(a.dataset.rank)-Number(b.dataset.rank));const active=document.activeElement;for(const root of ordered)catalog.append(root);if(active&&catalog.contains(active))active.focus({preventScroll:true});}
+const ordering=document.querySelector('#sort-by'), direction=document.querySelector('#direction');
+const groups=[ [catalog, roots], ...Array.from(catalog.querySelectorAll('.related-catalog'),el=>[el,Array.from(el.children)]) ];
+let newest=true;
+function sort(){
+ const key=ordering.value, byDate=key!=='rank', active=document.activeElement;
+ direction.disabled=!byDate;
+ direction.textContent=newest?'↓':'↑';
+ direction.setAttribute('aria-label',newest?'Сначала новые. Показать старые сначала':'Сначала старые. Показать новые сначала');
+ for(const [parent,items] of groups){
+   const ordered=items.slice().sort((a,b)=>byDate
+     ? (newest?-1:1)*a.dataset[key].localeCompare(b.dataset[key])
+     : Number(pins.has(b.dataset.id))-Number(pins.has(a.dataset.id))||Number(a.dataset.rank)-Number(b.dataset.rank));
+   for(const item of ordered)parent.append(item);
+ }
+ if(active&&catalog.contains(active))active.focus({preventScroll:true});
+}
+ordering.addEventListener('change',()=>{newest=true;sort();});
+direction.addEventListener('click',()=>{newest=!newest;sort();});
+document.querySelector('.sorting').hidden=false;
+const copyIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7.5a2 2 0 0 0 2 2"/></svg>';
+for(const link of catalog.querySelectorAll('a.primary')){
+ if(!link.textContent.trim().startsWith('Открыть'))continue;
+ const button=document.createElement('button');
+ const label='Копировать ссылку — '+link.closest('article').querySelector('h3').textContent;
+ button.type='button';button.className='copy-url';button.title=label;
+ function restore(){button.innerHTML=copyIcon;button.classList.remove('done');button.setAttribute('aria-label',label);}
+ let timer;
+ restore();link.after(button);
+ button.addEventListener('click',async()=>{
+   clearTimeout(timer);restore();
+   try{await navigator.clipboard.writeText(link.href);}
+   catch{window.prompt('Скопируйте ссылку',link.href);return;}
+   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>';
+   button.classList.add('done');button.setAttribute('aria-label','Ссылка скопирована');
+   timer=setTimeout(restore,1100);
+ });
+}
 let filtering=false;
 const opened=new Map();
 function update(){
@@ -622,7 +683,7 @@ for(const root of roots){
 }
 clearSearch.addEventListener('click',()=>{search.value='';update();search.focus();});
 search.addEventListener('input',update);domain.addEventListener('change',update);type.addEventListener('change',update);only.addEventListener('change',update);
-document.querySelector('#reset').addEventListener('click',()=>{search.value='';domain.value='all';type.value='all';only.checked=false;update();search.focus();});
+document.querySelector('#reset').addEventListener('click',()=>{search.value='';domain.value='all';type.value='all';only.checked=false;ordering.value='rank';newest=true;sort();update();search.focus();});
 search.addEventListener('keydown',e=>{if(e.key==='Escape'&&search.value){search.value='';update();}});
 document.querySelector('#controls').hidden=false;count.hidden=false;sort();update();
 })();
