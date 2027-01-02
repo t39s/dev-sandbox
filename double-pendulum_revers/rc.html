@@ -1,0 +1,223 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Двойной маятник</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:600px;background:#090e17;color:#edf5ff;font:15px system-ui;font-variant-numeric:tabular-nums;height:100vh;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;overflow:hidden;--mint:#70efd4}
+[hidden],.open header{display:none!important}
+header{text-align:center;font:600 20px/40px system-ui}
+canvas{width:100%;height:0;flex:1;min-height:0;touch-action:none;background:radial-gradient(circle closest-side,#16293c,transparent 125%)}
+#hint{font-size:14px;line-height:26px;text-align:center;color:#b4c7df}
+nav,section,summary,.reg{display:flex;align-items:center}
+nav{justify-content:center;gap:26px;margin:6px 0 16px}
+button,select{border:none;background:#1a2535;color:inherit;font:inherit;border-radius:12px;min-height:38px;touch-action:manipulation;cursor:pointer;padding:0 6px}
+button:active{filter:brightness(1.3)}
+nav button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+#play{width:68px;height:68px;background:var(--mint);color:#09212b}
+.open #play{width:54px;height:54px}.open nav{margin:0 0 5px}
+aside{background:#111c2a;border-radius:23px 23px 0 0;max-height:43%;display:flex;flex-direction:column;padding:0 14px}
+summary{justify-content:space-between;font-size:17px;font-weight:600;min-height:47px}
+#done,#reset{background:none;color:var(--mint);font-size:15px}
+article{overflow:auto;overscroll-behavior:contain}
+section{gap:7px;margin-bottom:8px}section>*{flex:1;background:#213146;white-space:nowrap}#compare{flex:2}
+[aria-pressed=true]{background:var(--mint);color:#09212b}#compare[aria-pressed=true]{background:#ffad61}
+.reg,output div{border-top:1px solid #253549;min-height:44px;gap:5px}
+.reg span{width:69px}.reg b{width:68px;text-align:right;font-weight:500;color:var(--mint)}
+input{min-width:0;width:0;flex:1;margin:0;height:36px;accent-color:var(--mint)}
+.reg button{width:35px;font-size:21px}
+#reset{width:100%}output div{display:flex;justify-content:space-between;align-items:center;min-height:32px}
+output b{color:var(--mint);font-weight:500}
+footer{text-align:right;font-size:12px;color:#99aec7;padding:4px 0 10px}
+@media(max-width:359px){aside{font-size:13px;padding:0 8px}.reg span,.reg b{width:57px}}
+</style>
+<header>Двойной маятник</header>
+<canvas aria-label="Перетаскивайте грузы для изменения углов"></canvas>
+<div id="hint"></div>
+<nav><button id="again" aria-label="Повторить"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a9 9 0 1 1 1 9M5 4v6h6"/></svg></button>
+<button id="play"><svg width="28" height="28" fill="currentColor"><path id="icon"/></svg></button>
+<button id="more" aria-label="Управление">•••</button></nav>
+<aside hidden><summary>Управление<button id="done">Готово</button></summary>
+<article><section><button id="trail">След</button><button id="compare">Второй маятник</button><select aria-label="Скорость" autocomplete="off"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></section>
+<section><button id="params">Параметры</button><button id="stats">Измерения</button></section>
+<div id="fields" hidden><button id="reset">Вернуть исходные значения</button></div>
+<output hidden></output><footer>Версия 0.1.0-rc.1</footer></article></aside>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), canvas=$('canvas'),ctx=canvas.getContext('2d'),
+{sin,cos,PI,hypot,round}=Math,D=PI/180,g=9.81,initial=[150,90,1,1,1,1]
+let p=initial.slice(), systems,tick,frac=0,last=performance.now(),running=true,dual=false,show=true,speed=1,drag=null,tab='',W,H
+const born=last,deg=a=>round(Math.atan2(sin(a),cos(a))/D)
+function init(){
+ tick=frac=0
+ systems=(dual?[0,.01]:[0]).map(d=>({q:[(p[0]+d)*D,p[1]*D,0,0],path:[]}))
+ last=performance.now()
+}
+function energy([a,b,u,v]){
+ const [,,L,R,m,n]=p
+ let k=((m+n)*L*L*u*u+n*R*R*v*v)/2+n*L*R*u*v*cos(a-b),
+ h=g*((m+n)*L*(1-cos(a))+n*R*(1-cos(b)))
+ return [k,h,k+h]
+}
+// Solve the coupled acceleration equations after dividing each row by its diagonal.
+function rate([a,b,u,v]){
+ const [,,L,R,m,n]=p,c=cos(a-b),s=sin(a-b),r=n/(m+n)
+ let x=(-g*sin(a)-r*R*v*v*s)/L,y=(-g*sin(b)+L*u*u*s)/R
+ let A=(x-r*R/L*c*y)/(1-r*c*c)
+ return [u,v,A,y-L/R*c*A]
+}
+function step(q){
+ const mid=(k,h)=>q.map((x,i)=>x+h*k[i])
+ let a=rate(q),b=rate(mid(a,.0005)),c=rate(mid(b,.0005)),d=rate(mid(c,.001))
+ return q.map((x,i)=>x+(a[i]+2*b[i]+2*c[i]+d[i])/6000)
+}
+function points([a,b]){
+ let x=-p[2]*sin(a),y=p[2]*cos(a)
+ return [[x,y],[x-p[3]*sin(b),y+p[3]*cos(b)]]
+}
+function advance(ms){
+ frac+=ms
+ while(frac>=1){
+  frac--;tick++
+  for(let o of systems){
+   o.q=step(o.q)
+   if(tick%10===0){
+    o.path.push(points(o.q)[1])
+    if(o.path.length>1001)o.path.shift()
+   }
+  }
+ }
+}
+const fmt=(x,n)=>x.toFixed(n).replace('.',','),unit=['°','°',' м',' м',' кг',' кг']
+function sync(){
+ controls.forEach((l,i)=>{
+ l.querySelector('input').value=p[i]
+ l.querySelector('b').textContent=String(p[i]).replace('.',',')+unit[i]
+ })
+}
+const controls=[[ -180,180,1],[-180,180,1],[.5,2,.05],[.5,2,.05],[.5,5,.1],[.5,5,.1]].map(([min,max,step],i)=>{
+ let l=document.createElement('div'),name=['Угол','Длина','Масса'][i>>1]+' '+(1+i%2)
+ l.className="reg";l.innerHTML='<span>'+name+'</span><b></b><button aria-label="Уменьшить '+name+'">−</button><input autocomplete="off" type="range" min="'+min+'" max="'+max+'" step="'+step+'" aria-label="'+name+'"><button aria-label="Увеличить '+name+'">+</button>'
+ const r=l.querySelector('input')
+ r.oninput=()=>{if(!drag){p[i]=+r.value;running=false;init();sync()}}
+ l.querySelectorAll('button').forEach((b,j)=>b.onclick=e=>{e.preventDefault();let old=r.value;r.stepUp(j?1:-1);if(old!==r.value)r.oninput()})
+ $('#fields').insertBefore(l,$('#reset'));return l
+})
+const values=['Время','Угол 1','Угол 2','Кинетическая','Потенциальная','Полная энергия','Отклонение','Расстояние грузов №2'].map(name=>{
+ let row=document.createElement('div');row.innerHTML=name+'<b></b>';$('output').append(row);return row.lastChild
+})
+function measure(){
+ let q=systems[0].q,[k,h,e]=energy(q),e0=energy([p[0]*D,p[1]*D,0,0])[2],err=100*(e-e0)/e0
+ let dist='—'
+ if(dual){let [a,b]=systems.map(o=>points(o.q)[1]);dist=fmt(hypot(a[0]-b[0],a[1]-b[1]),5)+' м'}
+ return [Math.floor(tick/1000)+' с',deg(q[0])+'°',deg(q[1])+'°',...[k,h,e].map(x=>fmt(x,4)+' Дж'),
+ e0?(err&&Math.abs(err)<.0001?err.toExponential(6).replace('.',','):fmt(err,6))+' %':'— (E₀ = 0)',dist]
+}
+function pressed(id,v){$('#'+id).setAttribute('aria-pressed',v)}
+function section(t=''){
+ tab=tab===t?'':t
+ $('#fields').hidden=tab!=='params';$('output').hidden=tab!=='stats'
+ for(let n of ['params','stats'])pressed(n,n===tab)
+ $('article').scrollTop=0
+}
+function menu(){
+ section();let v=$('aside').hidden
+ $('aside').hidden=!v;document.body.classList.toggle('open',v);$('#more').setAttribute('aria-expanded',v)
+}
+for(const [id,fn] of Object.entries({more:menu,done:menu,play:()=>{running=!running;last=performance.now()},
+ again:()=>{init();section()},compare:()=>{dual=!dual;pressed('compare',dual);init();section()},
+ trail:()=>{show=!show;pressed('trail',show)},params:()=>section('params'),stats:()=>section('stats'),
+ reset:()=>{p=initial.slice();running=false;init();sync()}}))$('#'+id).onclick=()=>{if(!drag)fn()}
+$('select').onchange=e=>speed=+e.target.value
+$('select').value='1'
+function resize(){
+ let r=canvas.getBoundingClientRect(),d=devicePixelRatio
+ W=r.width;H=r.height;canvas.width=round(W*d);canvas.height=round(H*d)
+ ctx.setTransform(d,0,0,d,W*d/2,H*d/2)
+}
+new ResizeObserver(resize).observe(canvas)
+const scale=()=>Math.max(1,Math.min(W,H)/2-20)/(p[2]+p[3])
+const pix=([x,y])=>[x*scale(),y*scale()]
+function local(e){let r=canvas.getBoundingClientRect();return [e.clientX-r.left-W/2,e.clientY-r.top-H/2]}
+canvas.onpointerdown=e=>{
+ if(drag||e.button!==0)return
+ let [x,y]=local(e),pos=points(systems[0].q).map(pix),[a,b]=pos.map(([u,v])=>hypot(x-u,y-v)),i=a<=b?0:1
+ if(Math.min(a,b)>30)return
+ canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x,y,i,dx:x-pos[i][0],dy:y-pos[i][1],running,p,systems,tick,frac,moved:false}
+ running=false
+}
+canvas.onpointermove=e=>{
+ let d=drag;if(!d||e.pointerId!==d.id)return
+ let [x,y]=local(e)
+ if(!d.moved&&hypot(x-d.x,y-d.y)<4)return
+ let next=d.p.slice()
+ next[0]=deg(d.systems[0].q[0]);next[1]=deg(d.systems[0].q[1])
+ let [u,v]=d.i?pix(points([next[0]*D,0])[0]):[0,0]
+ x-=u+d.dx;y-=v+d.dy
+ if(hypot(x,y)<3)return
+ next[d.i]=round(Math.atan2(-x,y)/D)
+ p=next;d.moved=true;init();sync()
+}
+function release(cancel){
+ let d=drag;if(!d)return
+ if(cancel||!d.moved){p=d.p;systems=d.systems;tick=d.tick;frac=d.frac;sync()}
+ running=d.running;drag=null;last=performance.now()
+}
+canvas.onpointerup=e=>{if(drag?.id===e.pointerId)release(false)}
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)release(true)}
+function background(){release(true);running=false}
+document.onvisibilitychange=()=>{if(document.hidden)background()}
+window.onpagehide=background
+const O=[0,0],orange='#ffab58',mint='#64efcf',white='#edf5ff'
+function circle([x,y],r,c,w=0){
+ ctx.beginPath();ctx.arc(x,y,r,0,2*PI)
+ if(w){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}
+}
+function line([x,y],[u,v],c,w){
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()
+}
+function draw(){
+ ctx.clearRect(-W/2,-H/2,W,H)
+ let radius=scale()*(p[2]+p[3])
+ circle(O,radius,'#29394b',1)
+ ctx.setLineDash([4,6]);line(O,[0,radius],'#41546a',1)
+ if(drag)circle(drag.i?pix(points(systems[0].q)[0]):O,p[2+drag.i]*scale(),'#ffffff70',1)
+ ctx.setLineDash([]);ctx.lineCap='round'
+ if(show)for(let j=systems.length-1;j>=0;j--){
+  let path=systems[j].path
+  ctx.lineWidth=1.7;ctx.strokeStyle=j?orange:mint
+  for(let i=0;i<path.length-1;i+=10){
+   ctx.globalAlpha=.85*(1-(path.length-1-i)/1001)
+   ctx.beginPath();ctx.moveTo(...pix(path[i]))
+   for(let k=i+1;k<=i+10&&k<path.length;k++)ctx.lineTo(...pix(path[k]))
+   ctx.stroke()
+  }
+  ctx.globalAlpha=1
+ }
+ for(let j=systems.length-1;j>=0;j--){
+  let [a,b]=points(systems[j].q).map(pix)
+  if(j)ctx.setLineDash([6,6])
+  line(O,a,j?orange:'#91baff',j?3:5);line(a,b,j?orange:'#87e6d6',j?3:5)
+  ctx.setLineDash([])
+  for(let [i,pos] of [a,b].entries()){
+   circle(pos,(j?10:13)+i,j?orange:i?mint:'#80aaff')
+   if(!j&&!running)circle(pos,drag?.i===i?27:19,'#ffffff80',1.5)
+   if(!j&&tab==='params'){ctx.fillStyle='#102037';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,...pos)}
+  }
+ }
+ circle(O,5,'white')
+ let hint=drag?'Угол '+(drag.i+1)+' · '+deg(systems[0].q[drag.i])+'°':dual?'Разница начальных углов 0,01°':!running?($('aside').hidden?'На паузе':'На паузе · Потяните груз'):performance.now()-born<4500?'Потяните груз и отпустите':''
+ if($('#hint').textContent!==hint)$('#hint').textContent=hint
+ let title=running?'Пауза':'Пуск'
+ if($('#play').getAttribute('aria-label')!==title){
+ $('#play').setAttribute('aria-label',title)
+ $('#icon').setAttribute('d',running?'M6 4h6v20H6zM16 4h6v20h-6z':'M7 3L25 14 7 25Z')
+ }
+ if(tab==='stats')measure().forEach((v,i)=>{if(values[i].textContent!==v)values[i].textContent=v})
+}
+function frame(now){
+ if(running)advance(Math.max(0,now-last)*speed)
+ last=now;draw();requestAnimationFrame(frame)
+}
+pressed('trail',true);pressed('compare',false);section();sync();resize();init();draw();requestAnimationFrame(frame)
+</script></html>
