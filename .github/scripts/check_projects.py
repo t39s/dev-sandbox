@@ -244,6 +244,13 @@ def check_clear_and_favorites(page):
     count(page, 37)
 
 
+def check_default_order(page):
+    check_equal(page.locator('#sort-by').input_value(), 'updated', 'default field')
+    check_equal(page.locator('#direction').inner_text(), '↓', 'newest first')
+    stamps=page.locator('#catalog > li').evaluate_all('items=>items.map(x=>x.dataset.updated)')
+    check_equal(stamps,sorted(stamps,reverse=True),'latest changes first')
+
+
 def check_dates_and_actions(page):
     assert page.locator(".dates").count()==37
     assert page.locator(".direct-code").count()==24
@@ -273,8 +280,10 @@ def check_dates_and_actions(page):
             stamps=page.locator('#catalog > li').evaluate_all('(items,key)=>items.map(x=>x.dataset[key])',field)
             check_equal(stamps,sorted(stamps,reverse=reverse),'date order')
             page.locator('#direction').click()
+    page.locator('#sort-by').select_option('created')
+    page.locator('#direction').click()
     page.locator('#reset').click()
-    check_equal(page.locator('#sort-by').input_value(),'rank','reset sort')
+    check_default_order(page)
     page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText: async url=>{window.copied=url}}})")
     card=resource(page,'double-pendulum')
     card.locator('.copy-url').click()
@@ -307,7 +316,10 @@ def main(url):
             assert page.locator("script[src]").count() == 0
             assert page.locator("iframe, object, embed").count() == 0
             assert page.locator("#catalog > li").count() == 30
-            check_equal(page.locator("#catalog > li").first.get_attribute("data-id"), "sidesteps", "default order")
+            check_default_order(page)
+            page.locator('#sort-by').select_option('rank')
+            check_equal(page.locator("#catalog > li").first.get_attribute("data-id"), "sidesteps", "rank order")
+            reset(page)
             for width in (320, 360, 390, 430, 768, 1280):
                 page.set_viewport_size({"width":width,"height":900})
                 assert page.evaluate("innerWidth") == width, f"viewport expanded beyond {width}"
@@ -379,8 +391,11 @@ def main(url):
             assert pin.get_attribute("aria-pressed") == "true"
             assert pin.locator("svg").evaluate("(el) => getComputedStyle(el).fill") != "none"
             assert pin.get_attribute("aria-label") == "Избранное — ttScore"
+            check_default_order(page)
+            page.locator('#sort-by').select_option('rank')
             check_equal(page.locator("#catalog > li").first.get_attribute("data-id"), "ttscore","pin order")
             page.reload()
+            check_default_order(page)
             assert root.locator(".pin").get_attribute("aria-pressed") == "true"
             page.locator("#only-pinned").check()
             count(page,1)

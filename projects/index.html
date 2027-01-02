@@ -165,7 +165,7 @@
 <label>Тип ресурса<select id="type"><option value="all">Все типы</option><option value="app">Приложения</option><option value="material">Материалы</option><option value="experiment">Эксперименты</option></select></label></div>
 <div class="control-bottom"><label class="pinned-filter"><input type="checkbox" id="only-pinned"><svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21.1 9.4 16.5 13.9 17.6 20.2 12 17.2 6.4 20.2 7.5 13.9 2.9 9.4 9.2 8.5Z"/></svg><span>Только избранное <span id="favorite-count">(0)</span></span></label><button id="reset" type="button">Сбросить</button></div>
 <p id="storage-note" role="status" hidden>Избранное сохраняется только до закрытия страницы: браузер не разрешил сохранение.</p></div>
-<div class="sorting" hidden><select id="sort-by" aria-label="Сортировка"><option value="rank">По умолчанию</option><option value="created">По дате создания</option><option value="updated">По дате изменения</option></select><button id="direction" type="button" disabled>↓</button></div>
+<div class="sorting" hidden><select id="sort-by" aria-label="Сортировка"><option value="rank">Избранное и приоритет</option><option value="created">По дате создания</option><option value="updated" selected>По дате изменения</option></select><button id="direction" type="button" disabled>↓</button></div>
 <div class="results"><h2 id="catalog-title">Проекты и ресурсы</h2><p id="result-count" role="status" hidden></p></div>
 <ul id="catalog" class="catalog"><li data-id="sidesteps" data-created="2026-11-12T20:32:05" data-updated="2026-11-28T19:57:50" data-domain="sport" data-type="app" data-rank="1" data-index="sidesteps Замеры времени приставных шагов, история тренировок и личный прогресс. приставные шаги тренировка footwork side steps ">
             <article class="project featured own-repository">
@@ -589,7 +589,7 @@
 <noscript><p>Поиск и закрепление требуют JavaScript. Все ссылки доступны в каталоге.</p></noscript>
 </section></main>
     <footer>
-      <span><span class="release-version">0.2.7</span> · Каталог сверен <time datetime="2027-01-02">2 января 2027</time></span>
+      <span><span class="release-version">0.2.8</span> · Каталог сверен <time datetime="2027-01-02">2 января 2027</time></span>
       <a href="#top">Наверх ↑</a>
     </footer>
   </div>
@@ -683,8 +683,9 @@ for(const root of roots){
 }
 clearSearch.addEventListener('click',()=>{search.value='';update();search.focus();});
 search.addEventListener('input',update);domain.addEventListener('change',update);type.addEventListener('change',update);only.addEventListener('change',update);
-document.querySelector('#reset').addEventListener('click',()=>{search.value='';domain.value='all';type.value='all';only.checked=false;ordering.value='rank';newest=true;sort();update();search.focus();});
+document.querySelector('#reset').addEventListener('click',()=>{search.value='';domain.value='all';type.value='all';only.checked=false;ordering.value='updated';newest=true;sort();update();search.focus();});
 search.addEventListener('keydown',e=>{if(e.key==='Escape'&&search.value){search.value='';update();}});
+ordering.value='updated';
 document.querySelector('#controls').hidden=false;count.hidden=false;sort();update();
 })();
 </script>
